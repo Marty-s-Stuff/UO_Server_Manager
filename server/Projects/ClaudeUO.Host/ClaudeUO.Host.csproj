@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project Sdk="Microsoft.NET.Sdk">
+    <!-- The UO Shard Manager host (uosm): starts, watches, restarts and stops shards.
+         Install with `dotnet publish -c Release` (to host\, outside Distribution): the app-relative
+         .NET path below is only written into the exe on publish. -->
+    <PropertyGroup>
+        <OutputType>Exe</OutputType>
+        <AssemblyName>uosm</AssemblyName>
+        <RootNamespace>ClaudeUO.Host</RootNamespace>
+        <Product>UO Shard Manager</Product>
+        <PublishDir>..\..\..\host</PublishDir>
+        <Configurations>Debug;Release;Analyze</Configurations>
+        <Nullable>enable</Nullable>
+        <!-- Run on its own .NET (dotnet\, next to host\), never the system's. -->
+        <AppHostDotNetSearch>AppRelative</AppHostDotNetSearch>
+        <AppHostRelativeDotNet>../dotnet</AppHostRelativeDotNet>
+    </PropertyGroup>
+    <ItemGroup>
+        <!-- The panel's web server; ASP.NET Core ships with ClaudeUO's own .NET, so no package download. -->
+        <FrameworkReference Include="Microsoft.AspNetCore.App" />
+        <!-- The login server hashes passwords with the same Argon2 library ModernUO uses (already in nuget\). -->
+        <PackageReference Include="Argon2.Bindings" Version="1.21.0" />
+        <!-- Invite emails; the same MailKit ModernUO's UOContent uses (already in nuget\). -->
+        <PackageReference Include="MailKit" Version="5.0.0" />
+        <Content Include="wwwroot\**" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    </ItemGroup>
+</Project>

@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 30'%3E%3Cpath d='M15 1.5 L27 6.5 V15 C27 22.5 21.5 27 15 28.5 C8.5 27 3 22.5 3 15 V6.5 Z' fill='none' stroke='%23e0a44a' stroke-width='2.4'/%3E%3Cpath d='M15 6.5 L20.5 11 L18.5 20.5 L15 23.5 L11.5 20.5 L9.5 11 Z' fill='%23e0a44a'/%3E%3Cpath d='M15 6.5 L9.5 11 L11.5 20.5 L15 23.5 Z' fill='%23b07a2c'/%3E%3C/svg%3E"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Reset your password</title>
+<!-- The lost-password page, served by the login server beside signup.html and styled like it. Signup.cs fills in
+     {{mode}} (lost: ask for a link; reset: pick a new password; done), {{token}} and {{message}}. -->
+<style>
+:root{--bg:#1b1d22;--card:#24272e;--line:#353a44;--ink:#e9e4d8;--dim:#9a968c;--amber:#e0a44a;--green:#6cbf7a;--red:#e06a5a}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;background:var(--bg);color:var(--ink);font:15px/1.4 "Segoe UI",system-ui,sans-serif;padding:20px}
+form{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:26px 28px;width:100%;max-width:380px;display:flex;flex-direction:column;gap:12px}
+h1{margin:0 0 4px;font-size:22px;font-weight:600}.sub{color:var(--dim);font-size:13px;margin-bottom:6px}
+label{font-size:13px;color:var(--dim)}input{width:100%;margin-top:4px;background:#16181c;border:1px solid var(--line);color:var(--ink);border-radius:8px;padding:10px 12px;font:inherit}
+button{margin-top:6px;background:var(--amber);color:#1b1d22;border:1px solid var(--amber);border-radius:8px;padding:10px 16px;font:inherit;font-weight:600;cursor:pointer}
+button:hover{filter:brightness(1.15)}button:active{transform:scale(.97)}
+.get{border-top:1px solid var(--line);margin-top:10px;padding-top:16px;display:flex;flex-direction:column;gap:10px}.get h2{margin:0;font-size:17px;font-weight:600}.get .sub{margin:0}
+.dl{display:flex;align-items:center;justify-content:center;gap:10px;padding:14px 16px;border-radius:10px;border:2px solid var(--amber);background:#e0a44a1f;color:var(--amber);font-size:16px;font-weight:700;text-decoration:none}.dl:hover{background:#e0a44a38}.dl:active{transform:scale(.97)}
+p{margin:0;padding:10px 12px;border-radius:8px;font-size:14px}.ok{background:#6cbf7a22;color:var(--green)}.bad{background:#e06a5a22;color:#f0b3a9}
+.lost .r,.lost .d,.reset .l,.reset .d,.done .l,.done .r{display:none}
+</style></head><body>
+</head><body class="{{mode}}">
+<form class="l" method="post" action="/lost">
+ <h1>Lost your password?</h1>
+ <div class="sub">Type your account name or the email you signed up with. We'll email you a link to pick a new password.</div>
+ {{message}}
+ <label>Account name or email<input name="who" maxlength="254" required autocomplete="username"></label>
+ <button type="submit">Email me a link</button>
+</form>
+<form class="r" method="post" action="/reset">
+ <h1>Pick a new password</h1>
+ <div class="sub">Then log in with it in your UO client.</div>
+ {{message}}
+ <input type="hidden" name="token" value="{{token}}">
+ <label>New password <small>(6-30 characters, no spaces)</small><input name="password" type="password" maxlength="30" minlength="6" required autocomplete="new-password"></label>
+ <label>New password again<input name="password2" type="password" maxlength="30" minlength="6" required autocomplete="new-password"></label>
+ <button type="submit">Change my password</button>
+</form>
+<form class="d">
+ <h1>All set</h1>
+ {{message}}
+</form>
+</body></html>

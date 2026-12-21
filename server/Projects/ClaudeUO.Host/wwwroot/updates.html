@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 30'%3E%3Cpath d='M15 1.5 L27 6.5 V15 C27 22.5 21.5 27 15 28.5 C8.5 27 3 22.5 3 15 V6.5 Z' fill='none' stroke='%23e0a44a' stroke-width='2.4'/%3E%3Cpath d='M15 6.5 L20.5 11 L18.5 20.5 L15 23.5 L11.5 20.5 L9.5 11 Z' fill='%23e0a44a'/%3E%3Cpath d='M15 6.5 L9.5 11 L11.5 20.5 L15 23.5 Z' fill='%23b07a2c'/%3E%3C/svg%3E"><title>UO Shard Manager — updates</title>
+<link rel="stylesheet" href="panel.css?v=2">
+<style>body{width:auto;height:auto;min-height:100vh}</style></head><body>
+<!-- Fetching ModernUO's changes stays a step the owner approves;
+     this page moves shards onto the build in server\Distribution, testing first. -->
+<nav>
+  <div class="brand"><svg width="30" height="30" viewBox="0 0 30 30"><path d="M15 1.5 L27 6.5 V15 C27 22.5 21.5 27 15 28.5 C8.5 27 3 22.5 3 15 V6.5 Z" fill="none" stroke="#e0a44a" stroke-width="2"/><path d="M15 6.5 L20.5 11 L18.5 20.5 L15 23.5 L11.5 20.5 L9.5 11 Z" fill="#e0a44a"/><path d="M15 6.5 L9.5 11 L11.5 20.5 L15 23.5 Z" fill="#b07a2c"/><path d="M15 6.5 L20.5 11 L15 13 L9.5 11 Z" fill="#f3cd86"/></svg>UO Shard Manager</div>
+  <a href="loginserver.html">⚿&nbsp; Login server</a><a href="/">▦&nbsp; Shards</a><a href="backups.html">⟲&nbsp; Backups</a><a href="analytics.html">◔&nbsp; Analytics</a><a class="on" href="updates.html">⇪&nbsp; Updates</a><a href="settings.html">⚙&nbsp; Settings</a>
+  <div class="foot">This PC only · signed in<br><a href="/logout" style="padding:0">Log out</a></div>
+</nav>
+<main>
+<header><div><h1>Updates</h1><div class="sub">A new build is tested against each shard's own saves on a copy first. A shard only switches when you press Install.</div></div>
+<button class="btn" id="check">Check now</button></header>
+<div class="hint" id="build"></div>
+<div id="shards" style="display:flex;flex-direction:column;gap:20px"></div>
+<div class="box"><h2>History</h2><table id="history"></table></div>
+</main>
+<script src="panel.js"></script>
+<script>
+const when = iso => iso ? new Date(iso).toLocaleString([], { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" }) : "—";
+
+function field(label, note, value) {
+  const f = el("div", "field"), left = el("div", null, label);
+  if (note) left.append(el("small", null, note));
+  f.append(left, typeof value === "string" ? el("b", null, value) : value);
+  return f;
+}
+
+function shardBox(s, current) {
+  const ready = s.changes > 0;
+  const box = el("div", "box"); if (ready) box.style.borderColor = "var(--amber)";
+  const h = el("h2", null, s.shard + " ");
+  h.append(el("span", ready ? "chip on" : "chip", ready ? "update ready" : "up to date"));
+  box.append(h, field("Running now", "the build in its folder", `build of ${when(s.buildUtc)}`));
+  if (ready) box.append(field("New build", `${s.changes} file(s) differ, from server\\Distribution`, `build of ${when(current)}`));
+  if (s.previousUtc) box.append(field("Previous build", "kept for one-click roll back", `build of ${when(s.previousUtc)}`));
+
+  const note = el("div", "hint", ready
+    ? `Install backs up ${s.shard}, test-loads its saves with the new build on a copy, and switches only if that works${s.running ? " (it stops and starts again; players are disconnected for a moment)" : ""}.`
+    : "");
+  note.style.margin = "10px 0 14px";
+  const acts = el("div", "acts");
+  const status = el("span", "hint");
+  if (ready) acts.append(actionButton("Install", "main", () => run(s.shard, "update", status)));
+  if (s.previousUtc) acts.append(actionButton(`⟲ Roll back to the build of ${when(s.previousUtc)}`, null, () => run(s.shard, "rollback", status)));
+  acts.append(status);
+  box.append(note, acts);
+  if (s.previousUtc) box.append(el("div", "hint", "Rolling back keeps the current saves if the old build can load them; if not, it restores the “before update” backup (and keeps the newer saves as a backup too)."));
+  return box;
+}
+
+async function run(name, action, status) {
+  status.textContent = action === "update" ? "Testing and installing… this can take a minute." : "Rolling back…";
+  const ok = await post(shardUrl(name, action));
+  status.textContent = ok ? "Done." : "";
+  load();
+}
+
+async function load() {
+  const info = await getJson("/api/updates");
+  document.getElementById("build").textContent = `Current build in server\\Distribution: build of ${when(info.currentUtc)}. Getting ModernUO's newest changes into it is a separate step you approve.`;
+  document.getElementById("shards").replaceChildren(...info.shards.map(s => shardBox(s, info.currentUtc)));
+  const rows = info.shards.flatMap(s => s.history.map(h => ({ ...h, shard: s.shard }))).sort((a, b) => a.utc < b.utc ? 1 : -1).slice(0, 15);
+  const head = el("tr"); for (const t of ["When", "Shard", "What", "Result"]) head.append(el("th", null, t));
+  document.getElementById("history").replaceChildren(head, ...rows.map(h => {
+    const tr = el("tr"), result = el("td");
+    result.append(h.ok ? el("span", "tick", "✓ fine") : el("span", "warnt", "✕ " + (h.note || "failed")));
+    tr.append(el("td", null, when(h.utc)), el("td", null, h.shard), el("td", null, h.what === "update" ? "Installed the new build" : "Rolled back"), result);
+    return tr;
+  }));
+  if (!rows.length) {
+    const empty = el("tr"); empty.append(el("td", "hint", "Nothing yet."));
+    document.getElementById("history").append(empty);
+  }
+}
+
+document.getElementById("check").onclick = load;
+load();
+</script>
+</body></html>

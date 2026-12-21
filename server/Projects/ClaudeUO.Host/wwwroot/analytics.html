@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 30'%3E%3Cpath d='M15 1.5 L27 6.5 V15 C27 22.5 21.5 27 15 28.5 C8.5 27 3 22.5 3 15 V6.5 Z' fill='none' stroke='%23e0a44a' stroke-width='2.4'/%3E%3Cpath d='M15 6.5 L20.5 11 L18.5 20.5 L15 23.5 L11.5 20.5 L9.5 11 Z' fill='%23e0a44a'/%3E%3Cpath d='M15 6.5 L9.5 11 L11.5 20.5 L15 23.5 Z' fill='%23b07a2c'/%3E%3C/svg%3E"><title>UO Shard Manager — analytics</title>
+<link rel="stylesheet" href="panel.css?v=2">
+<style>body{width:auto;height:auto;min-height:100vh}.ax{fill:#9a968c}.chip{cursor:pointer}
+.tile b{display:block;font-size:26px;font-weight:600;margin-top:2px}.tile small{color:var(--dim);font-size:12px}.tile em{font-style:normal;font-size:12px;margin-left:6px}
+.up{color:var(--green)}.down{color:var(--red)}
+.trow{display:grid;grid-template-columns:64px 1fr 56px;align-items:center;gap:10px;padding:5px 0;font-size:14px}.trow span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.trow b{font-weight:500;text-align:right}
+.tbar{height:8px;background:#2a2c32;border-radius:4px}.tbar i{display:block;height:100%;background:#b98236;border-radius:4px}</style></head><body>
+<!-- Staff sessions are left out of every number. -->
+<nav>
+  <div class="brand"><svg width="30" height="30" viewBox="0 0 30 30"><path d="M15 1.5 L27 6.5 V15 C27 22.5 21.5 27 15 28.5 C8.5 27 3 22.5 3 15 V6.5 Z" fill="none" stroke="#e0a44a" stroke-width="2"/><path d="M15 6.5 L20.5 11 L18.5 20.5 L15 23.5 L11.5 20.5 L9.5 11 Z" fill="#e0a44a"/><path d="M15 6.5 L9.5 11 L11.5 20.5 L15 23.5 Z" fill="#b07a2c"/><path d="M15 6.5 L20.5 11 L15 13 L9.5 11 Z" fill="#f3cd86"/></svg>UO Shard Manager</div>
+  <a href="loginserver.html">⚿&nbsp; Login server</a><a href="/">▦&nbsp; Shards</a><a href="backups.html">⟲&nbsp; Backups</a><a class="on" href="analytics.html">◔&nbsp; Analytics</a><a href="updates.html">⇪&nbsp; Updates</a><a href="settings.html">⚙&nbsp; Settings</a>
+  <div class="foot">This PC only · signed in<br><a href="/logout" style="padding:0">Log out</a></div>
+</nav>
+<main>
+<header><div><h1>Analytics</h1><div class="sub">Who plays, how long, and when it's busy. Staff are left out.</div></div>
+<div class="acts" style="align-items:center"><select id="shard"></select><span class="chip" data-days="7">7 days</span><span class="chip on" data-days="30">30 days</span><span class="chip" data-days="365">1 year</span></div></header>
+<div class="row" style="gap:14px" id="tiles"></div>
+<div class="row" style="gap:14px">
+ <div class="box" style="flex:0 1 auto"><h2>Busy hours <small>average players online, by day and hour · outlined: busiest on average</small></h2><svg id="heat" width="720" height="175" style="font:11px Segoe UI"></svg>
+  <div class="hint" style="display:flex;align-items:center;gap:8px;margin-top:4px">quiet <svg id="legend" width="140" height="10"></svg> busy · <b style="color:var(--ink);font-weight:500" id="best"></b></div></div>
+ <div class="box" style="flex:1"><h2>Most time played <small id="topDays"></small></h2><div id="top"></div></div>
+</div>
+<div class="row" style="gap:14px">
+ <div class="box" style="flex:0 1 auto"><h2>Hours played each <span id="unit">day</span> <small>all players together</small></h2><svg id="bars" width="670" height="140" style="font:11px Segoe UI"></svg></div>
+ <div class="box" style="flex:1"><h2>How long visits last</h2><div id="lengths"></div></div>
+</div>
+</main>
+<script src="panel.js"></script>
+<script>
+const picker = document.getElementById("shard");
+const svgNs = "http://www.w3.org/2000/svg";
+const ramp = ["#2a2c32", "#4b3b24", "#6b5029", "#8e672e", "#b98236", "#d99d45", "#f0bd6a", "#f6d08f"];
+const dayNames = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
+let days = 30;
+
+function svg(tag, attrs, title) {
+  const e = document.createElementNS(svgNs, tag);
+  for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, v);
+  if (title) { const t = document.createElementNS(svgNs, "title"); t.textContent = title; e.append(t); }
+  return e;
+}
+
+const hours = s => s / 3600;
+const fmtHours = h => h >= 100 ? Math.round(h).toLocaleString() + " h" : h.toFixed(1) + " h";
+const fmtVisit = s => s >= 3600 ? `${Math.floor(s / 3600)} h ${Math.round(s % 3600 / 60)} m` : `${Math.round(s / 60)} m`;
+const weekday = d => (d.getDay() + 6) % 7;
+
+function tile(label, value, note, change, unit = "") {
+  const t = el("div", "box tile"); t.style.flex = 1;
+  t.append(el("small", null, label), el("b", null, value), el("small", null, note));
+  if (change != null && isFinite(change)) t.append(el("em", change >= 0 ? "up" : "down", `${change >= 0 ? "▲" : "▼"} ${Math.abs(change)}${unit} vs before`));
+  return t;
+}
+
+function barRow(label, fraction, value) {
+  const r = el("div", "trow"), bar = el("div", "tbar"), fill = el("i");
+  fill.style.width = Math.round(fraction * 100) + "%"; bar.append(fill);
+  r.append(el("span", null, label), bar, el("b", null, value)); r.firstChild.title = label;
+  return r;
+}
+
+async function load() {
+  const data = await getJson(`${shardUrl(picker.value, "analytics")}?days=${days}`);
+  const from = Date.now() - days * 86400000;
+  const all = data.sessions.filter(s => !s.staff);
+  const now = all.filter(s => new Date(s.endUtc) >= from), before = all.filter(s => new Date(s.endUtc) < from);
+  const samples = data.samples;
+
+  // Tiles
+  const accounts = new Set(now.map(s => s.account)), accountsBefore = new Set(before.map(s => s.account));
+  const newOnes = new Set(now.filter(s => new Date(s.accountCreatedUtc) >= from).map(s => s.account)).size;
+  const played = now.reduce((n, s) => n + s.seconds, 0), playedBefore = before.reduce((n, s) => n + s.seconds, 0);
+  const peak = samples.reduce((best, s) => s.players > (best?.players ?? -1) ? s : best, null);
+  const label = days === 365 ? "last year" : `last ${days} days`;
+  document.getElementById("tiles").replaceChildren(
+    tile(`Players, ${label}`, accounts.size, `${newOnes} new`, before.length ? accounts.size - accountsBefore.size : null),
+    tile("Hours played", fmtHours(hours(played)), "all players together", playedBefore ? Math.round((played / playedBefore - 1) * 100) : null, "%"),
+    tile("Average visit", now.length ? fmtVisit(played / now.length) : "—", "login to logout"),
+    tile("Most online at once", peak ? peak.players : "—", peak ? new Date(peak.utc).toLocaleString([], { weekday: "short", hour: "2-digit", minute: "2-digit" }) : "no samples yet"));
+
+  // Busy hours: average of the online samples that fall in each weekday/hour.
+  const sum = Array.from({ length: 7 }, () => Array(24).fill(0)), count = Array.from({ length: 7 }, () => Array(24).fill(0));
+  for (const s of samples) { const d = new Date(s.utc); sum[weekday(d)][d.getHours()] += s.players; count[weekday(d)][d.getHours()]++; }
+  const avg = sum.map((row, d) => row.map((v, h) => count[d][h] ? v / count[d][h] : 0));
+  const max = Math.max(0, ...avg.flat());
+  let best = null;
+  const heat = document.getElementById("heat"); heat.replaceChildren();
+  dayNames.forEach((n, d) => { const t = svg("text", { x: 0, y: 15 + d * 22, class: "ax" }); t.textContent = n; heat.append(t); });
+  avg.forEach((row, d) => row.forEach((v, h) => {
+    const level = v === 0 || max === 0 ? 0 : 1 + Math.min(6, Math.floor(v / max * 7));
+    if (max > 0 && (!best || v > best.v)) best = { d, h, v };
+    heat.append(svg("rect", { x: 40 + h * 28, y: 2 + d * 22, width: 26, height: 20, rx: 3, fill: ramp[level] }, `${dayNames[d]} ${String(h).padStart(2, "0")}:00 · ${v.toFixed(1)} players`));
+  }));
+  if (best) heat.append(svg("rect", { x: 40 + best.h * 28 - 1, y: 1 + best.d * 22, width: 28, height: 22, rx: 4, fill: "none", stroke: "#e9e4d8", "stroke-width": 2 }));
+  for (let h = 0; h < 24; h += 3) { const t = svg("text", { x: 53 + h * 28, y: 168, class: "ax", "text-anchor": "middle" }); t.textContent = String(h).padStart(2, "0"); heat.append(t); }
+  document.getElementById("legend").replaceChildren(...ramp.slice(1).map((c, i) => svg("rect", { x: i * 20, y: 0, width: 18, height: 10, rx: 2, fill: c })));
+  document.getElementById("best").textContent = best ? `Busiest: ${dayNames[best.d]} ${String(best.h).padStart(2, "0")}:00` : "No samples yet: they're taken while the shard runs.";
+
+  // Most time played, by account.
+  const byAccount = {};
+  for (const s of now) byAccount[s.account] = (byAccount[s.account] || 0) + s.seconds;
+  const top = Object.entries(byAccount).sort((a, b) => b[1] - a[1]).slice(0, 6);
+  document.getElementById("topDays").textContent = days === 365 ? "1 year" : `${days} days`;
+  document.getElementById("top").replaceChildren(...(top.length ? top.map(([a, s]) => barRow(a, s / top[0][1], fmtHours(hours(s)))) : [el("div", "hint", "No play sessions yet.")]));
+
+  // Hours played per day (per week for a year), by the day a visit started.
+  const step = days === 365 ? 7 : 1, buckets = Math.ceil(days / step), totals = Array(buckets).fill(0);
+  const start = new Date(); start.setHours(0, 0, 0, 0); start.setDate(start.getDate() - (buckets * step - 1));
+  for (const s of now) { const i = Math.floor((new Date(s.startUtc) - start) / (step * 86400000)); if (i >= 0 && i < buckets) totals[i] += hours(s.seconds); }
+  document.getElementById("unit").textContent = step === 7 ? "week" : "day";
+  const top2 = Math.max(1, ...totals), bars = document.getElementById("bars"); bars.replaceChildren();
+  for (const f of [0, 0.5, 1]) {
+    const y = 120 - f * 103;
+    bars.append(svg("line", { x1: 0, x2: 630, y1: y, y2: y, stroke: "#353a44" }));
+    const t = svg("text", { x: 636, y: y + 4, class: "ax" }); t.textContent = fmtHours(top2 * f).replace(".0 h", " h"); bars.append(t);
+  }
+  const w = 630 / buckets;
+  totals.forEach((v, i) => {
+    const day = new Date(start.getTime() + i * step * 86400000), h = v / top2 * 103;
+    bars.append(svg("rect", { x: i * w + 1, y: 120 - h, width: Math.max(1, w - 2), height: h, fill: i === buckets - 1 ? "#e0a44a" : "#93682f" }, `${day.toLocaleDateString()} · ${v.toFixed(1)} hours`));
+  });
+  const first = svg("text", { x: 0, y: 135, class: "ax" }); first.textContent = start.toLocaleDateString([], { month: "short", day: "numeric" });
+  const last = svg("text", { x: 620, y: 135, class: "ax", "text-anchor": "end" }); last.textContent = step === 7 ? "This week" : "Today";
+  bars.append(first, last);
+
+  // How long visits last.
+  const bands = [["< 30 m", 0, 1800], ["30 m–1 h", 1800, 3600], ["1–3 h", 3600, 10800], ["3 h +", 10800, Infinity]];
+  const shares = bands.map(([, lo, hi]) => now.filter(s => s.seconds >= lo && s.seconds < hi).length / (now.length || 1));
+  const most = Math.max(...shares) || 1;
+  document.getElementById("lengths").replaceChildren(...bands.map(([n], i) => barRow(n, shares[i] / most, Math.round(shares[i] * 100) + "%")));
+}
+
+document.querySelectorAll("[data-days]").forEach(c => c.onclick = () => {
+  days = +c.dataset.days;
+  document.querySelectorAll("[data-days]").forEach(o => o.classList.toggle("on", o === c));
+  load();
+});
+picker.onchange = load;
+getJson("/api/shards").then(shards => {
+  picker.replaceChildren(...shards.map(s => { const o = el("option", null, s.shard); o.value = s.shard; return o; }));
+  load();
+});
+</script>
+</body></html>

@@ -1,0 +1,397 @@
+using System;
+using System.Collections.Generic;
+using System.Diagnostics;
+using System.Globalization;
+using System.IO;
+using System.Linq;
+using System.Text.Json;
+using System.Text.Json.Nodes;
+using System.Threading;
+
+namespace ClaudeUO.Host;
+
+/// <summary>
+/// Runs one shard in the foreground: starts it, mirrors its console to the screen and Logs/host-console.log,
+/// forwards typed commands to the control channel, and restarts it after a crash with back-off.
+/// </summary>
+public sealed class Supervisor(string root, Shard shard, bool background = false)
+{
+    // Matches LiveServerGuard.RefusedExitCode in ClaudeUO.dll.
+    private const int GuardRefusedExitCode = 78;
+
+    private readonly HostSettings _settings = HostSettings.Load(shard);
+    private StreamWriter? _log;
+    private Process? _server;
+    private volatile bool _stopRequested;
+
+    // Written from the supervisor thread and both output-reader threads, hence the lock.
+    private readonly HostState _state = new() { HostPid = Environment.ProcessId };
+    private readonly Lock _stateLock = new();
+
+    public int Run()
+    {
+        // Held for the host's whole life; the OS frees it if the host dies, so a stale lock can't block a start.
+        FileStream hostLock;
+        try
+        {
+            hostLock = new FileStream(shard.LockFile, FileMode.Create, FileAccess.ReadWrite, FileShare.None, 1, FileOptions.DeleteOnClose);
+        }
+        catch (IOException)
+        {
+            Console.Error.WriteLine($"{shard.Name} is already running under another host.");
+            return 1;
+        }
+
+        using (hostLock)
+        {
+            Directory.CreateDirectory(shard.LogFolder);
+            Update(s => s.State = "starting");
+            using (_log = new StreamWriter(Path.Join(shard.LogFolder, "host-console.log"), append: true) { AutoFlush = true })
+            {
+                new Thread(SampleOnlinePlayers) { IsBackground = true, Name = "Analytics sampler" }.Start();
+                new Thread(RunScheduledBackups) { IsBackground = true, Name = "Backup scheduler" }.Start();
+                new Thread(RunScheduledRestarts) { IsBackground = true, Name = "Restart scheduler" }.Start();
+                if (!background)
+                {
+                    Console.CancelKeyPress += OnCancel;
+                    new Thread(ForwardTypedCommands) { IsBackground = true, Name = "Host input" }.Start();
+                }
+                var exitCode = Supervise();
+                Update(s => s.ServerPid = null);
+                return exitCode;
+            }
+        }
+    }
+
+    private int Supervise()
+    {
+        var fastFailures = 0;
+        var crash = _settings.CrashRestart;
+
+        while (true)
+        {
+            shard.PrepareForLaunch(_settings);
+            var started = Stopwatch.StartNew();
+            var exitCode = RunServerOnce();
+            var uptime = started.Elapsed;
+
+            if (exitCode == 0 || _stopRequested)
+            {
+                Say($"{shard.Name} stopped (exit {exitCode}).");
+                Update(s => s.State = "stopped");
+                return 0;
+            }
+
+            if (exitCode == GuardRefusedExitCode)
+            {
+                Say($"{shard.Name} was refused by the live-server guard. Not restarting: fix its config.");
+                Update(s => s.State = "refused by guard");
+                return exitCode;
+            }
+
+            // Exit code alone is ambiguous (ModernUO's crash handler uses the restart code too); the marker isn't.
+            var requested = exitCode == _settings.RestartExitCode && File.Exists(shard.RestartRequestFile);
+            File.Delete(shard.RestartRequestFile);
+            if (requested)
+            {
+                fastFailures = 0;
+                Say($"{shard.Name} asked for a restart. Restarting now.");
+                Update(s => { s.State = "restarting"; s.Restarts++; });
+                continue;
+            }
+
+            if (!crash.Enabled)
+            {
+                Say($"{shard.Name} exited with code {exitCode}. Crash restart is off.");
+                Update(s => s.State = "crashed (crash restart off)");
+                return exitCode;
+            }
+
+            // Only a run that dies young counts towards giving up; a long healthy run resets the count.
+            fastFailures = uptime.TotalSeconds < crash.FastFailSeconds ? fastFailures + 1 : 0;
+            if (fastFailures > crash.MaxFastFailures)
+            {
+                Say($"{shard.Name} failed {fastFailures} times in a row within {crash.FastFailSeconds}s. Giving up.");
+                Update(s => s.State = "gave up after repeated crashes");
+                return exitCode;
+            }
+
+            var delay = fastFailures == 0
+                ? 0
+                : Math.Min(crash.BackoffStartSeconds << Math.Min(fastFailures - 1, 16), crash.BackoffMaxSeconds);
+            Say($"{shard.Name} exited unexpectedly (code {exitCode}, up {uptime:hh\\:mm\\:ss}). Restarting in {delay}s.");
+            Update(s => { s.State = "restarting after crash"; s.Restarts++; });
+
+            for (var waited = 0; waited < delay * 10 && !_stopRequested; waited++)
+            {
+                Thread.Sleep(100);
+            }
+
+            if (_stopRequested)
+            {
+                Say($"{shard.Name} stays stopped.");
+                Update(s => s.State = "stopped");
+                return 0;
+            }
+        }
+    }
+
+    private int RunServerOnce()
+    {
+        var info = new ProcessStartInfo(shard.ServerExe)
+        {
+            WorkingDirectory = shard.Folder,
+            UseShellExecute = false,
+            CreateNoWindow = true,
+            // Piped stdin makes ModernUO headless: no console prompts (they'd hang), commands go over the control channel.
+            RedirectStandardInput = true,
+            RedirectStandardOutput = true,
+            RedirectStandardError = true
+        };
+
+        // The shard runs on ClaudeUO's own .NET, never the system's or the live server's.
+        info.Environment["DOTNET_ROOT"] = Path.Join(root, "dotnet");
+
+        using var server = Process.Start(info) ?? throw new HostException("could not start the server");
+        _server = server;
+        server.OutputDataReceived += (_, e) => Mirror(e.Data);
+        server.ErrorDataReceived += (_, e) => Mirror(e.Data);
+        server.BeginOutputReadLine();
+        server.BeginErrorReadLine();
+        Say($"{shard.Name} started (pid {server.Id}).");
+        Update(s => { s.State = "running"; s.ServerPid = server.Id; s.ServerStartedUtc = DateTime.UtcNow; });
+
+        server.WaitForExit();
+        _server = null;
+        Update(s => { s.ServerPid = null; s.LastExitCode = server.ExitCode; s.LastExitUtc = DateTime.UtcNow; });
+        return server.ExitCode;
+    }
+
+    /// <summary>
+    /// Every analytics.sampleSeconds, records players and staff online in Analytics/online-yyyy-MM.jsonl,
+    /// and once a day deletes analytics files older than analytics.keepDays.
+    /// </summary>
+    private void SampleOnlinePlayers()
+    {
+        var analytics = _settings.Analytics;
+        var lastCleanup = DateTime.MinValue;
+
+        while (true)
+        {
+            Thread.Sleep(TimeSpan.FromSeconds(Math.Max(analytics.SampleSeconds, 10)));
+            if (_server == null)
+            {
+                continue;
+            }
+
+            try
+            {
+                var reply = ControlClient.Send(_settings.ControlPort, shard.ReadToken(), "status");
+                if (reply == null || !reply.StartsWith('{'))
+                {
+                    continue;
+                }
+
+                var status = JsonNode.Parse(reply)!;
+                var now = DateTime.UtcNow;
+                var sample = new JsonObject
+                {
+                    ["utc"] = now,
+                    ["players"] = status["playersOnline"]!.GetValue<int>(),
+                    ["staff"] = status["staffOnline"]!.GetValue<int>()
+                };
+
+                Directory.CreateDirectory(shard.AnalyticsFolder);
+                File.AppendAllText(Path.Join(shard.AnalyticsFolder, $"online-{now:yyyy-MM}.jsonl"), sample.ToJsonString() + "\n");
+
+                if (now - lastCleanup > TimeSpan.FromDays(1))
+                {
+                    lastCleanup = now;
+                    DeleteOldAnalytics(now.AddDays(-analytics.KeepDays));
+                }
+            }
+            catch (Exception e) when (e is IOException or JsonException or HostException)
+            {
+                Say($"analytics sample failed: {e.Message}");
+            }
+        }
+    }
+
+    /// <summary>
+    /// Backs up at each operator-set time. If the shard was down at that time, the missed slot is caught up once
+    /// the shard is answering again (only the latest missed slot, not every one).
+    /// </summary>
+    /// <summary>
+    /// Restarts the shard at each restarts.times, warning players first. A restart missed while the shard was down is
+    /// not made up later: unlike a backup, there is nothing to catch up on.
+    /// </summary>
+    private void RunScheduledRestarts()
+    {
+        var restarts = _settings.Restarts;
+        var times = restarts.Times
+            .Select(t => TimeSpan.TryParseExact(t, @"hh\:mm", CultureInfo.InvariantCulture, out var time) ? time : (TimeSpan?)null)
+            .OfType<TimeSpan>().ToArray();
+        DateTime? target = null;
+        var warned = new HashSet<int>();
+
+        while (times.Length > 0)
+        {
+            Thread.Sleep(TimeSpan.FromSeconds(15));
+            var now = DateTime.Now;
+            if (target == null)
+            {
+                target = times.Select(t => DateTime.Today + t > now ? DateTime.Today + t : DateTime.Today.AddDays(1) + t).Min();
+                warned.Clear();
+            }
+
+            if (_server == null)
+            {
+                continue;
+            }
+
+            var left = (target.Value - now).TotalMinutes;
+            foreach (var mark in new[] { restarts.WarnMinutes, 5, 1 })
+            {
+                // Each warning once, and only in its own minute, so a host started late doesn't fire old warnings.
+                if (mark <= restarts.WarnMinutes && left <= mark && left > mark - 1 && warned.Add(mark))
+                {
+                    Say($"warned players: restart in {mark} min.");
+                    Send($"broadcast The server restarts in {mark} minute{(mark == 1 ? "" : "s")}.");
+                }
+            }
+
+            if (left <= 0)
+            {
+                Say("scheduled restart.");
+                Send("restart");
+                target = null;
+            }
+        }
+    }
+
+    private void Send(string command) => ControlClient.Send(_settings.ControlPort, shard.ReadToken(), command);
+
+    private void RunScheduledBackups()
+    {
+        var backups = _settings.Backups;
+        while (backups.Enabled)
+        {
+            Thread.Sleep(TimeSpan.FromSeconds(30));
+            var slot = Backups.LatestDueSlot(backups, DateTime.Now);
+            if (_server == null || slot == null || Backups.Exists(shard, slot.Value))
+            {
+                continue;
+            }
+
+            try
+            {
+                var error = Backups.Run(shard, _settings, Backups.ScheduledName(slot.Value));
+                if (error != null)
+                {
+                    Say($"scheduled backup {Backups.ScheduledName(slot.Value)} failed: {error}");
+                    Update(s => { s.Errors++; s.LastError = $"backup failed: {error}"; });
+                    continue;
+                }
+
+                Say($"scheduled backup {Backups.ScheduledName(slot.Value)} done.");
+                Backups.Prune(shard, backups, Say);
+
+                if (backups.CheckAfterBackup)
+                {
+                    var broken = SaveCheck.Verify(root, shard, Path.Join(Backups.Folder(shard), Backups.ScheduledName(slot.Value)), backups.CheckTimeoutSeconds);
+                    Say(broken == null ? "backup passed its save check." : $"BACKUP FAILED ITS SAVE CHECK: {broken}");
+                    if (broken != null)
+                    {
+                        Update(s => { s.Errors++; s.LastError = "backup failed its save check"; });
+                    }
+                }
+            }
+            catch (Exception e) when (e is IOException or UnauthorizedAccessException or HostException)
+            {
+                Say($"scheduled backup failed: {e.Message}");
+            }
+        }
+    }
+
+    // Files are monthly, so a file goes once its whole month is older than the cutoff.
+    private void DeleteOldAnalytics(DateTime cutoff)
+    {
+        foreach (var file in Directory.GetFiles(shard.AnalyticsFolder, "*-????-??.jsonl"))
+        {
+            var name = Path.GetFileNameWithoutExtension(file);
+            if (DateTime.TryParseExact(name[^7..], "yyyy-MM", null, System.Globalization.DateTimeStyles.AssumeUniversal, out var month) &&
+                month.AddMonths(1) < cutoff)
+            {
+                File.Delete(file);
+                Say($"deleted old analytics file {Path.GetFileName(file)}");
+            }
+        }
+    }
+
+    private void ForwardTypedCommands()
+    {
+        string? line;
+        while ((line = Console.ReadLine()) != null)
+        {
+            var command = line.Trim();
+            if (command.Length == 0)
+            {
+                continue;
+            }
+
+            if (command is "stop" or "shutdown")
+            {
+                _stopRequested = true;
+            }
+
+            // "[DoorGen" and the like run as game commands, and some ([Decorate) take minutes.
+            var reply = ControlClient.Send(_settings.ControlPort, shard.ReadToken(), command, command.StartsWith('[') ? 660 : 10);
+            Say(reply ?? "(server not reachable right now)");
+        }
+    }
+
+    // Ctrl+C asks for a clean save-and-stop instead of killing the server.
+    private void OnCancel(object? sender, ConsoleCancelEventArgs e)
+    {
+        e.Cancel = true;
+        _stopRequested = true;
+        Say("Stopping after a save (Ctrl+C)...");
+        if (_server != null)
+        {
+            Say(ControlClient.Send(_settings.ControlPort, shard.ReadToken(), "stop") ?? "(server not reachable right now)");
+        }
+    }
+
+    private void Mirror(string? line)
+    {
+        if (line == null)
+        {
+            return;
+        }
+
+        // A background host has no console (the one that started it may be gone), so it only writes the log.
+        if (!background)
+        {
+            Console.WriteLine(line);
+        }
+
+        _log?.WriteLine(line);
+
+        // ModernUO's Serilog console lines look like "[23:04:17 ERR] ...".
+        if (line.Contains(" ERR] ") || line.Contains(" FTL] "))
+        {
+            Update(s => { s.Errors++; s.LastError = line; });
+        }
+    }
+
+    private void Update(Action<HostState> change)
+    {
+        lock (_stateLock)
+        {
+            change(_state);
+            _state.Write(shard);
+        }
+    }
+
+    private void Say(string message) => Mirror($"[host {DateTime.Now:HH:mm:ss}] {message}");
+}

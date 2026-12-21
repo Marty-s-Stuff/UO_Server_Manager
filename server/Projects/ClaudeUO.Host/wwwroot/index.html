@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 30'%3E%3Cpath d='M15 1.5 L27 6.5 V15 C27 22.5 21.5 27 15 28.5 C8.5 27 3 22.5 3 15 V6.5 Z' fill='none' stroke='%23e0a44a' stroke-width='2.4'/%3E%3Cpath d='M15 6.5 L20.5 11 L18.5 20.5 L15 23.5 L11.5 20.5 L9.5 11 Z' fill='%23e0a44a'/%3E%3Cpath d='M15 6.5 L9.5 11 L11.5 20.5 L15 23.5 Z' fill='%23b07a2c'/%3E%3C/svg%3E"><title>UO Shard Manager — shards</title>
+<link rel="stylesheet" href="panel.css?v=2">
+<!-- panel.css fixes the page at the mockup size (1280x800), the real panel fills the window. -->
+<style>body{width:auto;height:auto;min-height:100vh}</style></head><body>
+<nav>
+  <div class="brand"><svg width="30" height="30" viewBox="0 0 30 30"><path d="M15 1.5 L27 6.5 V15 C27 22.5 21.5 27 15 28.5 C8.5 27 3 22.5 3 15 V6.5 Z" fill="none" stroke="#e0a44a" stroke-width="2"/><path d="M15 6.5 L20.5 11 L18.5 20.5 L15 23.5 L11.5 20.5 L9.5 11 Z" fill="#e0a44a"/><path d="M15 6.5 L9.5 11 L11.5 20.5 L15 23.5 Z" fill="#b07a2c"/><path d="M15 6.5 L20.5 11 L15 13 L9.5 11 Z" fill="#f3cd86"/></svg>UO Shard Manager</div>
+  <a href="loginserver.html">⚿&nbsp; Login server</a><a class="on">▦&nbsp; Shards</a><a href="backups.html">⟲&nbsp; Backups</a><a href="analytics.html">◔&nbsp; Analytics</a><a href="updates.html">⇪&nbsp; Updates</a><a href="settings.html">⚙&nbsp; Settings</a>
+  <div class="foot">This PC only · signed in<br><a href="/logout" style="padding:0">Log out</a></div>
+</nav>
+<main>
+  <header><div><h1>Your shards</h1><div class="sub" id="summary">Loading…</div></div><a class="btn main" href="new.html" style="text-decoration:none">＋ New shard</a></header>
+  <div id="shards" style="display:flex;flex-direction:column;gap:20px"></div>
+  <div class="empty">Want another world? <a href="new.html" style="color:var(--amber);font-weight:600;text-decoration:none">＋ New shard</a> walks you through it in four short steps.</div>
+</main>
+<script src="panel.js"></script>
+<script>
+function stat(label, value) {
+  const s = el("div", "stat"); s.append(el("small", null, label), el("span", null, value)); return s;
+}
+
+function button(text, cls, name, action) {
+  const b = actionButton(text, cls, async () => { await post(shardUrl(name, action)); setTimeout(load, 1000); });
+  b.addEventListener("click", e => e.stopPropagation()); // the row behind it opens the shard; a button only acts
+  return b;
+}
+
+// Each shard's hover colour comes from its name, so it never changes, and different names land on different hues.
+function glowFor(name) {
+  let h = 2166136261; // FNV-1a: spreads similar names across the colour wheel
+  for (const ch of name) { h ^= ch.codePointAt(0); h = Math.imul(h, 16777619) >>> 0; }
+  return `hsl(${h % 360} 80% 60%)`;
+}
+
+function card(s) {
+  const server = s.server, host = s.host || {};
+  const running = s.state === "running";
+  const failed = isFailed(s.state);
+  const busy = !running && !failed && s.state !== "stopped";
+
+  const c = el("div", "card");
+  const name = el("div", "name"), inner = el("div");
+  inner.append(el("b", null, s.displayName || s.shard), el("small", null, `${s.displayName ? s.shard + " · " : ""}${s.eraName || "?"} era · port ${s.gamePort}`));
+  name.append(inner);
+
+  const pill = el("span", "pill " + (running ? "run" : failed ? "bad" : "off"));
+  pill.append(el("i", "dot"), document.createTextNode(running ? "Running" : failed ? "Crashed" : busy ? "Starting" : "Stopped"));
+  const pillStat = el("div", "stat"); pillStat.append(pill);
+
+  const stats = el("div", "stats");
+  stats.append(pillStat,
+    stat("Players online", server ? String(server.playersOnline) : "—"),
+    running && server ? stat("Up for", upFor(server.uptimeSeconds)) : stat(failed ? "Crashed" : "Stopped", ago(host.lastExitUtc)),
+    stat("Last save", server ? ago(server.lastSaveUtc) : "—"));
+
+  const acts = el("div", "acts");
+  if (running) acts.append(button("Restart", null, s.shard, "restart"), button("Stop", "stop", s.shard, "stop"));
+  else if (!busy) acts.append(button(failed ? "Start again" : "Start", "main", s.shard, "start"));
+
+  // The whole row opens the shard's page (keyboard too); its buttons only start, stop or restart.
+  const open = () => location.href = `shard.html?name=${encodeURIComponent(s.shard)}`;
+  c.classList.add("link"); c.tabIndex = 0; c.setAttribute("role", "link");
+  c.onclick = open; c.onkeydown = e => { if (e.key === "Enter") open(); };
+  c.style.setProperty("--glow", glowFor(s.shard));
+  c.append(name, stats, acts);
+  if (failed) c.append(el("div", "note", s.state === "refused by guard"
+    ? "The live-server guard refused to start it: its port or folders belong to a live server. Fix its settings."
+    : `It stopped trying to restart (${s.state}). Last error: ${host.lastError || "none logged"}`));
+  return c;
+}
+
+async function load() {
+  const shards = await getJson("/api/shards");
+  const players = shards.reduce((n, s) => n + (s.server ? s.server.playersOnline : 0), 0);
+  document.getElementById("summary").textContent = `${shards.length} shard${shards.length === 1 ? "" : "s"} · ${players} player${players === 1 ? "" : "s"} online now`;
+  document.getElementById("shards").replaceChildren(...shards.map(card));
+}
+
+load();
+setInterval(load, 5000);
+</script>
+</body></html>

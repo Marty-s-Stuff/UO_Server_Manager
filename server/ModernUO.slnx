@@ -10,6 +10,7 @@
     <Build Solution="Analyze|*" Project="false" />
     <Build Solution="Debug|*" Project="false" />
   </Project>
+  <Project Path="Projects/ClaudeUO/ClaudeUO.csproj" />
   <Project Path="Projects/Logger/Logger.csproj" />
   <Project Path="Projects/Server.Tests/Server.Tests.csproj" />
   <Project Path="Projects/Server/Server.csproj" />

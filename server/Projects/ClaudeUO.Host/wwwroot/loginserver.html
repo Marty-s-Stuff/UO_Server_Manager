@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 30'%3E%3Cpath d='M15 1.5 L27 6.5 V15 C27 22.5 21.5 27 15 28.5 C8.5 27 3 22.5 3 15 V6.5 Z' fill='none' stroke='%23e0a44a' stroke-width='2.4'/%3E%3Cpath d='M15 6.5 L20.5 11 L18.5 20.5 L15 23.5 L11.5 20.5 L9.5 11 Z' fill='%23e0a44a'/%3E%3Cpath d='M15 6.5 L9.5 11 L11.5 20.5 L15 23.5 Z' fill='%23b07a2c'/%3E%3C/svg%3E"><title>UO Shard Manager — login server</title>
+<link rel="stylesheet" href="panel.css?v=2">
+<style>body{width:auto;height:auto;min-height:100vh}td select,td input{padding:6px 10px}.console{height:auto;max-height:260px;overflow:auto;white-space:pre-wrap}</style></head><body>
+<!-- The login server players connect to
+     first. Accounts live only here; shards make them on first entry. -->
+<nav>
+  <div class="brand"><svg width="30" height="30" viewBox="0 0 30 30"><path d="M15 1.5 L27 6.5 V15 C27 22.5 21.5 27 15 28.5 C8.5 27 3 22.5 3 15 V6.5 Z" fill="none" stroke="#e0a44a" stroke-width="2"/><path d="M15 6.5 L20.5 11 L18.5 20.5 L15 23.5 L11.5 20.5 L9.5 11 Z" fill="#e0a44a"/><path d="M15 6.5 L9.5 11 L11.5 20.5 L15 23.5 Z" fill="#b07a2c"/><path d="M15 6.5 L20.5 11 L15 13 L9.5 11 Z" fill="#f3cd86"/></svg>UO Shard Manager</div>
+  <a class="on" href="loginserver.html">⚿&nbsp; Login server</a><a href="/">▦&nbsp; Shards</a><a href="backups.html">⟲&nbsp; Backups</a><a href="analytics.html">◔&nbsp; Analytics</a><a href="updates.html">⇪&nbsp; Updates</a><a href="settings.html">⚙&nbsp; Settings</a>
+  <div class="foot">This PC only · signed in<br><a href="/logout" style="padding:0">Log out</a></div>
+</nav>
+<main>
+<header><div><h1>Login server</h1><div class="sub">Players connect here first, pick a shard from its list and are passed on. Set it up first, then the shards below it.</div></div>
+<div class="acts" id="acts"></div></header>
+<div class="box"><h2>Accounts <small>one level for every shard</small></h2>
+ <table id="accounts"></table>
+ <div class="acts" style="margin-top:14px;flex-wrap:wrap"><b style="margin-right:6px">New account</b><input id="newName" placeholder="name" maxlength="30" style="width:150px"><input id="newPass" type="password" placeholder="password" maxlength="30" style="width:150px"><select id="newLevel"></select><span id="addButton"></span>
+  <span class="hint">name: letters or digits; password: 6-30 characters, no spaces</span></div>
+</div>
+<div class="row">
+ <div class="col">
+  <div class="box"><h2>Where players connect</h2>
+   <div class="field"><div>Address<small>127.0.0.1 = this PC only; 0.0.0.0 = every network (for Tailscale or friends)</small></div><input id="address" style="width:150px"></div>
+   <div class="field"><div>Port<small>8443 is one of Tailscale's ports; changes apply at the next start</small></div><input id="port" style="width:110px"></div>
+   <div class="field"><div>Sign-up page port<small>where invited friends make their account</small></div><input id="signupPort" style="width:110px"></div>
+   <div class="field"><div>Address friends use<small>what they type to reach this PC (a Tailscale name, say); empty = the address above</small></div><input id="publicAddress" style="width:200px"></div>
+   <div class="field"><div>Sign-up link<small>for invite emails when the page sits behind a proxy (https://signup.example.com); empty = the address and port above</small></div><input id="signupUrl" style="width:200px"></div>
+   <div class="acts" style="margin-top:10px"><span id="saveSettings"></span></div>
+  </div>
+  <div class="box"><h2>Invites <small>an email with a sign-up code</small></h2>
+   <div class="field"><div>Send from<small>a Gmail address of its own, with 2-Step Verification on</small></div><input id="mailFrom" placeholder="name@gmail.com" style="width:220px"></div>
+   <div class="field"><div>Its app password<small>Google account → Security → App passwords; not the normal password</small></div><div class="acts"><input id="mailPass" type="password" style="width:220px">
+    <!-- Google only makes app passwords on its own page (signed in as the sending account), so this opens it. -->
+    <a class="btn" href="https://myaccount.google.com/apppasswords" target="_blank" rel="noopener" style="text-decoration:none">Make one ↗</a><span id="saveMail"></span></div></div>
+   <div class="field"><div>Invites last<small>days before an unused code stops working</small></div><input id="inviteDays" style="width:80px"></div>
+   <div class="acts" style="margin-top:16px"><b style="margin-right:6px">Invite</b><input id="inviteEmail" placeholder="friend@example.com" style="width:220px"><select id="inviteLevel"></select><span id="inviteButton"></span></div>
+   <table id="invites" style="margin-top:12px"></table>
+  </div>
+  <div class="box"><h2>Shards behind it</h2><table id="shards"></table></div>
+ </div>
+ <div class="col">
+  <div class="box"><h2>Backups <small>accounts, passwords, settings, invites</small></h2>
+   <div class="hint" id="backupNote"></div>
+   <div class="acts" style="margin-top:8px"><span id="backupNow"></span></div>
+   <table id="loginBackups" style="margin-top:12px"></table>
+  </div>
+  <div class="box"><h2>Log</h2><div class="console" id="log"></div></div>
+ </div>
+</div>
+</main>
+<script src="panel.js"></script>
+<script>
+// Actions carry a JSON body, so they use their own fetch; the header is the panel's CSRF guard.
+async function send(action, body) {
+  const r = await fetch(`/api/login/${action}`, { method: "POST", headers: { "X-ClaudeUO": "1", "Content-Type": "application/json" }, body: JSON.stringify(body || {}) });
+  if (!r.ok) alert(`Didn't work: ${await r.text() || r.status}`);
+  return r.ok;
+}
+
+function levelSelect(levels, value) {
+  const s = el("select");
+  s.append(...levels.map(l => { const o = el("option", null, l); o.value = l; return o; }));
+  s.value = value;
+  return s;
+}
+
+let shownRunning = null, filled = false;
+async function load() {
+  const info = await getJson("/api/login");
+
+  // Rebuilt only when the state changes, so a refresh never swaps a button out from under a click.
+  if (info.running !== shownRunning) {
+    shownRunning = info.running;
+    const pill = el("span", "pill " + (info.running ? "run" : "off")); pill.append(el("span", "dot"), document.createTextNode(info.running ? "Running" : "Stopped"));
+    document.getElementById("acts").replaceChildren(pill, info.running
+      ? actionButton("Stop", "stop", async () => { if (confirm("Stopping the login server disconnects everyone playing. Stop it?")) { await send("stop"); load(); } })
+      : actionButton("Start", "main", async () => { await send("start"); load(); }));
+  }
+
+  // Typed-in settings are filled from the host only on the first load and after a save, never under your typing.
+  if (!filled) {
+    filled = true;
+    const set = (id, v) => { document.getElementById(id).value = v; };
+    set("address", info.address); set("port", info.port); set("signupPort", info.signupPort); set("publicAddress", info.publicAddress); set("signupUrl", info.signupUrl);
+    set("mailFrom", info.mail.from); set("inviteDays", info.mail.inviteDays);
+    document.getElementById("mailPass").value = "";
+    document.getElementById("mailPass").placeholder = info.mail.hasPassword ? "saved (type to change)" : "16 letters";
+    const inviteLevel = document.getElementById("inviteLevel");
+    if (!inviteLevel.options.length) inviteLevel.replaceWith(Object.assign(levelSelect(info.levels, "Player"), { id: "inviteLevel" }));
+  }
+
+  const when = iso => new Date(iso).toLocaleString([], { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" });
+  const ih = el("tr"); for (const t of ["Sent to", "Level", "Sent", ""]) ih.append(el("th", null, t));
+  document.getElementById("invites").replaceChildren(ih, ...info.invites.map(i => {
+    const tr = el("tr"), state = el("td"); state.style.textAlign = "right";
+    if (i.usedBy) state.append(el("span", "tick", `✓ signed up as ${i.usedBy}`));
+    else if (new Date(i.expiresUtc) < new Date()) state.append(el("span", "hint", "expired"));
+    else state.append(el("span", "hint", `code ${i.code} · `), actionButton("Cancel", "stop", async () => { await send("cancel-invite", { code: i.code }); load(); }));
+    tr.append(el("td", null, i.email), el("td", null, i.accessLevel), el("td", null, when(i.sentUtc)), state);
+    return tr;
+  }));
+
+  const sh = el("tr"); for (const t of ["Shard", "Port", ""]) sh.append(el("th", null, t));
+  document.getElementById("shards").replaceChildren(sh, ...info.shards.map(s => {
+    const tr = el("tr"), state = el("td");
+    state.append(el("span", "pill " + (s.running ? "run" : "off"), s.running ? "in the list" : "offline"));
+    tr.append(el("td", null, s.name), el("td", null, `127.0.0.1:${s.port}`), state);
+    return tr;
+  }));
+
+  const b = info.backups;
+  document.getElementById("backupNote").textContent = (b.enabled ? `Made at ${b.times} while the login server runs; the newest ${b.keep} are kept.` : "Scheduled backups are off (login\\login.json).")
+    + " Shard backups hold only the worlds, so these are what bring accounts back.";
+  const bh = el("tr"); for (const t of ["Backup", ""]) bh.append(el("th", null, t));
+  document.getElementById("loginBackups").replaceChildren(bh, ...b.list.map(n => {
+    const tr = el("tr"), acts = el("td"); acts.style.textAlign = "right";
+    // Restoring needs the server stopped: it rewrites accounts.json while it runs.
+    if (info.running) acts.append(el("span", "hint", "stop the login server to restore"));
+    else acts.append(actionButton("Restore", "stop", async () => { if (confirm(`Put back accounts and login settings from ${n}? Today's files are kept as a pre-restore backup first.`)) { await send("restore-backup", { name: n }); filled = false; load(); } }));
+    tr.append(el("td", null, n), acts);
+    return tr;
+  }));
+  if (!b.list.length) { const empty = el("tr"); empty.append(el("td", "hint", "No backups yet.")); document.getElementById("loginBackups").append(empty); }
+
+  document.getElementById("log").textContent = info.log || "Nothing yet.";
+
+  // Account rows are left alone while one of their fields is being used.
+  const table = document.getElementById("accounts");
+  if (table.contains(document.activeElement)) return;
+  const ah = el("tr"); for (const t of ["Name", "Level", ""]) ah.append(el("th", null, t));
+  table.replaceChildren(ah, ...info.accounts.map(a => {
+    const tr = el("tr"), level = levelSelect(info.levels, a.accessLevel);
+    level.onchange = async () => { await send("change", { username: a.username, accessLevel: level.value }); load(); };
+    const name = el("td", null, a.username); if (a.banned) name.append(el("span", "chip", "banned"));
+    const levelCell = el("td"); levelCell.append(level);
+    const acts = el("td"); acts.style.textAlign = "right";
+    const box = el("div", "acts"); box.style.justifyContent = "flex-end";
+    box.append(
+      actionButton("Password…", null, async () => { const p = prompt(`New password for ${a.username} (6-30 characters, no spaces):`); if (p) await send("change", { username: a.username, password: p }); }),
+      actionButton(a.banned ? "Unban" : "Ban", a.banned ? null : "stop", async () => { await send("change", { username: a.username, banned: !a.banned }); load(); }),
+      actionButton("Remove", "stop", async () => { if (confirm(`Remove ${a.username}? Their characters stay on the shards, but nobody can log in with it.`)) { await send("remove", { username: a.username }); load(); } }));
+    acts.append(box);
+    tr.append(name, levelCell, acts);
+    return tr;
+  }));
+  if (!info.accounts.length) { const empty = el("tr"); empty.append(el("td", "hint", "No accounts yet. Make yours first, as Owner.")); table.append(empty); }
+
+  const newLevel = document.getElementById("newLevel");
+  if (!newLevel.options.length) newLevel.replaceWith(Object.assign(levelSelect(info.levels, info.accounts.length ? "Player" : "Owner"), { id: "newLevel" }));
+}
+
+document.getElementById("backupNow").replaceWith(actionButton("Back up now", "main", async () => { await send("backup"); load(); }));
+document.getElementById("saveSettings").replaceWith(actionButton("Save", "main", async () => {
+  const v = id => document.getElementById(id).value;
+  if (await send("settings", { address: v("address"), port: +v("port"), signupPort: +v("signupPort"), publicAddress: v("publicAddress"), signupUrl: v("signupUrl") })) { filled = false; load(); }
+}));
+document.getElementById("saveMail").replaceWith(actionButton("Save", "main", async () => {
+  const v = id => document.getElementById(id).value;
+  if (await send("mail", { from: v("mailFrom"), password: v("mailPass"), inviteDays: +v("inviteDays") })) { filled = false; load(); }
+}));
+document.getElementById("inviteButton").replaceWith(actionButton("Send invite", "main", async () => {
+  const email = document.getElementById("inviteEmail");
+  if (await send("invite", { email: email.value, accessLevel: document.getElementById("inviteLevel").value })) { email.value = ""; load(); }
+}));
+document.getElementById("addButton").replaceWith(actionButton("Add", "main", async () => {
+  const name = document.getElementById("newName"), pass = document.getElementById("newPass");
+  if (await send("add", { username: name.value, password: pass.value, accessLevel: document.getElementById("newLevel").value })) { name.value = ""; pass.value = ""; load(); }
+}));
+
+load();
+setInterval(load, 3000);
+</script>
+</body></html>

@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 30'%3E%3Cpath d='M15 1.5 L27 6.5 V15 C27 22.5 21.5 27 15 28.5 C8.5 27 3 22.5 3 15 V6.5 Z' fill='none' stroke='%23e0a44a' stroke-width='2.4'/%3E%3Cpath d='M15 6.5 L20.5 11 L18.5 20.5 L15 23.5 L11.5 20.5 L9.5 11 Z' fill='%23e0a44a'/%3E%3Cpath d='M15 6.5 L9.5 11 L11.5 20.5 L15 23.5 Z' fill='%23b07a2c'/%3E%3C/svg%3E"><meta name="viewport" content="width=device-width,initial-scale=1"><title>My UO</title>
+<!-- The public My UO page (MyUO.cs): search a character by name, see its paperdoll. Self-contained like signup.html.
+     The art is the client's own paperdoll gumps, tinted here with hues.mul the way the client tints them. -->
+<style>
+:root{--bg:#1b1d22;--card:#24272e;--line:#353a44;--ink:#e9e4d8;--dim:#9a968c;--amber:#e0a44a;--green:#6cbf7a;--red:#e06a5a}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;display:flex;justify-content:center;background:var(--bg);color:var(--ink);font:15px/1.4 "Segoe UI",system-ui,sans-serif;padding:20px}
+main{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:26px 28px;width:100%;max-width:420px;display:flex;flex-direction:column;gap:12px;align-self:flex-start}
+h1{margin:0;font-size:22px;font-weight:600}.sub{color:var(--dim);font-size:13px}
+form{display:flex;gap:8px}input{flex:1;background:#16181c;border:1px solid var(--line);color:var(--ink);border-radius:8px;padding:10px 12px;font:inherit}
+button{background:var(--amber);color:#1b1d22;border:1px solid var(--amber);border-radius:8px;padding:10px 16px;font:inherit;font-weight:600;cursor:pointer}
+button:hover{filter:brightness(1.15)}button:active{transform:scale(.97)}
+#list{display:flex;flex-wrap:wrap;gap:6px}#list button{background:transparent;color:var(--amber);padding:6px 12px;font-weight:500}#list button.on{background:#e0a44a2a}
+#doll{display:none;flex-direction:column;align-items:center;gap:8px;border-top:1px solid var(--line);padding-top:16px}
+/* #000008 is the art's own outline colour (UO colour 0x0001), so the outlines melt into the panel */
+#doll canvas{display:block;image-rendering:pixelated;max-width:100%;background:#000008;padding:10px;border-radius:2px;box-shadow:0 0 0 1px #000,inset 0 0 12px #000}
+/* Stone frame with a gold inlay, drawn here (no game art): a noise texture over grey for the stone,
+   a gold line set into it, and a gold stud at each corner of the inlay. */
+.frame{position:relative;padding:18px;border-radius:6px;
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .5 0 0 0 0 .5 0 0 0 0 .5 0 0 0 .6 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"),linear-gradient(145deg,#77736b,#55524b 50%,#3c3a35);
+  background-blend-mode:overlay;box-shadow:0 8px 20px #000a,inset 1px 1px 0 #ffffff38,inset -2px -2px 1px #0009}
+.frame::before{content:"";position:absolute;inset:7px;border-radius:3px;pointer-events:none;
+  border:2px solid #c9a24d;box-shadow:0 0 0 1px #3b2a0c,inset 0 0 0 1px #3b2a0c,0 0 6px #e0b45a44}
+.frame::after{content:"";position:absolute;inset:3px;pointer-events:none;
+  --stud:radial-gradient(circle,#fbe3a0 0 1.5px,#d2a84f 2.5px,#6e4f17 4px,transparent 4.6px);
+  background:var(--stud) left top/10px 10px no-repeat,var(--stud) right top/10px 10px no-repeat,
+    var(--stud) left bottom/10px 10px no-repeat,var(--stud) right bottom/10px 10px no-repeat}
+#title{font-family:Georgia,"Times New Roman",serif;font-size:17px;text-align:center}
+.status{font-size:12px;color:var(--dim)}.status.on{color:var(--green)}
+#msg{color:#f0b3a9;font-size:14px;min-height:1em}
+</style></head><body>
+<main>
+ <h1>My UO</h1>
+ <div class="sub">Look up a character and see what they're wearing.</div>
+ <form id="find"><input id="name" maxlength="30" placeholder="Character name" autocomplete="off" required minlength="2"><button>Search</button></form>
+ <div id="msg"></div>
+ <div id="list"></div>
+ <div id="doll"><div class="frame"><canvas id="canvas" width="260" height="237"></canvas></div><div id="title"></div><div id="status" class="status"></div></div>
+</main>
+<script>
+// Paperdoll layer numbers, as the game sends them
+const L = {OneHanded:1, TwoHanded:2, Shoes:3, Pants:4, Shirt:5, Helmet:6, Gloves:7, Ring:8, Talisman:9, Necklace:10, Hair:11,
+  Waist:12, Torso:13, Bracelet:14, Face:15, Beard:16, Tunic:17, Earrings:18, Arms:19, Cloak:20, Backpack:21, Robe:22, Skirt:23, Legs:24};
+const O = n => n.map(k => L[k]);
+// Draw order (back to front), the client's PaperdollOrder tables: T2 is the default, T1 draws arms late, T3 pulls the torso back.
+const T1 = O(["Cloak","Shirt","Pants","Shoes","Legs","Torso","Tunic","Ring","Bracelet","Face","Arms","Gloves","Skirt","Robe","Waist","Necklace","Hair","Beard","Earrings","Helmet","OneHanded","TwoHanded","Talisman"]);
+const T2 = O(["Cloak","Shirt","Pants","Shoes","Legs","Arms","Torso","Tunic","Ring","Bracelet","Face","Gloves","Skirt","Robe","Waist","Necklace","Hair","Beard","Earrings","Helmet","OneHanded","TwoHanded","Talisman"]);
+const T3 = O(["Cloak","Torso","Shirt","Pants","Shoes","Legs","Tunic","Ring","Bracelet","Face","Arms","Gloves","Skirt","Robe","Waist","Necklace","Hair","Beard","Earrings","Helmet","OneHanded","TwoHanded","Talisman"]);
+
+function moveTo(o, a, b) { const i = o.indexOf(a), j = o.indexOf(b); if (i < 0 || j < 0 || i === j) return; o.splice(i, 1); o.splice(j, 0, a); }
+function moveAfter(o, a, b) { const i = o.indexOf(a); if (i < 0 || o.indexOf(b) < 0 || a === b) return; o.splice(i, 1); o.splice(o.indexOf(b) + 1, 0, a); }
+
+// g: layer -> anim id of what's worn there. A port of PaperdollOrder.Build.
+function order(g, female) {
+  const arms = g[L.Arms] || 0, torso = g[L.Torso] || 0;
+  let t = T2;
+  if (arms === 0x3cf || arms === 0x210 || arms === 0x3b3 || arms === 0x3dd || torso === 0x21a) t = T1;
+  else if (torso - 0x399 >= 0 && torso - 0x399 < 5 && female) t = T3;
+  const o = t.slice();
+  const pants = g[L.Pants] || 0, shoes = g[L.Shoes] || 0, robe = g[L.Robe] || 0, helm = g[L.Helmet] || 0;
+  if (g[L.Shirt] && pants === 0x398) moveTo(o, L.Pants, L.Shirt);
+  let skip = false;
+  if (pants === 0x200 || pants === 0x1eb || pants === 0x1fa) {
+    const s = o.indexOf(L.Shoes), p = o.indexOf(L.Pants);
+    if (p < s) { o[s] = L.Pants; o[p] = L.Shoes; }
+  } else if (pants === 0x513 || pants === 0x514) {
+    if (shoes) moveTo(o, L.Pants, L.Shoes);
+    skip = true;
+  }
+  if (!skip && shoes && pants === 0x3e4) moveTo(o, L.Pants, L.Shoes);
+  if (g[L.Tunic] === 0x238) {
+    moveAfter(o, L.Tunic, L.Waist);
+    if ([0x4e8,0x4e9,0x4ea,0x4eb,0x5e2,0x5e3,0x5e4,0x5e5].includes(robe)) moveTo(o, L.Robe, L.Necklace);
+  }
+  const cloak = g[L.Cloak] || 0;
+  if (cloak === 0x380 || cloak === 0x5f3) moveAfter(o, L.Cloak, L.Robe);
+  const neck = g[L.Necklace] || 0;
+  if ((helm === 0x201 || helm === 0x1a9) && (neck === 0x1c8 || (neck > 0x1d6 && neck < 0x1d9))) moveAfter(o, L.Necklace, L.Helmet);
+  else if ((helm === 0x5e9 || helm === 0x5ea) && robe - 0x5e2 >= 0 && robe - 0x5e2 < 4) moveTo(o, L.Robe, L.Helmet);
+  return o;
+}
+
+// hues.mul's colours, and item ID -> [anim, male picture, female picture, partial hue] (exported from the client files)
+let hues = null, equip = null;
+const images = {};
+function gump(id) {
+  return images[id] ??= new Promise(ok => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => ok(null); i.src = `/myuo/art/gumps/${id}.png`; });
+}
+
+// The box around a picture's visible pixels: [x, y, width, height]
+const boxes = new Map();
+function bounds(img) {
+  if (boxes.has(img)) return boxes.get(img);
+  const c = document.createElement("canvas"); c.width = img.width; c.height = img.height;
+  const x = c.getContext("2d"); x.drawImage(img, 0, 0);
+  const p = x.getImageData(0, 0, c.width, c.height).data;
+  let l = c.width, t = c.height, r = -1, b = -1;
+  for (let y = 0; y < c.height; y++) for (let i = 0; i < c.width; i++) {
+    if (p[(y * c.width + i) * 4 + 3]) { l = Math.min(l, i); r = Math.max(r, i); t = Math.min(t, y); b = Math.max(b, y); }
+  }
+  const box = r < 0 ? [0, 0, c.width, c.height] : [l, t, r - l + 1, b - t + 1];
+  boxes.set(img, box);
+  return box;
+}
+
+// The client's tint: the picture's red channel picks one of the hue's 32 colours. A partial hue only tints grey pixels.
+function tint(img, hue, partial) {
+  const c = document.createElement("canvas"); c.width = img.width; c.height = img.height;
+  const x = c.getContext("2d"); x.drawImage(img, 0, 0);
+  const h = hues[(hue & 0x3fff) - 1];
+  if (!h) return c;
+  const d = x.getImageData(0, 0, c.width, c.height), p = d.data;
+  for (let i = 0; i < p.length; i += 4) {
+    if (!p[i + 3] || (partial && !(p[i] === p[i + 1] && p[i + 1] === p[i + 2]))) continue;
+    const v = h[p[i] >> 3], f = n => (n << 3) | (n >> 2);
+    p[i] = f((v >> 10) & 31); p[i + 1] = f((v >> 5) & 31); p[i + 2] = f(v & 31);
+  }
+  x.putImageData(d, 0, 0);
+  return c;
+}
+
+async function draw(m) {
+  hues ??= await (await fetch("/myuo/art/hues.json")).json();
+  equip ??= await (await fetch("/myuo/art/equip.json")).json();
+  const worn = m.items.filter(i => equip[i.id]); // anything without a paperdoll picture isn't drawn, as in game
+  const g = {}; worn.forEach(i => g[i.layer] = equip[i.id][0]);
+  const parts = [{img: await gump(m.female ? 13 : 12), hue: m.hue, partial: true}];
+  for (const layer of order(g, m.female)) {
+    const it = worn.find(i => i.layer === layer);
+    if (it) {
+      const [, male, female, partial] = equip[it.id];
+      parts.push({img: await gump(m.female ? female : male), hue: it.hue, partial: partial === 1});
+    }
+  }
+  const cv = document.getElementById("canvas"), x = cv.getContext("2d");
+  x.clearRect(0, 0, cv.width, cv.height);
+  // The game draws the paperdoll off-centre in its gump; centre on the body alone, so a sword or shield doesn't move the figure.
+  const [bx, by, bw, bh] = bounds(parts[0].img), dx = Math.round((cv.width - bw) / 2 - bx), dy = Math.round((cv.height - bh) / 2 - by);
+  for (const p of parts) if (p.img) x.drawImage(p.hue ? tint(p.img, p.hue, p.partial) : p.img, dx, dy);
+  document.getElementById("title").textContent = m.title;
+  const st = document.getElementById("status");
+  st.textContent = m.online ? "Playing now" : "Offline: wearing what they logged out in";
+  st.className = "status" + (m.online ? " on" : "");
+  document.getElementById("doll").style.display = "flex";
+}
+
+document.getElementById("find").onsubmit = async e => {
+  e.preventDefault();
+  const msg = document.getElementById("msg"), list = document.getElementById("list");
+  msg.textContent = ""; list.innerHTML = ""; document.getElementById("doll").style.display = "none";
+  const name = document.getElementById("name").value.trim();
+  history.replaceState(null, "", "#" + encodeURIComponent(name));
+  const r = await (await fetch("/myuo/find?name=" + encodeURIComponent(name))).json();
+  if (r.error) { msg.textContent = r.error; return; }
+  if (!r.length) { msg.textContent = "Nobody by that name."; return; }
+  r.forEach((m, i) => {
+    const b = document.createElement("button"); b.type = "button"; b.textContent = m.name;
+    b.onclick = () => { [...list.children].forEach(c => c.classList.remove("on")); b.classList.add("on"); draw(m); };
+    list.append(b);
+    if (i === 0) b.click();
+  });
+};
+
+// a shared link (/myuo#Name) searches at once
+if (location.hash.length > 1) {
+  document.getElementById("name").value = decodeURIComponent(location.hash.slice(1));
+  document.getElementById("find").requestSubmit();
+}
+</script>
+</body></html>

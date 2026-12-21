@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 30'%3E%3Cpath d='M15 1.5 L27 6.5 V15 C27 22.5 21.5 27 15 28.5 C8.5 27 3 22.5 3 15 V6.5 Z' fill='none' stroke='%23e0a44a' stroke-width='2.4'/%3E%3Cpath d='M15 6.5 L20.5 11 L18.5 20.5 L15 23.5 L11.5 20.5 L9.5 11 Z' fill='%23e0a44a'/%3E%3Cpath d='M15 6.5 L9.5 11 L11.5 20.5 L15 23.5 Z' fill='%23b07a2c'/%3E%3C/svg%3E"><title>UO Shard Manager — shard</title>
+<link rel="stylesheet" href="panel.css?v=2">
+<style>body{width:auto;height:auto;min-height:100vh}.crumb a{color:inherit;text-decoration:none}.console{overflow-y:auto;white-space:pre-wrap}</style></head><body>
+<nav>
+  <div class="brand"><svg width="30" height="30" viewBox="0 0 30 30"><path d="M15 1.5 L27 6.5 V15 C27 22.5 21.5 27 15 28.5 C8.5 27 3 22.5 3 15 V6.5 Z" fill="none" stroke="#e0a44a" stroke-width="2"/><path d="M15 6.5 L20.5 11 L18.5 20.5 L15 23.5 L11.5 20.5 L9.5 11 Z" fill="#e0a44a"/><path d="M15 6.5 L9.5 11 L11.5 20.5 L15 23.5 Z" fill="#b07a2c"/><path d="M15 6.5 L20.5 11 L15 13 L9.5 11 Z" fill="#f3cd86"/></svg>UO Shard Manager</div>
+  <a href="loginserver.html">⚿&nbsp; Login server</a><a class="on" href="/">▦&nbsp; Shards</a><a href="backups.html">⟲&nbsp; Backups</a><a href="analytics.html">◔&nbsp; Analytics</a><a href="updates.html">⇪&nbsp; Updates</a><a href="settings.html">⚙&nbsp; Settings</a>
+  <div class="foot">This PC only · signed in<br><a href="/logout" style="padding:0">Log out</a></div>
+</nav>
+<main>
+<div class="crumb"><a href="/">Shards</a> › <b id="crumb"></b></div>
+<header><div><h1><span id="title"></span> <span id="pill" class="pill" style="vertical-align:middle;margin-left:8px"></span></h1><div class="sub" id="sub"></div></div>
+<div class="acts" id="acts"></div></header>
+<div class="row">
+ <div class="col" style="flex:0 0 300px">
+  <div class="box"><h2>Health</h2>
+   <div class="field"><div>Players online<small id="staff"></small></div><b id="players">—</b></div>
+   <div class="field"><div>Who's online<small>account (character)</small></div><b id="online" style="font-weight:normal;text-align:right;white-space:pre-line">—</b></div>
+   <div class="field"><div>Up for<small id="since"></small></div><b id="up">—</b></div>
+   <div class="field"><div>Last save<small id="saveState"></small></div><b id="lastSave">—</b></div>
+   <div class="field"><div>Memory<small>private, its own use</small></div><b id="memory">—</b></div>
+   <div class="field"><div>Errors<small id="errorNote">since the host started it</small></div><b id="errors">—</b></div>
+  </div>
+  <div class="box"><h2>Last backup</h2><div class="hint" id="backup">—</div></div>
+ </div>
+ <div class="col"><div class="box"><h2>Live console <small>the server's output, newest at the bottom</small></h2>
+  <div class="console" id="console"></div>
+  <form class="acts" id="commandForm" style="margin-top:10px"><input id="command" placeholder="[DoorGen" autocomplete="off" style="flex:1;min-width:160px"><button class="btn main" type="submit">Run</button></form>
+  <div class="hint" id="commandResult" style="margin-top:6px">Runs a game command as the console's hidden Owner, no login needed. Commands that need a click on a target are for in game.</div>
+ </div>
+ <div class="box"><h2>World building <small>the admin window's World Building buttons; each runs once</small></h2>
+  <div class="acts" id="world" style="flex-wrap:wrap"></div>
+ </div></div>
+</div>
+</main>
+<script src="panel.js"></script>
+<script>
+const name = new URLSearchParams(location.search).get("name");
+document.title = `UO Shard Manager — ${name}`;
+document.getElementById("crumb").textContent = document.getElementById("title").textContent = name;
+const set = (id, text) => document.getElementById(id).textContent = text;
+const act = action => post(shardUrl(name, action)).then(() => setTimeout(load, 1000));
+// Only the exact name goes ahead: one stray click must never remove a world.
+async function deleteShard() {
+  const typed = prompt(`Delete ${name}? Its world, backups and settings leave UO Shard Manager (the folder is kept in deleted\\).\n\nType ${name} to confirm:`);
+  if (typed !== name) { if (typed !== null) alert("The name didn't match, so nothing was deleted."); return; }
+  if (await post(shardUrl(name, "delete"))) location.href = "/";
+}
+
+// Commands run one after another; the reply (or why it failed) shows under the box, and the console shows it too.
+async function runCommands(label, commands) {
+  const result = document.getElementById("commandResult");
+  for (const text of commands) {
+    result.textContent = `${label}: running ${text}…`;
+    const r = await fetch(shardUrl(name, "command"), { method: "POST", headers: { "X-ClaudeUO": "1", "Content-Type": "application/json" }, body: JSON.stringify({ text }) });
+    const reply = await r.text();
+    if (!r.ok) { result.textContent = `${text}: ${reply}`; return; }
+    // Replies come joined with " | "; the last line is the summary, and the live console has them all.
+    result.textContent = `${text}: ${reply.split(" | ").pop() || "done"}`;
+  }
+}
+
+document.getElementById("commandForm").onsubmit = e => {
+  e.preventDefault();
+  const box = document.getElementById("command");
+  if (box.value.trim()) runCommands("Command", [box.value.trim()]).then(() => box.select());
+};
+
+// Same buttons and commands as ModernUO's admin window (World Building page); EraSpawners is its Spawners button.
+// The last field is why a button doesn't fit a shard: these generators place fixed content whatever the era.
+// Felucca is in every era; Moongates, Spawners and Decorations follow the era themselves.
+const SA = 8; // Stygian Abyss, in ModernUO's Expansion order
+const world = [
+  ["Teleporters", ["[TelGen"]], ["Moongates", ["[MoonGen"]], ["Doors", ["[DoorGen"]], ["Spawners", ["[EraSpawners"]],
+  ["Signs", ["[SignGen"]], ["Decorations", ["[Decorate"]], ["Champions", ["[GenChamps"]],
+  ["Magincia ruins", ["[DecorateMag"], s => s.eraId < SA && "the ruined Magincia comes with Stygian Abyss"],
+  ["Stealable artifacts", ["[GenStealArties"], s => !s.maps?.Malas && "they are in Malas, which this era doesn't have"],
+  ["Solen hive teleporters", ["[SHTelGen"], s => !s.maps?.Trammel && "they are also in Trammel, which this era doesn't have"],
+  ["Secret locations", ["[SecretLocGen"], s => !s.maps?.Malas && "they are in Malas, which this era doesn't have"],
+  ["Doom", ["[GenLeverPuzzle", "[GenGauntlet"], s => !s.maps?.Malas && "Doom is in Malas, which this era doesn't have"],
+  ["Khaldun", ["[GenKhaldun"]]
+];
+
+// Built once the shard's era is known; "All" skips what doesn't fit.
+let worldBuilt = false;
+function buildWorld(s) {
+  if (worldBuilt || s.eraId == null) return;
+  worldBuilt = true;
+  const fits = world.filter(([, , misfit]) => !misfit?.(s));
+  document.getElementById("world").append(...world.map(([label, commands, misfit]) => {
+    const b = actionButton(label, null, () => runCommands(label, commands));
+    const why = misfit?.(s);
+    if (why) { b.disabled = true; b.style.cursor = "not-allowed"; b.title = `Not for ${s.eraName}: ${why}.`; }
+    return b;
+  }), actionButton("All of the above", "main", () => confirm(`Build everything that fits ${s.eraName}? It can take a few minutes, and the shard pauses while it runs.`)
+    && runCommands("All", fits.flatMap(([, commands]) => commands))));
+}
+
+async function load() {
+  const s = (await getJson("/api/shards")).find(x => x.shard === name);
+  if (!s) { set("sub", "No shard with that name."); return; }
+  buildWorld(s);
+  if (s.displayName) { document.title = `UO Shard Manager — ${s.displayName}`; document.getElementById("crumb").textContent = document.getElementById("title").textContent = s.displayName; }
+  const server = s.server, host = s.host || {};
+  const running = s.state === "running", failed = isFailed(s.state);
+
+  const pill = document.getElementById("pill");
+  pill.className = "pill " + (running ? "run" : failed ? "bad" : "off");
+  pill.replaceChildren(el("i", "dot"), document.createTextNode(running ? "Running" : failed ? "Crashed" : s.state === "stopped" ? "Stopped" : "Starting"));
+  set("sub", `${s.eraName || "?"} era · port ${s.gamePort} · folder shards\\${name}`);
+
+  // Rebuilt only when the state changes, so a refresh never swaps a button out from under a click.
+  const acts = document.getElementById("acts");
+  if (acts.dataset.state !== s.state) {
+    acts.dataset.state = s.state;
+    if (running) acts.replaceChildren(actionButton("Save now", null, () => act("save")), actionButton("Restart", null, () => act("restart")), actionButton("Stop", "stop", () => act("stop")));
+    else if (s.state === "stopped" || failed) acts.replaceChildren(actionButton(failed ? "Start again" : "Start", "main", () => act("start")), actionButton("Delete", "stop", deleteShard));
+    else acts.replaceChildren();
+  }
+
+  set("players", server ? server.playersOnline : "—");
+  set("online", server && server.online ? (server.online.length ? server.online.join("\n") : "nobody") : "—");
+  set("staff", server ? `${server.staffOnline} staff, ${server.accounts} accounts` : "");
+  set("up", server ? upFor(server.uptimeSeconds) : "—");
+  set("since", host.serverStartedUtc && running ? "since " + new Date(host.serverStartedUtc).toLocaleString() : "");
+  set("lastSave", server ? ago(server.lastSaveUtc) : "—");
+  set("saveState", server ? `world: ${server.worldState}` : "");
+  set("memory", s.memoryMB != null ? (s.memoryMB >= 1024 ? (s.memoryMB / 1024).toFixed(1) + " GB" : s.memoryMB + " MB") : "—");
+  set("errors", host.errors ?? "—");
+  document.getElementById("errors").className = host.errors ? "warnt" : "tick";
+  set("errorNote", host.lastError ? `last: ${host.lastError}` : `restarts: ${host.restarts ?? 0}`);
+
+  const backups = await getJson(shardUrl(name, "backups"));
+  const last = backups.sort((a, b) => a.madeUtc < b.madeUtc ? 1 : -1)[0];
+  const box = document.getElementById("backup");
+  if (!last) box.textContent = "No backups yet.";
+  else box.replaceChildren(document.createTextNode(`${new Date(last.madeUtc).toLocaleString()} · `),
+    last.check === "ok" ? el("span", "tick", "✓ checked — it loaded fine in a test copy.")
+      : last.check === "broken" ? el("span", "warnt", "✕ didn't load in a test copy.")
+      : el("span", null, "not checked yet."));
+
+  const consoleBox = document.getElementById("console");
+  const atBottom = consoleBox.scrollTop + consoleBox.clientHeight >= consoleBox.scrollHeight - 20;
+  const lines = (await (await fetch(shardUrl(name, "console"))).text()).split(/\r?\n/);
+  consoleBox.replaceChildren(...lines.map(line => {
+    const m = line.match(/^\[(\d\d:\d\d:\d\d) (\w+)\] ?(.*)$/);
+    const row = el("div");
+    if (!m) { row.textContent = line; return row; }
+    const level = m[2];
+    row.append(el("span", "t", m[1] + " "), el("span", /ERR|FTL|WRN/.test(level) ? "w" : null, level + " " + m[3].replace(/ <s:[^>]*>\s*$/, "")));
+    return row;
+  }));
+  if (atBottom) consoleBox.scrollTop = consoleBox.scrollHeight;
+}
+
+load();
+setInterval(load, 3000);
+</script>
+</body></html>

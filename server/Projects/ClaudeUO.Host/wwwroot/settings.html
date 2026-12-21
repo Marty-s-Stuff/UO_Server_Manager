@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 30'%3E%3Cpath d='M15 1.5 L27 6.5 V15 C27 22.5 21.5 27 15 28.5 C8.5 27 3 22.5 3 15 V6.5 Z' fill='none' stroke='%23e0a44a' stroke-width='2.4'/%3E%3Cpath d='M15 6.5 L20.5 11 L18.5 20.5 L15 23.5 L11.5 20.5 L9.5 11 Z' fill='%23e0a44a'/%3E%3Cpath d='M15 6.5 L9.5 11 L11.5 20.5 L15 23.5 Z' fill='%23b07a2c'/%3E%3C/svg%3E"><title>UO Shard Manager — settings</title>
+<link rel="stylesheet" href="panel.css?v=2">
+<style>body{width:auto;height:auto;min-height:100vh}.num b{cursor:pointer;user-select:none}.num input{width:64px;border:0;border-left:1px solid var(--line);border-right:1px solid var(--line);border-radius:0;text-align:center;padding:7px 4px}
+.num i.u{padding:0 12px;color:var(--dim);font-style:normal;font-size:13px}.toggle{cursor:pointer}.time input{border:0;padding:0;width:58px;background:none}.chip{cursor:pointer}</style></head><body>
+<nav>
+  <div class="brand"><svg width="30" height="30" viewBox="0 0 30 30"><path d="M15 1.5 L27 6.5 V15 C27 22.5 21.5 27 15 28.5 C8.5 27 3 22.5 3 15 V6.5 Z" fill="none" stroke="#e0a44a" stroke-width="2"/><path d="M15 6.5 L20.5 11 L18.5 20.5 L15 23.5 L11.5 20.5 L9.5 11 Z" fill="#e0a44a"/><path d="M15 6.5 L9.5 11 L11.5 20.5 L15 23.5 Z" fill="#b07a2c"/><path d="M15 6.5 L20.5 11 L15 13 L9.5 11 Z" fill="#f3cd86"/></svg>UO Shard Manager</div>
+  <a href="loginserver.html">⚿&nbsp; Login server</a><a href="/">▦&nbsp; Shards</a><a href="backups.html">⟲&nbsp; Backups</a><a href="analytics.html">◔&nbsp; Analytics</a><a href="updates.html">⇪&nbsp; Updates</a><a class="on" href="settings.html">⚙&nbsp; Settings</a>
+  <div class="foot">This PC only · signed in<br><a href="/logout" style="padding:0">Log out</a></div>
+</nav>
+<main>
+<header><div><h1>Settings</h1><div class="sub">Every time and limit is yours to choose. Filled in with safe defaults. Changes apply when the shard next starts.</div></div>
+<div class="acts"><select id="shard"></select><button class="btn" id="defaults">Restore defaults</button><button class="btn main" id="save">Save settings</button></div></header>
+<div class="row">
+ <div class="col"><div class="box"><h2>Saving and backups</h2>
+  <div class="field"><div>Save the world every<small>default 5 minutes</small></div><div class="num" id="saveMinutes" data-unit="min" data-min="1" data-max="1440"></div></div>
+  <div class="field"><div>Make backups<small>after a good save</small></div><div class="toggle" id="backupsEnabled"></div></div>
+  <div class="field"><div>Backup times<small>every day, comma between times</small></div><div class="time">🕓 <input id="times" style="width:150px"></div></div>
+  <div class="field"><div>Backups to keep<small>older scheduled ones are removed; ones made by hand stay</small></div><div class="num" id="keep" data-unit="backups" data-min="1" data-max="1000"></div></div>
+  <div class="field"><div>Check each backup<small>test-loads it in a copy</small></div><div class="toggle" id="check"></div></div>
+ </div></div>
+ <div class="col"><div class="box"><h2>Restarts and crashes</h2>
+  <div class="field"><div>If it crashes, restart it</div><div class="toggle" id="crashEnabled"></div></div>
+  <div class="field"><div>Quick crashes in a row before giving up<small>then it stops and tells you</small></div><div class="num" id="maxFails" data-unit="times" data-min="1" data-max="100"></div></div>
+  <div class="field"><div>Count a crash as quick if it ran less than</div><div class="num" id="fastFail" data-unit="sec" data-min="5" data-max="3600"></div></div>
+  <div class="field"><div>Restart every day at<small>players get a warning first; empty = never</small></div><div class="time">🕓 <input id="restartTimes" style="width:150px" placeholder="none"></div></div>
+  <div class="field"><div>Warn players before a restart<small>then again at 5 and 1 minutes</small></div><div class="num" id="warn" data-unit="min" data-min="1" data-max="120"></div></div>
+ </div></div>
+</div>
+<div class="hint" id="status">“Restore defaults” fills in the default values; nothing changes until you press Save settings.</div>
+</main>
+<script src="panel.js"></script>
+<script>
+const picker = document.getElementById("shard");
+let loaded = null;
+
+// A number box with − and +, as in the concept.
+function numberBox(id) {
+  const box = document.getElementById(id), min = +box.dataset.min, max = +box.dataset.max;
+  const input = el("input"), minus = el("b", null, "−"), plus = el("b", null, "+");
+  const clamp = v => Math.min(max, Math.max(min, Math.round(+v || min)));
+  minus.onclick = () => input.value = clamp(+input.value - 1);
+  plus.onclick = () => input.value = clamp(+input.value + 1);
+  input.onchange = () => input.value = clamp(input.value);
+  box.replaceChildren(minus, input, plus, el("i", "u", box.dataset.unit));
+  return { get: () => clamp(input.value), set: v => input.value = v };
+}
+
+function toggle(id) {
+  const t = document.getElementById(id);
+  t.onclick = () => t.classList.toggle("no");
+  return { get: () => !t.classList.contains("no"), set: v => t.classList.toggle("no", !v) };
+}
+
+const fields = {
+  saveMinutes: numberBox("saveMinutes"), keep: numberBox("keep"), warn: numberBox("warn"), maxFails: numberBox("maxFails"), fastFail: numberBox("fastFail"),
+  backupsEnabled: toggle("backupsEnabled"), check: toggle("check"), crashEnabled: toggle("crashEnabled")
+};
+const times = document.getElementById("times"), restartTimes = document.getElementById("restartTimes");
+const timeList = input => input.value.split(",").map(t => t.trim()).filter(Boolean).map(t => t.padStart(5, "0"));
+
+function fill(s, saveMinutes) {
+  fields.saveMinutes.set(saveMinutes);
+  fields.backupsEnabled.set(s.backups.enabled);
+  times.value = s.backups.times.join(", ");
+  fields.keep.set(s.backups.keep);
+  fields.check.set(s.backups.checkAfterBackup);
+  fields.crashEnabled.set(s.crashRestart.enabled);
+  fields.maxFails.set(s.crashRestart.maxFastFailures);
+  fields.fastFail.set(s.crashRestart.fastFailSeconds);
+  restartTimes.value = s.restarts.times.join(", ");
+  fields.warn.set(s.restarts.warnMinutes);
+}
+
+async function load() {
+  loaded = await getJson(shardUrl(picker.value, "settings"));
+  fill(loaded, loaded.saveMinutes);
+}
+
+document.getElementById("defaults").onclick = () => { fill(loaded.defaults, 5); document.getElementById("status").textContent = "Defaults filled in. Press Save settings to keep them."; };
+
+document.getElementById("save").onclick = async () => {
+  const s = structuredClone(loaded);
+  s.saveMinutes = fields.saveMinutes.get();
+  s.backups.enabled = fields.backupsEnabled.get();
+  s.backups.times = timeList(times);
+  s.restarts.times = timeList(restartTimes);
+  s.restarts.warnMinutes = fields.warn.get();
+  s.backups.keep = fields.keep.get();
+  s.backups.checkAfterBackup = fields.check.get();
+  s.crashRestart.enabled = fields.crashEnabled.get();
+  s.crashRestart.maxFastFailures = fields.maxFails.get();
+  s.crashRestart.fastFailSeconds = fields.fastFail.get();
+  const r = await fetch(shardUrl(picker.value, "settings"), { method: "POST", headers: { "X-ClaudeUO": "1", "Content-Type": "application/json" }, body: JSON.stringify(s) });
+  document.getElementById("status").textContent = r.ok ? `Saved for ${picker.value}. Changes apply the next time it starts (or restarts).` : `Not saved: ${await r.text()}`;
+  if (r.ok) load();
+};
+
+picker.onchange = load;
+getJson("/api/shards").then(shards => {
+  picker.replaceChildren(...shards.map(s => { const o = el("option", null, s.shard); o.value = s.shard; return o; }));
+  load();
+});
+</script>
+</body></html>

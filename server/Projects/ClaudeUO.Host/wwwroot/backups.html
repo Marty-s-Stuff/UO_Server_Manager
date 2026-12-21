@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 30'%3E%3Cpath d='M15 1.5 L27 6.5 V15 C27 22.5 21.5 27 15 28.5 C8.5 27 3 22.5 3 15 V6.5 Z' fill='none' stroke='%23e0a44a' stroke-width='2.4'/%3E%3Cpath d='M15 6.5 L20.5 11 L18.5 20.5 L15 23.5 L11.5 20.5 L9.5 11 Z' fill='%23e0a44a'/%3E%3Cpath d='M15 6.5 L9.5 11 L11.5 20.5 L15 23.5 Z' fill='%23b07a2c'/%3E%3C/svg%3E"><title>UO Shard Manager — backups</title>
+<link rel="stylesheet" href="panel.css?v=2">
+<style>body{width:auto;height:auto;min-height:100vh}</style></head><body>
+<nav>
+  <div class="brand"><svg width="30" height="30" viewBox="0 0 30 30"><path d="M15 1.5 L27 6.5 V15 C27 22.5 21.5 27 15 28.5 C8.5 27 3 22.5 3 15 V6.5 Z" fill="none" stroke="#e0a44a" stroke-width="2"/><path d="M15 6.5 L20.5 11 L18.5 20.5 L15 23.5 L11.5 20.5 L9.5 11 Z" fill="#e0a44a"/><path d="M15 6.5 L9.5 11 L11.5 20.5 L15 23.5 Z" fill="#b07a2c"/><path d="M15 6.5 L20.5 11 L15 13 L9.5 11 Z" fill="#f3cd86"/></svg>UO Shard Manager</div>
+  <a href="loginserver.html">⚿&nbsp; Login server</a><a href="/">▦&nbsp; Shards</a><a class="on" href="backups.html">⟲&nbsp; Backups</a><a href="analytics.html">◔&nbsp; Analytics</a><a href="updates.html">⇪&nbsp; Updates</a><a href="settings.html">⚙&nbsp; Settings</a>
+  <div class="foot">This PC only · signed in<br><a href="/logout" style="padding:0">Log out</a></div>
+</nav>
+<main>
+<header><div><h1>Backups</h1><div class="sub">Every backup is test-loaded in a throwaway copy; one that didn't load is never restored. Times and how many to keep are in the shard's host.json.</div></div>
+<div class="acts"><select id="shard"></select><button class="btn main" id="now">Back up now</button></div></header>
+<div class="box"><table id="table"></table><div class="hint" id="count" style="margin-top:10px"></div></div>
+<div class="box" id="confirm" style="border-color:var(--amber);max-width:640px;display:none"><h2 id="confirmTitle"></h2>
+<div class="hint" id="confirmText" style="margin-bottom:14px"></div>
+<div class="acts" id="confirmActs"></div></div>
+</main>
+<script src="panel.js"></script>
+<script>
+const picker = document.getElementById("shard");
+const params = new URLSearchParams(location.search);
+
+function when(b) {
+  const d = new Date(b.madeUtc), today = new Date(), yesterday = new Date(Date.now() - 86400000);
+  const time = d.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+  const day = d.toDateString() === today.toDateString() ? "Today"
+    : d.toDateString() === yesterday.toDateString() ? "Yesterday"
+    : d.toLocaleDateString([], { weekday: "short", month: "short", day: "numeric" });
+  return `${day} ${time}`;
+}
+
+const kind = b => b.name.startsWith("manual_") ? "made by hand" : b.name.startsWith("pre-restore_") ? "before a restore" : null;
+const size = bytes => bytes >= 1048576 ? (bytes / 1048576).toFixed(0) + " MB" : Math.max(1, Math.round(bytes / 1024)) + " KB";
+
+function askRestore(b, label) {
+  const shard = picker.value;
+  document.getElementById("confirmTitle").textContent = `Restore “${label}” to ${shard}?`;
+  document.getElementById("confirmText").textContent = `If it's running, the shard stops (saving first), keeps its current world as a backup (so you can undo this), loads the world from ${label} and starts again. Players lose what they did since then.`;
+  document.getElementById("confirmActs").replaceChildren(
+    actionButton("Restore", "main", async () => {
+      document.getElementById("confirmText").textContent = "Restoring… this can take a minute.";
+      if (await post(`${shardUrl(shard, "backups")}/${encodeURIComponent(b.name)}/restore`)) document.getElementById("confirm").style.display = "none";
+      load();
+    }),
+    actionButton("Cancel", null, () => { document.getElementById("confirm").style.display = "none"; }));
+  document.getElementById("confirm").style.display = "block";
+}
+
+async function load() {
+  const backups = (await getJson(shardUrl(picker.value, "backups"))).sort((a, b) => a.madeUtc < b.madeUtc ? 1 : -1);
+  const head = el("tr");
+  for (const h of ["When", "Size", "Checked", ""]) head.append(el("th", null, h));
+  const rows = backups.map((b, i) => {
+    const tr = el("tr"), label = when(b);
+    const first = el("td"); first.append(i === 0 ? el("b", null, label) : document.createTextNode(label));
+    if (kind(b)) first.append(el("span", "chip on", kind(b)));
+
+    const check = el("td");
+    if (b.check === "ok") check.append(el("span", "tick", "✓ Loads fine"));
+    else if (b.check === "broken") check.append(el("span", "warnt", "✕ Didn't load"), el("span", "hint", " — never used for restore"));
+    else check.append(actionButton("Check it", null, async () => { await post(`${shardUrl(picker.value, "backups")}/${encodeURIComponent(b.name)}/verify`); load(); }));
+
+    const restore = actionButton("Restore…", null, () => askRestore(b, label));
+    if (b.check === "broken") { restore.disabled = true; restore.style.opacity = .4; }
+    const last = el("td"); last.style.textAlign = "right"; last.append(restore);
+
+    tr.append(first, el("td", null, size(b.bytes)), check, last);
+    return tr;
+  });
+  document.getElementById("table").replaceChildren(head, ...rows);
+  document.getElementById("count").textContent = backups.length ? `${backups.length} backup${backups.length === 1 ? "" : "s"}` : "No backups yet.";
+}
+
+document.getElementById("now").onclick = async e => {
+  // Dimmed until the list reloads, so it can't be pressed twice for one backup.
+  e.target.disabled = true;
+  if (await post(shardUrl(picker.value, "backup"))) document.getElementById("count").textContent = "Backing up… it shows here when it's done (the shard must be running).";
+  setTimeout(() => { e.target.disabled = false; load(); }, 5000);
+};
+picker.onchange = () => { document.getElementById("confirm").style.display = "none"; load(); };
+
+getJson("/api/shards").then(shards => {
+  picker.replaceChildren(...shards.map(s => { const o = el("option", null, s.shard); o.value = s.shard; return o; }));
+  if (params.get("shard")) picker.value = params.get("shard");
+  load();
+});
+</script>
+</body></html>

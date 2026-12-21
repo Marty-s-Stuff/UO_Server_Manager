@@ -188,9 +188,22 @@ public partial class Mobile
 
     // ---------- SendLocalizedMessage / SendMessage / SendAsciiMessage ----------
 
+    // ClaudeUO hook: text for a mobile with no client would be dropped; when set, it comes here instead
+    // (number is the cliloc for a localized message, 0 for plain text). Used by ClaudeUO's console commands.
+    public delegate void NoClientMessageHandler(Mobile m, int number, ReadOnlySpan<char> text);
+    public static NoClientMessageHandler NoClientMessage { get; set; }
+
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public void SendLocalizedMessage(int number, ReadOnlySpan<char> args = default, int hue = 0x3B2) =>
+    public void SendLocalizedMessage(int number, ReadOnlySpan<char> args = default, int hue = 0x3B2)
+    {
+        if (m_NetState == null)
+        {
+            NoClientMessage?.Invoke(this, number, args);
+            return;
+        }
+
         m_NetState.SendMessageLocalized(Serial.MinusOne, -1, MessageType.Regular, hue, 3, number, "System", args);
+    }
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public void SendLocalizedMessage(
@@ -212,15 +225,31 @@ public partial class Mobile
     public void SendMessage(ReadOnlySpan<char> text) => SendMessage(0x3B2, text);
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public void SendMessage(int hue, ReadOnlySpan<char> text) =>
+    public void SendMessage(int hue, ReadOnlySpan<char> text)
+    {
+        if (m_NetState == null)
+        {
+            NoClientMessage?.Invoke(this, 0, text);
+            return;
+        }
+
         m_NetState.SendMessage(Serial.MinusOne, -1, MessageType.Regular, hue, 3, false, "ENU", "System", text);
+    }
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public void SendAsciiMessage(ReadOnlySpan<char> text) => SendAsciiMessage(0x3B2, text);
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public void SendAsciiMessage(int hue, ReadOnlySpan<char> text) =>
+    public void SendAsciiMessage(int hue, ReadOnlySpan<char> text)
+    {
+        if (m_NetState == null)
+        {
+            NoClientMessage?.Invoke(this, 0, text);
+            return;
+        }
+
         m_NetState.SendMessage(Serial.MinusOne, -1, MessageType.Regular, hue, 3, true, null, "System", text);
+    }
 
     // ---------- Interpolated handler overloads ----------
 
