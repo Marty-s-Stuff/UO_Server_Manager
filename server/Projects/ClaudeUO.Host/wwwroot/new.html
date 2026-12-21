@@ -24,7 +24,7 @@
 
 <div class="step box"><h2>Ports</h2>
  <div class="field"><div>Game port<small id="portHint">the login server passes players to this</small></div><input id="port" style="width:110px"></div>
- <div class="field"><div>Only on this PC for now<small>shards listen on 127.0.0.1; players come in through the login server</small></div><div class="toggle"></div></div>
+ <div class="field"><div>Players come in through the login server<small>the shard itself listens only on 127.0.0.1, so nobody can skip the login server; players anywhere reach it through it</small></div><b>always</b></div>
  <div class="hint" style="margin-top:8px">Maps: the era's own lands are all switched on.</div></div>
 
 <div class="step box" id="check"><h2>Check and make</h2><div id="summary"></div></div>
@@ -54,7 +54,7 @@ function show() {
   if (at === 3 && !made) {
     const v = id => document.getElementById(id).value;
     document.getElementById("summary").replaceChildren(...[
-      ["Name", v("name")], own() ? ["Your build", own()] : ["Era", era.name], ["Game port", v("port") + " (control channel " + (+v("port") + 1000) + "), this PC only"], ["Accounts", "from the login server"]
+      ["Name", v("name")], own() ? ["Your build", own()] : ["Era", era.name], ["Game port", v("port") + " (control channel " + (+v("port") + 1000) + "), reached through the login server"], ["Accounts", "from the login server"]
     ].map(([k, val]) => { const f = el("div", "field"); f.append(el("div", null, k), el("b", null, val)); return f; }));
   }
 }

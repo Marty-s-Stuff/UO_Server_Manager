@@ -12,6 +12,7 @@
 <main>
 <header><div><h1>Updates</h1><div class="sub">A new build is tested against each shard's own saves on a copy first. A shard only switches when you press Install.</div></div>
 <button class="btn" id="check">Check now</button></header>
+<div class="box" id="uosm" style="display:none;border-color:var(--amber)"></div>
 <div class="hint" id="build"></div>
 <div id="shards" style="display:flex;flex-direction:column;gap:20px"></div>
 <div class="box"><h2>History</h2><table id="history"></table></div>
@@ -56,6 +57,16 @@ async function run(name, action, status) {
   status.textContent = ok ? "Done." : "";
   load();
 }
+
+// A newer UO Shard Manager itself: update.cmd installs it (the panel can't replace its own running files).
+getJson("/api/uosm-version").then(v => {
+  if (!v.newer) return;
+  const box = document.getElementById("uosm"), notes = el("div", "hint", v.notes);
+  notes.style.whiteSpace = "pre-wrap";
+  box.append(el("h2", null, `UO Shard Manager ${v.latest} is available (you have ${v.current})`), notes,
+    el("div", null, "To install it, double-click update.cmd in UO Shard Manager's folder. Players are disconnected for under a minute; then press Install below on each shard when you're ready."));
+  box.style.display = "";
+});
 
 async function load() {
   const info = await getJson("/api/updates");

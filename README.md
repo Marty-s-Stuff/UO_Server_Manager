@@ -132,6 +132,19 @@ Backups happen by themselves every day at 4:00 AM, and the last 7 are kept. The 
 
 Each shard's era and port are chosen when you make it in the panel. The panel can start, stop, back up or delete each one on its own.
 
+## Updating UO Shard Manager
+
+When a new version is out, the panel's **Updates** page says so, with what changed.
+
+1. Double-click **`update.cmd`**. It shows what's new and who's online, and asks **Update now? (Y/N)**.
+2. It downloads and builds the new version while everything keeps running (a few minutes). If the build fails, nothing is changed.
+3. Then it saves and stops your shards and the login server, switches over, and starts them again. **Players are disconnected for under a minute.**
+4. Each shard keeps its game build until you press **Install** for it on the panel's **Updates** page. That tests the new build against the shard's own saves on a copy first, and **Roll back** is there if needed.
+
+It never touches `uosm.json`, your shards, your accounts or the website's pictures. Shards you added from your own ModernUO are never updated.
+
+If something's wrong after an update, **`update.cmd rollback`** (in a command window in this folder) puts back the version you had. Run `update.cmd` again to return to the new one.
+
 ---
 
 ## Custom clients (optional)
@@ -160,6 +173,7 @@ A tag keeps out the wrong client, not a determined cheater: anyone who knows the
 
 - `host\uosm.exe` is the manager. Run it with no arguments to see every command (`status`, `backup`, `restore`, `update`, `login account`, ...).
 - The server is ModernUO, in `server\`. UO Shard Manager's own code is `server\Projects\ClaudeUO*`. It sits beside ModernUO's code rather than inside it, with three small hooks (`Distribution/Data/assemblies.json`, `ModernUO.slnx`, `Projects/Server/Mobiles/Mobile.Messages.cs`), so ModernUO updates stay easy to merge.
+- Releases: see `RELEASING.md`. The updater reads the release address from `tools\update-source.txt`.
 - Hosted shards listen on `127.0.0.1` only. Players always come in through the login server, which checks passwords, bans and lockouts.
 
 ## License

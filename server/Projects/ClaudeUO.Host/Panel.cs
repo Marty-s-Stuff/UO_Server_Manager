@@ -1,4 +1,5 @@
 using System;
+using System.Net.Http;
 using System.Collections.Concurrent;
 using System.IO;
 using System.Linq;
@@ -252,6 +253,7 @@ public static class Panel
             return Results.Ok();
         });
         app.MapGet("/api/updates", () => Results.Text(UpdateStatus(root).ToJsonString(), "application/json"));
+        app.MapGet("/api/uosm-version", async () => Results.Text((await NewerUosm(root)).ToJsonString(), "application/json"));
         app.MapPost("/api/shards/{name}/update", (string name) => { Updates.Update(root, new Shard(root, name), _ => { }); return Results.Ok(); });
         app.MapPost("/api/shards/{name}/rollback", (string name) => { Updates.Rollback(root, new Shard(root, name), _ => { }); return Results.Ok(); });
         // A game command ("[DoorGen") run by the shard's console staff character; waits, as [Decorate can take a while.
@@ -440,6 +442,41 @@ public static class Panel
                 ? string.Join("\n", new StreamReader(new FileStream(log, FileMode.Open, FileAccess.Read, FileShare.ReadWrite)).ReadToEnd()
                     .Split('\n', StringSplitOptions.RemoveEmptyEntries).TakeLast(30))
                 : ""
+        };
+    }
+
+    private static JsonObject? _release;
+    private static DateTime _releaseChecked;
+
+    // UO Shard Manager's own newest release (tools\update-source.txt), checked at most once a day; update.cmd installs it.
+    private static async Task<JsonObject> NewerUosm(string root)
+    {
+        var current = File.Exists(Path.Join(root, "version.txt")) ? File.ReadAllText(Path.Join(root, "version.txt")).Trim() : "";
+        var source = File.Exists(Path.Join(root, "tools", "update-source.txt"))
+            ? File.ReadLines(Path.Join(root, "tools", "update-source.txt")).FirstOrDefault(l => l.Trim().StartsWith("http"))?.Trim()
+            : null;
+        if (source != null && !source.Contains("OWNER/REPO") && DateTime.UtcNow - _releaseChecked > TimeSpan.FromDays(1))
+        {
+            _releaseChecked = DateTime.UtcNow;
+            try
+            {
+                using var http = new HttpClient { Timeout = TimeSpan.FromSeconds(10) };
+                http.DefaultRequestHeaders.UserAgent.ParseAdd("uosm-updater");
+                _release = JsonNode.Parse(await http.GetStringAsync(source))!.AsObject();
+            }
+            catch (Exception e) when (e is HttpRequestException or TaskCanceledException or JsonException)
+            {
+                // Offline or no release yet: tried again tomorrow.
+            }
+        }
+
+        var latest = _release?["tag_name"]?.GetValue<string>().TrimStart('v') ?? "";
+        return new JsonObject
+        {
+            ["current"] = current,
+            ["latest"] = latest,
+            ["newer"] = string.CompareOrdinal(latest, current) > 0,
+            ["notes"] = _release?["body"]?.GetValue<string>() ?? ""
         };
     }
 
