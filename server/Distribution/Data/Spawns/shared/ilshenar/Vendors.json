@@ -1,0 +1,516 @@
+[
+  {
+    "$type": "Spawner",
+    "guid": "0457d1c2-1736-4b97-96be-0625a8a08c91",
+    "name": "Spawner (312)",
+    "location": [1497, 614, -14],
+    "map": "Ilshenar",
+    "count": 2,
+    "minDelay": "00:05:00",
+    "maxDelay": "00:10:00",
+    "team": 0,
+    "homeRange": 0,
+    "walkingRange": 5,
+    "entries": [
+      { "name": "Armorer", "maxCount": 1, "probability": 100 },
+      { "name": "Weaponsmith", "maxCount": 1, "probability": 100 }
+    ]
+  },
+  {
+    "$type": "Spawner",
+    "guid": "12d3edd5-4ebb-41a7-82ff-2d2ab3c4adef",
+    "name": "Spawner (312)",
+    "location": [1318, 1328, -14],
+    "map": "Ilshenar",
+    "count": 2,
+    "minDelay": "00:05:00",
+    "maxDelay": "00:10:00",
+    "team": 0,
+    "homeRange": 0,
+    "walkingRange": 5,
+    "entries": [
+      { "name": "Provisioner", "maxCount": 1, "probability": 100 },
+      { "name": "Cobbler", "maxCount": 1, "probability": 100 }
+    ]
+  },
+  {
+    "$type": "Spawner",
+    "guid": "14094381-ef68-4f89-b700-0d824d8968b2",
+    "name": "Spawner (312)",
+    "location": [1261, 582, -18],
+    "map": "Ilshenar",
+    "count": 2,
+    "minDelay": "00:05:00",
+    "maxDelay": "00:10:00",
+    "team": 0,
+    "homeRange": 0,
+    "walkingRange": 5,
+    "entries": [
+      { "name": "Blacksmith", "maxCount": 1, "probability": 100 },
+      { "name": "BlacksmithGuildmaster", "maxCount": 1, "probability": 100 }
+    ]
+  },
+  {
+    "$type": "Spawner",
+    "guid": "2b7c425b-7a52-414a-a76a-cb0734c3165c",
+    "name": "Spawner (312)",
+    "location": [1388, 428, -23],
+    "map": "Ilshenar",
+    "count": 1,
+    "minDelay": "00:05:00",
+    "maxDelay": "00:10:00",
+    "team": 0,
+    "homeRange": 0,
+    "walkingRange": 5,
+    "entries": [
+      { "name": "GypsyAnimalTrainer", "maxCount": 1, "probability": 100 }
+    ]
+  },
+  {
+    "$type": "Spawner",
+    "guid": "2d27bf3f-df46-48bb-a611-a0f17e8d1051",
+    "name": "Spawner (312)",
+    "location": [1226, 554, -12],
+    "map": "Ilshenar",
+    "count": 1,
+    "minDelay": "00:05:00",
+    "maxDelay": "00:10:00",
+    "team": 0,
+    "homeRange": 0,
+    "walkingRange": 5,
+    "entries": [
+      { "name": "GypsyBanker", "maxCount": 1, "probability": 100 }
+    ]
+  },
+  {
+    "$type": "Spawner",
+    "guid": "33de0f8c-f6ba-4e9b-a09b-dc36c96db2ea",
+    "name": "Spawner (312)",
+    "location": [1394, 441, 13],
+    "map": "Ilshenar",
+    "count": 1,
+    "minDelay": "00:05:00",
+    "maxDelay": "00:10:00",
+    "team": 0,
+    "homeRange": 0,
+    "walkingRange": 5,
+    "entries": [
+      { "name": "FortuneTeller", "maxCount": 1, "probability": 100 }
+    ]
+  },
+  {
+    "$type": "Spawner",
+    "guid": "37693d18-5f7b-4461-b8a3-49202500e8da",
+    "name": "Spawner (312)",
+    "location": [1235, 543, -15],
+    "map": "Ilshenar",
+    "count": 1,
+    "minDelay": "00:05:00",
+    "maxDelay": "00:10:00",
+    "team": 0,
+    "homeRange": 0,
+    "walkingRange": 5,
+    "entries": [
+      { "name": "FortuneTeller", "maxCount": 1, "probability": 100 }
+    ]
+  },
+  {
+    "$type": "Spawner",
+    "guid": "3ba1aca3-914a-4c73-91b0-12e42056659e",
+    "name": "Spawner (312)",
+    "location": [1499, 619, -19],
+    "map": "Ilshenar",
+    "count": 1,
+    "minDelay": "00:05:00",
+    "maxDelay": "00:10:00",
+    "team": 0,
+    "homeRange": 0,
+    "walkingRange": 5,
+    "entries": [
+      { "name": "AnimalTrainer", "maxCount": 1, "probability": 100 }
+    ]
+  },
+  {
+    "$type": "Spawner",
+    "guid": "4e5b8807-7ced-4f40-ae49-c4507b82fb78",
+    "name": "Spawner (312)",
+    "location": [1253, 588, -19],
+    "map": "Ilshenar",
+    "count": 2,
+    "minDelay": "00:05:00",
+    "maxDelay": "00:10:00",
+    "team": 0,
+    "homeRange": 0,
+    "walkingRange": 5,
+    "entries": [
+      { "name": "Tinker", "maxCount": 1, "probability": 100 },
+      { "name": "TinkerGuildmaster", "maxCount": 1, "probability": 100 }
+    ]
+  },
+  {
+    "$type": "Spawner",
+    "guid": "52da389e-73f7-493e-b830-88dc0c4525f4",
+    "name": "Spawner (312)",
+    "location": [1598, 539, -19],
+    "map": "Ilshenar",
+    "count": 2,
+    "minDelay": "00:05:00",
+    "maxDelay": "00:10:00",
+    "team": 0,
+    "homeRange": 0,
+    "walkingRange": 5,
+    "entries": [
+      { "name": "Provisioner", "maxCount": 1, "probability": 100 },
+      { "name": "Cobbler", "maxCount": 1, "probability": 100 }
+    ]
+  },
+  {
+    "$type": "Spawner",
+    "guid": "5568a6cc-21a3-4550-9cc2-3ad836c7983b",
+    "name": "Spawner (312)",
+    "location": [1600, 552, -16],
+    "map": "Ilshenar",
+    "count": 3,
+    "minDelay": "00:05:00",
+    "maxDelay": "00:10:00",
+    "team": 0,
+    "homeRange": 0,
+    "walkingRange": 5,
+    "entries": [
+      { "name": "Tailor", "maxCount": 1, "probability": 100 },
+      { "name": "Weaver", "maxCount": 1, "probability": 100 },
+      { "name": "TailorGuildmaster", "maxCount": 1, "probability": 100 }
+    ]
+  },
+  {
+    "$type": "Spawner",
+    "guid": "5d0135b3-074b-49ae-b850-25281059b466",
+    "name": "Spawner (312)",
+    "location": [575, 537, -69],
+    "map": "Ilshenar",
+    "count": 2,
+    "minDelay": "00:05:00",
+    "maxDelay": "00:10:00",
+    "team": 0,
+    "homeRange": 0,
+    "walkingRange": 5,
+    "entries": [
+      { "name": "Healer", "maxCount": 1, "probability": 100 },
+      { "name": "HealerGuildmaster", "maxCount": 1, "probability": 100 }
+    ]
+  },
+  {
+    "$type": "Spawner",
+    "guid": "6670bd00-6ae7-43fd-a102-f77c877c6107",
+    "name": "Spawner (312)",
+    "location": [1518, 619, -19],
+    "map": "Ilshenar",
+    "count": 2,
+    "minDelay": "00:05:00",
+    "maxDelay": "00:10:00",
+    "team": 0,
+    "homeRange": 0,
+    "walkingRange": 5,
+    "entries": [
+      { "name": "Healer", "maxCount": 1, "probability": 100 },
+      { "name": "HealerGuildmaster", "maxCount": 1, "probability": 100 }
+    ]
+  },
+  {
+    "$type": "Spawner",
+    "guid": "68189f98-29d3-49e2-a415-c57862584b26",
+    "name": "Spawner (312)",
+    "location": [1625, 549, -19],
+    "map": "Ilshenar",
+    "count": 2,
+    "minDelay": "00:05:00",
+    "maxDelay": "00:10:00",
+    "team": 0,
+    "homeRange": 0,
+    "walkingRange": 5,
+    "entries": [
+      { "name": "Healer", "maxCount": 1, "probability": 100 },
+      { "name": "HealerGuildmaster", "maxCount": 1, "probability": 100 }
+    ]
+  },
+  {
+    "$type": "Spawner",
+    "guid": "7c9b9466-17bc-4285-8c04-294fa9b2b885",
+    "name": "Spawner (312)",
+    "location": [1400, 434, -11],
+    "map": "Ilshenar",
+    "count": 1,
+    "minDelay": "00:05:00",
+    "maxDelay": "00:10:00",
+    "team": 0,
+    "homeRange": 0,
+    "walkingRange": 5,
+    "entries": [
+      { "name": "GypsyMaiden", "maxCount": 1, "probability": 100 }
+    ]
+  },
+  {
+    "$type": "Spawner",
+    "guid": "93dc7896-715b-44ad-b6e5-01a37dd42f81",
+    "name": "Spawner (312)",
+    "location": [1405, 439, 2],
+    "map": "Ilshenar",
+    "count": 1,
+    "minDelay": "00:05:00",
+    "maxDelay": "00:10:00",
+    "team": 0,
+    "homeRange": 0,
+    "walkingRange": 5,
+    "entries": [
+      { "name": "GypsyBanker", "maxCount": 1, "probability": 100 }
+    ]
+  },
+  {
+    "$type": "Spawner",
+    "guid": "9c4eb8ed-3851-4ff2-80a6-a0c6f6c3f948",
+    "name": "Spawner (312)",
+    "location": [760, 1139, -29],
+    "map": "Ilshenar",
+    "count": 1,
+    "minDelay": "00:05:00",
+    "maxDelay": "00:10:00",
+    "team": 0,
+    "homeRange": 0,
+    "walkingRange": 5,
+    "entries": [
+      { "name": "InnKeeper", "maxCount": 1, "probability": 100 }
+    ]
+  },
+  {
+    "$type": "Spawner",
+    "guid": "9fffcfc7-2091-4013-b643-205c9567c311",
+    "name": "Spawner (312)",
+    "location": [1505, 611, -19],
+    "map": "Ilshenar",
+    "count": 3,
+    "minDelay": "00:05:00",
+    "maxDelay": "00:10:00",
+    "team": 0,
+    "homeRange": 0,
+    "walkingRange": 5,
+    "entries": [
+      { "name": "Mage", "maxCount": 1, "probability": 100 },
+      { "name": "Alchemist", "maxCount": 1, "probability": 100 },
+      { "name": "MageGuildmaster", "maxCount": 1, "probability": 100 }
+    ]
+  },
+  {
+    "$type": "Spawner",
+    "guid": "b40eb968-c112-4c66-a331-b96a7d08622b",
+    "name": "Spawner (312)",
+    "location": [1514, 611, -14],
+    "map": "Ilshenar",
+    "count": 1,
+    "minDelay": "00:05:00",
+    "maxDelay": "00:10:00",
+    "team": 0,
+    "homeRange": 0,
+    "walkingRange": 5,
+    "entries": [
+      { "name": "Baker", "maxCount": 1, "probability": 100 }
+    ]
+  },
+  {
+    "$type": "Spawner",
+    "guid": "b523ffff-8496-40a1-b051-f2e81e74263c",
+    "name": "Spawner (312)",
+    "location": [1610, 556, -19],
+    "map": "Ilshenar",
+    "count": 2,
+    "minDelay": "00:05:00",
+    "maxDelay": "00:10:00",
+    "team": 0,
+    "homeRange": 0,
+    "walkingRange": 5,
+    "entries": [
+      { "name": "Banker", "maxCount": 1, "probability": 100 },
+      { "name": "Minter", "maxCount": 1, "probability": 100 }
+    ]
+  },
+  {
+    "$type": "Spawner",
+    "guid": "ba48a4cb-841e-4be5-8ef9-1f06970d1829",
+    "name": "Spawner (312)",
+    "location": [1093, 955, -38],
+    "map": "Ilshenar",
+    "count": 2,
+    "minDelay": "00:05:00",
+    "maxDelay": "00:10:00",
+    "team": 0,
+    "homeRange": 0,
+    "walkingRange": 5,
+    "entries": [
+      { "name": "Healer", "maxCount": 1, "probability": 100 },
+      { "name": "HealerGuildmaster", "maxCount": 1, "probability": 100 }
+    ]
+  },
+  {
+    "$type": "Spawner",
+    "guid": "bae2beb6-304b-4002-b459-680d881199e5",
+    "name": "Spawner (312)",
+    "location": [1556, 1046, 13],
+    "map": "Ilshenar",
+    "count": 1,
+    "minDelay": "00:05:00",
+    "maxDelay": "00:10:00",
+    "team": 0,
+    "homeRange": 0,
+    "walkingRange": 5,
+    "entries": [
+      { "name": "InnKeeper", "maxCount": 1, "probability": 100 }
+    ]
+  },
+  {
+    "$type": "Spawner",
+    "guid": "bce87417-e533-491a-8a6a-734227db69db",
+    "name": "Spawner (312)",
+    "location": [1225, 563, -18],
+    "map": "Ilshenar",
+    "count": 1,
+    "minDelay": "00:05:00",
+    "maxDelay": "00:10:00",
+    "team": 0,
+    "homeRange": 0,
+    "walkingRange": 5,
+    "entries": [
+      { "name": "GypsyAnimalTrainer", "maxCount": 1, "probability": 100 }
+    ]
+  },
+  {
+    "$type": "Spawner",
+    "guid": "c8e54c5c-c4fb-4aa2-8da2-40d6c7c23d72",
+    "name": "Spawner (312)",
+    "location": [1605, 541, -13],
+    "map": "Ilshenar",
+    "count": 1,
+    "minDelay": "00:05:00",
+    "maxDelay": "00:10:00",
+    "team": 0,
+    "homeRange": 0,
+    "walkingRange": 5,
+    "entries": [
+      { "name": "Jeweler", "maxCount": 1, "probability": 100 }
+    ]
+  },
+  {
+    "$type": "Spawner",
+    "guid": "d10ff188-6468-434f-b032-dc92db16a183",
+    "name": "Spawner (312)",
+    "location": [284, 536, -24],
+    "map": "Ilshenar",
+    "count": 2,
+    "minDelay": "00:05:00",
+    "maxDelay": "00:10:00",
+    "team": 0,
+    "homeRange": 0,
+    "walkingRange": 5,
+    "entries": [
+      { "name": "Healer", "maxCount": 1, "probability": 100 },
+      { "name": "HealerGuildmaster", "maxCount": 1, "probability": 100 }
+    ]
+  },
+  {
+    "$type": "Spawner",
+    "guid": "d3f80bac-4411-4382-8781-582340ff4f03",
+    "name": "Spawner (312)",
+    "location": [1618, 550, -20],
+    "map": "Ilshenar",
+    "count": 1,
+    "minDelay": "00:05:00",
+    "maxDelay": "00:10:00",
+    "team": 0,
+    "homeRange": 0,
+    "walkingRange": 5,
+    "entries": [
+      { "name": "InnKeeper", "maxCount": 1, "probability": 100 }
+    ]
+  },
+  {
+    "$type": "Spawner",
+    "guid": "e9c58794-1e68-4a12-8e96-fe9695224e36",
+    "name": "Spawner (312)",
+    "location": [1364, 1051, -13],
+    "map": "Ilshenar",
+    "count": 2,
+    "minDelay": "00:05:00",
+    "maxDelay": "00:10:00",
+    "team": 0,
+    "homeRange": 0,
+    "walkingRange": 5,
+    "entries": [
+      { "name": "Healer", "maxCount": 1, "probability": 100 },
+      { "name": "HealerGuildmaster", "maxCount": 1, "probability": 100 }
+    ]
+  },
+  {
+    "$type": "Spawner",
+    "guid": "ee8d0d83-c586-49d8-8de2-038e1d6f2848",
+    "name": "Spawner (312)",
+    "location": [682, 297, -41],
+    "map": "Ilshenar",
+    "count": 2,
+    "minDelay": "00:05:00",
+    "maxDelay": "00:10:00",
+    "team": 0,
+    "homeRange": 0,
+    "walkingRange": 5,
+    "entries": [
+      { "name": "Healer", "maxCount": 1, "probability": 100 },
+      { "name": "HealerGuildmaster", "maxCount": 1, "probability": 100 }
+    ]
+  },
+  {
+    "$type": "Spawner",
+    "guid": "f38481b6-0a95-44e0-af74-8cc94195e282",
+    "name": "Spawner (312)",
+    "location": [369, 1432, 15],
+    "map": "Ilshenar",
+    "count": 2,
+    "minDelay": "00:05:00",
+    "maxDelay": "00:10:00",
+    "team": 0,
+    "homeRange": 0,
+    "walkingRange": 5,
+    "entries": [
+      { "name": "Healer", "maxCount": 1, "probability": 100 },
+      { "name": "HealerGuildmaster", "maxCount": 1, "probability": 100 }
+    ]
+  },
+  {
+    "$type": "Spawner",
+    "guid": "f4a51238-7658-469e-9ff3-eec8ba035f95",
+    "name": "Spawner (312)",
+    "location": [665, 665, -35],
+    "map": "Ilshenar",
+    "count": 1,
+    "minDelay": "00:05:00",
+    "maxDelay": "00:10:00",
+    "team": 0,
+    "homeRange": 0,
+    "walkingRange": 5,
+    "entries": [
+      { "name": "InnKeeper", "maxCount": 1, "probability": 100 }
+    ]
+  },
+  {
+    "$type": "Spawner",
+    "guid": "ff91a9cc-14c5-4a0d-a138-20f24c30cee0",
+    "name": "Spawner (312)",
+    "location": [1407, 428, -8],
+    "map": "Ilshenar",
+    "count": 1,
+    "minDelay": "00:05:00",
+    "maxDelay": "00:10:00",
+    "team": 0,
+    "homeRange": 0,
+    "walkingRange": 5,
+    "entries": [
+      { "name": "FortuneTeller", "maxCount": 1, "probability": 100 }
+    ]
+  }
+]
