@@ -158,6 +158,13 @@ public static class Panel
             Wizard.Make(root, form["name"]!.GetValue<string>(), form["port"]!.GetValue<int>(), form["era"]!.GetValue<string>());
             return Results.Ok();
         });
+        // A shard the owner built from ModernUO themselves, run in place (Wizard.Add); its era comes from its own settings.
+        app.MapPost("/api/add-shard", async (HttpContext context) =>
+        {
+            var form = JsonNode.Parse(await new StreamReader(context.Request.Body).ReadToEndAsync())!;
+            Wizard.Add(root, form["name"]!.GetValue<string>(), form["folder"]!.GetValue<string>(), form["port"]!.GetValue<int>(), _ => { });
+            return Results.Ok();
+        });
         app.MapGet("/api/shards/{name}/settings", (string name) => Results.Text(ReadSettings(new Shard(root, name)).ToJsonString(), "application/json"));
         app.MapPost("/api/shards/{name}/settings", async (HttpContext context, string name) =>
         {

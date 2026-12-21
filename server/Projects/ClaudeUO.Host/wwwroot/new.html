@@ -17,7 +17,8 @@
 <div class="steps" id="steps"></div>
 
 <div class="step box"><h2>Name</h2>
- <div class="field"><div>Shard name<small>its folder is shards\&lt;name&gt;; letters, digits, - and _</small></div><input id="name" style="width:220px" maxlength="40"></div></div>
+ <div class="field"><div>Shard name<small>its folder is shards\&lt;name&gt;; letters, digits, - and _</small></div><input id="name" style="width:220px" maxlength="40"></div>
+ <div class="field"><div>Your own ModernUO build<small>optional: the Distribution folder of a ModernUO you built yourself (with ModernUO.exe in it), started once on its own. It runs there, with its own world and era, and uosm never updates it. Leave empty for a fresh world.</small></div><input id="folder" style="width:360px" placeholder="C:\MyShard\Distribution"></div></div>
 
 <div class="step box"><h2>Era <small>the rules and lands the world uses</small></h2><div class="choice" id="eras"></div></div>
 
@@ -35,10 +36,11 @@
 const names = ["Name", "Era", "Ports", "Check and make"];
 const steps = [...document.querySelectorAll(".step")];
 let at = 0, era = null, made = false;
+const own = () => document.getElementById("folder").value.trim();
 
 function valid(i) {
   if (i === 0) return /^[A-Za-z0-9_-]{1,40}$/.test(document.getElementById("name").value) || "Use 1-40 letters, digits, - or _.";
-  if (i === 1) return era != null || "Pick an era.";
+  if (i === 1) return era != null || own() || "Pick an era.";
   if (i === 2) return /^\d{4,5}$/.test(document.getElementById("port").value) || "Type a port number.";
   return true;
 }
@@ -52,22 +54,23 @@ function show() {
   if (at === 3 && !made) {
     const v = id => document.getElementById(id).value;
     document.getElementById("summary").replaceChildren(...[
-      ["Name", v("name")], ["Era", era.name], ["Game port", v("port") + " (control channel " + (+v("port") + 1000) + "), this PC only"], ["Accounts", "from the login server"]
+      ["Name", v("name")], own() ? ["Your build", own()] : ["Era", era.name], ["Game port", v("port") + " (control channel " + (+v("port") + 1000) + "), this PC only"], ["Accounts", "from the login server"]
     ].map(([k, val]) => { const f = el("div", "field"); f.append(el("div", null, k), el("b", null, val)); return f; }));
   }
 }
 
-document.getElementById("back").onclick = () => { at--; show(); };
+// Your own build brings its own era, so the Era step is skipped both ways.
+document.getElementById("back").onclick = () => { at -= at === 2 && own() ? 2 : 1; show(); };
 document.getElementById("next").onclick = async () => {
   if (made) { location.href = `shard.html?name=${encodeURIComponent(document.getElementById("name").value)}`; return; }
   const ok = valid(at);
   if (ok !== true) { alert(ok); return; }
-  if (at < 3) { at++; show(); return; }
+  if (at < 3) { at += at === 0 && own() ? 2 : 1; show(); return; }
 
   const button = document.getElementById("next");
-  button.disabled = true; button.textContent = "Making it…";
-  const r = await fetch("/api/new-shard", { method: "POST", headers: { "X-ClaudeUO": "1", "Content-Type": "application/json" }, body: JSON.stringify({
-    name: document.getElementById("name").value, era: era.id, port: +document.getElementById("port").value }) });
+  button.disabled = true; button.textContent = own() ? "Adding it (about a minute)…" : "Making it…";
+  const r = await fetch(own() ? "/api/add-shard" : "/api/new-shard", { method: "POST", headers: { "X-ClaudeUO": "1", "Content-Type": "application/json" }, body: JSON.stringify({
+    name: document.getElementById("name").value, era: era?.id, folder: own(), port: +document.getElementById("port").value }) });
   button.disabled = false;
   if (!r.ok) { alert(`Not made: ${await r.text()}`); show(); return; }
   made = true;

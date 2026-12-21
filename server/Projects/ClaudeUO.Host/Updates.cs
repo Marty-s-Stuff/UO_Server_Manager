@@ -27,6 +27,12 @@ public static class Updates
     /// <summary>Build files that differ between the current build and the shard's (new, changed or gone).</summary>
     public static List<string> Changes(string root, Shard shard)
     {
+        // An added shard runs its owner's own build: nothing here applies to it.
+        if (shard.Added)
+        {
+            return [];
+        }
+
         var build = Files(BuildFolder(root));
         var mine = Files(shard.Folder);
         var changes = build.Where(f => !mine.TryGetValue(f.Key, out var m) || m != f.Value).Select(f => f.Key).ToList();
@@ -89,6 +95,11 @@ public static class Updates
 
     private static void DoUpdate(string root, Shard shard, Action<string> say)
     {
+        if (shard.Added)
+        {
+            throw new HostException($"{shard.Name} runs its own ModernUO build: update it there, not with uosm");
+        }
+
         var changes = Changes(root, shard);
         if (changes.Count == 0)
         {
@@ -148,6 +159,11 @@ public static class Updates
     /// </summary>
     private static void DoRollback(string root, Shard shard, Action<string> say)
     {
+        if (shard.Added)
+        {
+            throw new HostException($"{shard.Name} runs its own ModernUO build: update it there, not with uosm");
+        }
+
         if (!File.Exists(Record(shard)))
         {
             throw new HostException($"{shard.Name} has no previous build to go back to");

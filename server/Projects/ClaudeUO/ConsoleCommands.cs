@@ -27,7 +27,9 @@ public static class ConsoleCommands
 
     public static void Initialize()
     {
+#if !NO_CLIENT_MESSAGE_HOOK
         Mobile.NoClientMessage = OnNoClientMessage;
+#endif
         CommandSystem.Register("EraSpawners", AccessLevel.Developer, EraSpawners_OnCommand);
     }
 
@@ -108,7 +110,9 @@ public static class ConsoleCommands
         }
     }
 
+#if !NO_CLIENT_MESSAGE_HOOK
     // Any client-less mobile's messages come here; only the console character's are wanted.
+    // (A shard added from its own ModernUO build may lack the hook: commands still run, without their replies.)
     private static void OnNoClientMessage(Mobile m, int number, ReadOnlySpan<char> text)
     {
         if (m != _staff || _replies == null)
@@ -120,6 +124,7 @@ public static class ConsoleCommands
         _replies.Add(line);
         logger.Information("Console: {Reply}", line);
     }
+#endif
 
     // Fills a cliloc's ~1_NAME~ slots with its tab-separated arguments ("#123" = another cliloc).
     private static string Localized(int number, string args)

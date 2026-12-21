@@ -8,8 +8,19 @@
         <OutDir>..\..\Distribution\Assemblies</OutDir>
         <PublishDir>..\..\Distribution\Assemblies</PublishDir>
         <Configurations>Debug;Release;Analyze</Configurations>
+        <!-- A ModernUO without UOSM's Mobile.NoClientMessage hook (-p:NoClientMessageHook=false) -->
+        <DefineConstants Condition="'$(NoClientMessageHook)' == 'false'">$(DefineConstants);NO_CLIENT_MESSAGE_HOOK</DefineConstants>
+        <!-- Its build files go elsewhere (Wizard.Add), so keep the normal build's obj and bin out of the sources -->
+        <DefaultItemExcludes Condition="'$(ModernUOFolder)' != ''">$(DefaultItemExcludes);obj/**;bin/**</DefaultItemExcludes>
     </PropertyGroup>
-    <ItemGroup>
+    <!-- Added shards: built against the owner's own ModernUO build (-p:ModernUOFolder=<their Distribution folder>),
+         so ClaudeUO.dll matches it exactly. Otherwise against this repo's projects. -->
+    <ItemGroup Condition="'$(ModernUOFolder)' != ''">
+        <Reference Include="$(ModernUOFolder)\Server.dll" Private="false" />
+        <Reference Include="$(ModernUOFolder)\Logger.dll" Private="false" />
+        <Reference Include="$(ModernUOFolder)\Assemblies\UOContent.dll" Private="false" />
+    </ItemGroup>
+    <ItemGroup Condition="'$(ModernUOFolder)' == ''">
         <ProjectReference Include="..\Server\Server.csproj" Private="false" PrivateAssets="All" IncludeAssets="None">
             <IncludeInPackage>false</IncludeInPackage>
         </ProjectReference>

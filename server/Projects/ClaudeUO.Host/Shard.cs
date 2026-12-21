@@ -6,11 +6,19 @@ using System.Text.Json.Nodes;
 
 namespace ClaudeUO.Host;
 
-/// <summary>One shard = one folder under shards/, holding its own build copy, Configuration, Saves and Logs.</summary>
+/// <summary>
+/// One shard = one folder under shards/, holding its own build copy, Configuration, Saves and Logs. An added shard
+/// (Wizard.Add) runs in the owner's own ModernUO folder instead: shards/&lt;name&gt;/folder.txt names it.
+/// </summary>
 public sealed class Shard
 {
+    public const string LinkFile = "folder.txt";
+
     public string Name { get; }
     public string Folder { get; }
+
+    /// <summary>Runs the owner's own ModernUO build, which UOSM never updates or replaces.</summary>
+    public bool Added { get; }
 
     public Shard(string root, string name)
     {
@@ -20,7 +28,9 @@ public sealed class Shard
         }
 
         Name = name;
-        Folder = Path.Join(root, "shards", name);
+        var link = Path.Join(root, "shards", name, LinkFile);
+        Added = File.Exists(link);
+        Folder = Added ? File.ReadAllText(link).Trim() : Path.Join(root, "shards", name);
         if (!File.Exists(ServerExe))
         {
             throw new HostException($"no shard at {Folder} (missing {Path.GetFileName(ServerExe)})");

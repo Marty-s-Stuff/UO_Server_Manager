@@ -66,6 +66,23 @@ The login server keeps running after you close the window. Closing it only close
 
 You can make more shards the same way, for example one per era. Players see them all in the shard list after they sign in, with one account for all of them.
 
+### Already have your own ModernUO shard?
+
+If you built ModernUO yourself (with your own changes, or just your own world), UO Shard Manager can run it as it is:
+
+1. Start your ModernUO once on its own so it has its settings and era, then stop it.
+2. In the panel, click **＋ New shard**, type a name, and in **Your own ModernUO build** paste its `Distribution` folder (the one with `ModernUO.exe` in it). Click **Next** until it's added. It takes about a minute.
+3. Click **Start** on its page.
+
+What happens to your folder:
+
+- UO Shard Manager builds its own small part (`ClaudeUO.dll`) to match your ModernUO and puts it in your `Assemblies` folder. It also sets your shard to listen only on this PC, so players come in through the login server.
+- It runs there, with your world and your era, and is **never updated or replaced** by UO Shard Manager. Update your ModernUO yourself, with the shard stopped.
+- If you **Delete** it in the panel, your folder is given back as it was (its own listener, without `ClaudeUO.dll`), so it runs on its own again.
+- Players keep their characters: an account made on the website with the **same name** as their account in your world opens that account.
+
+Your ModernUO needs to be close to the version UO Shard Manager uses. If it's too old or too different, adding it stops with a message, and nothing in your folder is changed.
+
 ---
 
 ## Play
