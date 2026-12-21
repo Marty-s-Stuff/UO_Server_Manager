@@ -1,0 +1,8 @@
+# Made by setup: .NET, packages, the built host, your shard, accounts and logs
+/dotnet/
+/nuget/
+/host/
+/shards/
+/login/
+/deleted/
+/panel.json

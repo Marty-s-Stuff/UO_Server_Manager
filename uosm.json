@@ -1,0 +1,41 @@
+// UO Shard Manager settings: the one file to edit. Change the values on the right, keep the quotes and commas.
+// After editing, run setup.cmd again (or "host\uosm setup") to apply your changes.
+// Your shards (name, era, port) are made in the control panel instead: New shard.
+{
+  // The folder where Ultima Online's game files are (the one with tiledata.mul in it). New shards use it.
+  // Paste it as it is, for example "C:\Program Files (x86)\Electronic Arts\Ultima Online Classic":
+  "uoFolder": "C:\\Program Files (x86)\\Electronic Arts\\Ultima Online Classic",
+
+  // The address players type to reach your server: your public IP address or a name such as play.myshard.com.
+  // Leave it empty ("") to play only on this computer.
+  "publicAddress": "",
+
+  // The port players connect to. 2593 is the usual one for Ultima Online.
+  "loginPort": 2593,
+
+  // The website: sign-up page, lost password and My UO (look up a character's paperdoll).
+  "websitePort": 8080,
+  // Its address if it has its own name (for example "https://signup.myshard.com"); empty = your address and websitePort.
+  "websiteUrl": "",
+
+  // Your owner account's name. You'll choose its password while setup runs.
+  "ownerAccount": "admin",
+
+  // false: anyone can make an account on the sign-up page. true: you approve each one by email first.
+  "approveSignups": false,
+  // Where approval requests go (empty = the emailAddress below).
+  "approverEmail": "",
+
+  // The mailbox that sends lost-password and approval emails. Leave emailAddress empty to send no emails.
+  // For Gmail, the password is an "app password" (Google account > Security > App passwords), not your normal one.
+  "emailAddress": "",
+  "emailPassword": "",
+  "emailServer": "smtp.gmail.com",
+  "emailPort": 587,
+
+  // Custom clients: leave empty ("") so players can use any standard client (ClassicUO and others).
+  // If you build your own client that adds a tag to its version text, put the same tag here and only that
+  // client can play on any of your shards (from each shard's next start).
+  // A tag is a gate against the wrong client, not security: anyone who knows it can copy it.
+  "clientTag": ""
+}

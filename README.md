@@ -1,0 +1,152 @@
+# UO Shard Manager
+
+Run your own Ultima Online shard on a Windows PC, with:
+
+- **the game server** ([ModernUO](https://github.com/modernuo/ModernUO)),
+- **a login server** that players connect to, with one account for each player,
+- **a website** where players make their own account, reset a lost password, and look up any character's paperdoll (**My UO**),
+- **a control panel** in your browser: make shards, start, stop, back up, build the world, manage accounts,
+- **automatic daily backups**, and restarts if the server crashes.
+
+You change **one file** (`uosm.json`) and double-click **one file** (`setup.cmd`). No programming needed.
+
+---
+
+## What you need
+
+- A Windows 10 or 11 PC that can stay on while people play.
+- About 3 GB of free disk space, and an internet connection for the first setup.
+- **Ultima Online's game files.** Install the free *Ultima Online Classic* client from EA ([uo.com](https://uo.com/client-download/)). You don't have to play it: the server only reads its map and art.
+- **A game client for playing:** [ClassicUO](https://github.com/ClassicUO/ClassicUO/releases) (free). Players can use any standard client.
+
+---
+
+## Setup (about 5 minutes, plus waiting)
+
+### 1. Put UO Shard Manager in a folder
+
+Download this project (on GitHub: the green **Code** button, then **Download ZIP**), and unzip it to a short folder such as `C:\UOSM`.
+
+### 2. Edit `uosm.json`
+
+Right-click `uosm.json` → **Open with** → **Notepad**. Every setting has a note above it that explains it. For a first try, change just one:
+
+- `"uoFolder"`: the folder where Ultima Online Classic is installed (the one with `tiledata.mul` in it). In File Explorer, click the address bar of that folder, copy it, and paste it between the quotes:
+  `"C:\Program Files (x86)\Electronic Arts\Ultima Online Classic"`
+
+Leave `"publicAddress"` empty for now: you'll play on this PC first. Save the file.
+
+> **Tip:** keep the quotes `"` around words and the commas `,` at the ends of lines. If you break one, setup tells you which line to fix.
+
+### 3. Double-click `setup.cmd`
+
+Setup gets UO Shard Manager ready in one go:
+
+- downloads .NET (Microsoft's free runtime) into the `dotnet` folder, without installing anything on Windows,
+- builds the server (a few minutes the first time),
+- makes the pictures for My UO from your game files,
+- asks you for **two passwords**:
+  - your **owner account**: the game account you play as, with full staff powers on every shard,
+  - the **control panel**: the panel's own password.
+
+When it says **Setup done**, close the window.
+
+### 4. Double-click `start.cmd`
+
+This starts UO Shard Manager: the login server players connect to, the website, and the control panel, which opens in your browser. Sign in with your **control panel** password.
+
+The login server keeps running after you close the window. Closing it only closes the panel, and `panel.cmd` opens the panel again.
+
+### 5. Make your first shard
+
+1. In the panel, click **＋ New shard**.
+2. Give it a name (letters, digits, `-` and `_`), pick its **era** (for example T2A or AOS), and keep the suggested **game port**. Click **Next** until it's made.
+3. On your new shard's page, click **Start**.
+4. A new world is empty, so give it its towns' doors, signs, teleporters, moongates and monsters: under **World building**, click **All of the above**. It takes a few minutes, and the shard pauses while it runs.
+
+You can make more shards the same way, for example one per era. Players see them all in the shard list after they sign in, with one account for all of them.
+
+---
+
+## Play
+
+1. Get ClassicUO: on its [releases page](https://github.com/ClassicUO/ClassicUO/releases), open **ClassicUO main release** and download `ClassicUO-win-x64-release.zip`. Unzip it to a folder such as `C:\ClassicUO`.
+2. Double-click `ClassicUO.exe` once. It makes its settings file, `settings.json`, then says *"Your Ultima Online directory seems to be invalid"*. That's expected, because it doesn't know the folder yet. Click **OK**.
+3. Open `settings.json` with Notepad and set these lines (leave the rest):
+   - `"ip": "127.0.0.1",`: the server's address (`127.0.0.1` means this PC).
+   - `"port": 2593,`: your `loginPort`.
+   - `"ultimaonlinedirectory": "C:\\Program Files (x86)\\Electronic Arts\\Ultima Online Classic",`: the same folder as your `uoFolder`.
+   - Leave `"clientversion"` empty: ClassicUO reads it from `client.exe` in your UO folder.
+4. Start `ClassicUO.exe` again, and sign in as your owner account (`admin` unless you changed `ownerAccount`).
+5. Pick your shard, make a character, and you're in.
+
+---
+
+## Let your friends play
+
+1. **Find your public address.** Search "what is my IP" in your browser and copy the number. Or use a name you own (such as `play.myshard.com`) that points to it.
+2. **Open two ports on your router** ("port forwarding") to this PC, both TCP:
+   - `2593`: the game (`loginPort`)
+   - `8080`: the website (`websitePort`)
+
+   Every router has its own menus for this; search for your router's model and "port forwarding". When Windows asks whether to allow UO Shard Manager through the firewall, click **Allow**.
+3. **Put the address in `uosm.json`**: `"publicAddress": "123.45.67.89"` (yours).
+4. Run `setup.cmd` again, then `stop.cmd` and `start.cmd`.
+
+Then send your friends:
+
+- the **website**, `http://<your address>:8080/`, to make their account,
+- the **game address**, `<your address>`, port `2593`, for the `ip` and `port` lines of their ClassicUO `settings.json`.
+
+> **Lost passwords and approving sign-ups** need an email account to send from. Fill in `emailAddress` and `emailPassword` in `uosm.json`. For Gmail, `emailPassword` is an *app password* (Google account → Security → App passwords), not your normal password. Set `"approveSignups": true` if you want to approve each new account by email.
+
+---
+
+## Every day
+
+| To | Double-click |
+|---|---|
+| Start UO Shard Manager and every shard, and open the panel | `start.cmd` |
+| Stop every shard (saves first) and the login server; everyone playing is disconnected | `stop.cmd` |
+| Open the control panel | `panel.cmd` |
+| Apply a change to `uosm.json` | `setup.cmd`, then `stop.cmd` and `start.cmd` |
+
+Backups happen by themselves every day at 4:00 AM, and the last 7 are kept. The panel's **Backups** page lists them and can put one back.
+
+Each shard's era and port are chosen when you make it in the panel. The panel can start, stop, back up or delete each one on its own.
+
+---
+
+## Custom clients (optional)
+
+Any standard client can play, and that's the default. If you make your own client build and want only it to connect, have it add a tag to the end of its version text (for example ` MyShard-1`), and put the same tag in `"clientTag"`. Other clients are then turned away. Change the tag when you want everyone to update.
+
+A tag keeps out the wrong client, not a determined cheater: anyone who knows the tag can copy it.
+
+---
+
+## When something goes wrong
+
+| Problem | Fix |
+|---|---|
+| Setup says **typing mistake near line N** | Open `uosm.json` and check that line, and the one above it, for a missing `"` or `,`. |
+| Setup says **isn't an Ultima Online folder** | `uoFolder` must be the folder with `tiledata.mul` in it. |
+| ClassicUO says *client version seems to be invalid* | Your UO folder has no `client.exe`. Put the version in `settings.json`, for example `"clientversion": "7.0.95.0",`. |
+| The client can't connect | Is `start.cmd` running? Are `ip` and `port` in ClassicUO's `settings.json` the same as your address and `loginPort`? For friends: are the ports forwarded, and the firewall allowed? |
+| The shard list is empty after signing in | Make a shard in the panel and start it (step 5). |
+| A shard doesn't start | Open the panel: the shard page shows its status and recent errors. The logs are in `shards\<name>\Logs`. |
+| The world is empty | Step 5: **World building** → **All of the above**. |
+
+---
+
+## For the technically minded
+
+- `host\uosm.exe` is the manager. Run it with no arguments to see every command (`status`, `backup`, `restore`, `update`, `login account`, ...).
+- The server is ModernUO, in `server\`. UO Shard Manager's own code is `server\Projects\ClaudeUO*`. It sits beside ModernUO's code rather than inside it, with three small hooks (`Distribution/Data/assemblies.json`, `ModernUO.slnx`, `Projects/Server/Mobiles/Mobile.Messages.cs`), so ModernUO updates stay easy to merge.
+- Hosted shards listen on `127.0.0.1` only. Players always come in through the login server, which checks passwords, bans and lockouts.
+
+## License
+
+GPL-3.0, like ModernUO, on which it is built (see `server\LICENSE`). My UO's picture maker includes code adapted from ClassicUO (BSD 2-Clause; its notice is in `server\Projects\ClaudeUO.ArtExport\Bwt.cs`).
+
+Ultima Online is a trademark of Electronic Arts. This project includes none of EA's game files: you supply your own.
