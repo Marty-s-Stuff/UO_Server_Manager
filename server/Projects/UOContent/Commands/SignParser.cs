@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.IO;
 using Server.Collections;
 using Server.Items;
+using Server.Maps;
 using Server.Network;
 
 namespace Server.Commands
@@ -90,6 +91,12 @@ namespace Server.Commands
 
         public static void Add_Static(int itemID, Point3D location, Map map, string name)
         {
+            // Lands this shard has switched off get no signs
+            if (!ExpansionInfo.CoreExpansion.MapSelectionFlags.Includes(map.ToSelectionFlag()))
+            {
+                return;
+            }
+
             using var queue = PooledRefQueue<Item>.Create();
             foreach (var item in map.GetItemsAt(location))
             {

@@ -9,6 +9,7 @@ using Server.Engines.Quests.Necro;
 using Server.Engines.Spawners;
 using Server.Items;
 using Server.Logging;
+using Server.Maps;
 using Server.Network;
 using MemoryExtensions = System.MemoryExtensions;
 
@@ -59,7 +60,10 @@ namespace Server.Commands
 
         public static void Generate(string folder, params Map[] maps)
         {
-            if (!Directory.Exists(folder))
+            // Else a shard with only Felucca still gets Trammel, Ilshenar, Malas and Tokuno filled, quest NPC spawners included
+            maps = Array.FindAll(maps, m => ExpansionInfo.CoreExpansion.MapSelectionFlags.Includes(m.ToSelectionFlag()));
+
+            if (maps.Length == 0 || !Directory.Exists(folder))
             {
                 return;
             }

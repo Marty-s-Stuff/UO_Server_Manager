@@ -1,6 +1,7 @@
 using System;
 using Server.Items;
 using Server.Logging;
+using Server.Maps;
 using Server.Network;
 
 namespace Server;
@@ -513,8 +514,9 @@ public static class DoorGenerator
 
         if (z != newZ)
         {
-            logger.Warning(
-                "Door at {X}, {Y} ({Map}) has mismatched Z levels: {Z} != {NewZ}",
+            // Two spots on the map have one side of the frame a step higher; the door fits, so it isn't a warning
+            logger.Information(
+                "Door at {X}, {Y} ({Map}): frame heights {Z} and {NewZ}, placed at the lower one",
                 x,
                 y,
                 m_Map,
@@ -533,6 +535,12 @@ public static class DoorGenerator
 
     public static void Generate(Rectangle2D region)
     {
+        // Lands this shard has switched off stay empty
+        if (!ExpansionInfo.CoreExpansion.MapSelectionFlags.Includes(m_Map.ToSelectionFlag()))
+        {
+            return;
+        }
+
         for (var rx = 0; rx < region.Width; ++rx)
         {
             for (var ry = 0; ry < region.Height; ++ry)

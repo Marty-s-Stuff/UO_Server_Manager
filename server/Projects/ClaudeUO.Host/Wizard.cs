@@ -150,13 +150,24 @@ public static class Wizard
             ["listeners"] = new JsonArray($"127.0.0.1:{port}"),
             ["settings"] = new JsonObject
             {
-                ["serverListing.serverName"] = name
+                ["serverListing.serverName"] = name,
+                // Players and their pings only reach the login server; a second shard would also clash over the ping port
+                ["pingServer.enabled"] = "False",
+                // Looks up this machine's public address online, for a server list only the login server sends
+                ["serverListing.autoDetect"] = "False"
             }
         }.ToJsonString(options));
 
-        // The era file is ModernUO's own table entry for that era, with all of its maps selected.
+        // The era file is ModernUO's own table entry for that era, with all of its maps selected. It gives The Second
+        // Age a Trammel, which T2A didn't have.
         var expansions = JsonNode.Parse(File.ReadAllText(Path.Join(build, "Data", "expansions.json")))!.AsArray();
-        File.WriteAllText(Path.Join(config, "expansion.json"), expansions[eraIndex]!.ToJsonString(options));
+        var expansion = expansions[eraIndex]!;
+        if (expansion["Id"]?.GetValue<int>() == 1)
+        {
+            expansion["MapSelectionFlags"]!["Trammel"] = false;
+        }
+
+        File.WriteAllText(Path.Join(config, "expansion.json"), expansion.ToJsonString(options));
         WritePlaceholderAccount(config);
 
         HostSettings.Load(new Shard(root, name));

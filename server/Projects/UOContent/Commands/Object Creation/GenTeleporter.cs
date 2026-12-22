@@ -6,6 +6,7 @@ using Server.Collections;
 using Server.Items;
 using Server.Json;
 using Server.Logging;
+using Server.Maps;
 using Server.Network;
 
 namespace Server.Commands
@@ -144,6 +145,13 @@ namespace Server.Commands
 
             public void CreateTeleporter(TeleporterDefinition telDef)
             {
+                // Lands this shard has switched off get no teleporters, to or from
+                var maps = ExpansionInfo.CoreExpansion.MapSelectionFlags;
+                if (!maps.Includes(telDef.Source.Map.ToSelectionFlag()) || !maps.Includes(telDef.Destination.Map.ToSelectionFlag()))
+                {
+                    return;
+                }
+
                 DelCount += DeleteTeleporters(telDef.Source);
                 Count++;
                 new Teleporter(telDef.Destination, telDef.Destination.Map).MoveToWorld(telDef.Source, telDef.Source.Map);

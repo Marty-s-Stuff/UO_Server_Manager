@@ -891,7 +891,8 @@ public static class Panel
         using var stream = new FileStream(log, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete);
         stream.Seek(Math.Max(0, stream.Length - 64 * 1024), SeekOrigin.Begin);
         var lines = new StreamReader(stream).ReadToEnd().Split('\n');
-        return string.Join('\n', lines[Math.Max(1, lines.Length - 200)..]);
+        // Without the shard's folder in front of file names: it's long, and can hold the owner's name.
+        return string.Join('\n', lines[Math.Max(1, lines.Length - 200)..]).Replace(shard.Folder + Path.DirectorySeparatorChar, "");
     }
 
     private static IResult DownloadBackup(string root, string who, string shard, string name)
