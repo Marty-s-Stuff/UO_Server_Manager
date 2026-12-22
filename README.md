@@ -135,12 +135,14 @@ Then send your friends:
 
 Backups happen by themselves every day at 4:00 AM, and the last 7 are kept. The panel's **Backups** page lists them and can put one back.
 
+**Is your server rented (a VPS)?** Those backups are on it too, so keep copies at home. Open the panel at its public https address, and on the **Backups** page press **Get the script** under **Keep copies on your own computer**. Run the script once on your Windows PC and pick a folder: it copies new backups of every shard and the player accounts there every 6 hours while the PC is on. Its key can only download backups, and you can remove the PC on the same page. If the panel sits behind an extra sign-in such as Cloudflare Access, let the address `/pc-copies` through. You can also download any one backup there yourself.
+
 Each shard's era and port are chosen when you make it in the panel. The panel can start, stop, back up or delete each one on its own.
 
-Each shard's **⚙ Settings** page also has:
+Each shard's **⚙ Shard settings** page also has:
 
 - **Messages**: a message of the day that players see when they enter, and announcements at set times or every so many minutes.
-- **Also copy backups to**: a second folder, such as another drive, that gets a copy of every backup that passes its check.
+- **Also copy backups to**: a second folder on the server itself, such as another drive, that gets a copy of every backup that passes its check.
 - **Shard name players see**: the name in the game's shard list and the panel. Its folder keeps its first name.
 - **Copy the world**: for a test shard that follows a main one. Each time the chosen shard makes a scheduled backup that passes its check, this shard warns its players, restarts and takes a copy of that world. Its own world before the copy is kept on its Backups page as `pre-copy_<time>`.
 
@@ -148,9 +150,10 @@ Each shard's **⚙ Settings** page also has:
 
 - **Shards page**: this computer's free disk, memory and CPU. Each shard's page shows who's online, with **Kick** and **Ban**.
 - **Theme** (at the bottom of the menu): six looks for the panel: Amber, Plain, Stone, 1998, DOS and Tavern. Each person's choice is kept in their own browser.
+- **Players page**: accounts and invites, and **Make accounts at first login** (off by default), which lets a new name and password typed in the game make a Player account.
 - **Staff page**: invite helpers by email. Each one chooses their own username and password, and you pick what they may do (start and stop shards, console commands, players, backups, settings, staff). Without an email account set up, the panel gives you the invite link to send yourself.
 - **Staff log**: what everyone did in the panel, and the staff commands used in the game.
-- **Alerts** (on the Login server page): a Discord message, an email or both when a shard crashes, a backup fails, the login server goes down or the disk gets low.
+- **Alerts** (on the Host settings page): a Discord message, an email or both when a shard crashes, a backup fails, the login server goes down, the disk gets low or your PC hasn't copied the backups for 3 days.
 - **Restore a player** (on the Backups page): puts one character's items from a backup into their bank, and their stats and skills if you want, without turning back the world for anyone else.
 
 The panel opens only on this computer (`127.0.0.1`). To let helpers reach it from elsewhere, put something with HTTPS in front of it, such as a Cloudflare Tunnel or a reverse proxy. Never open its port on your router.

@@ -134,7 +134,7 @@ public static class Backups
 
         if (!Path.IsPathFullyQualified(copyTo))
         {
-            throw new HostException(@"copy backups to a full folder path, like E:\UO-Backups or \\nas\backups");
+            throw new HostException($"copy backups to a full folder path on the server itself (not the computer you're using now), like {(OperatingSystem.IsWindows() ? @"E:\UO-Backups" : "/mnt/backups")}");
         }
 
         var full = Path.TrimEndingDirectorySeparator(Path.GetFullPath(copyTo));

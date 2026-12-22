@@ -11,7 +11,7 @@ main{flex:1;padding:28px 36px;display:flex;flex-direction:column;gap:20px}
 header{display:flex;align-items:center;justify-content:space-between}
 h1{margin:0;font-size:24px;font-weight:600}
 .sub{color:var(--dim);font-size:13px;margin-top:2px}
-.btn{border:1px solid var(--line);background:var(--card);color:var(--ink);padding:9px 16px;border-radius:8px;font:inherit;font-size:14px}
+.btn{border:1px solid var(--line);background:var(--card);color:var(--ink);padding:9px 16px;border-radius:8px;font:inherit;font-size:14px;text-decoration:none}
 .btn.main{background:var(--amber);color:#1b1d22;border-color:var(--amber);font-weight:600}
 .btn.stop{color:var(--red)}
 .card.link{--glow:#e0a44a;cursor:pointer;background-image:linear-gradient(90deg,color-mix(in srgb,var(--glow) 32%,transparent),transparent);background-repeat:no-repeat;background-size:0% 100%;transition:border-color .2s,background-size .45s ease-out}.card.link:hover,.card.link:focus-visible{border-color:var(--glow);outline:none;background-size:100% 100%}
@@ -89,7 +89,7 @@ header{flex-wrap:wrap;gap:12px}
 :root[data-theme] .note{background:none;border:1px solid var(--red);color:var(--red)}
 :root[data-theme] .steps div{border-top-color:var(--line)}:root[data-theme] .steps .now{background:var(--card);border-top-color:var(--amber)}:root[data-theme] .steps .done{border-top-color:var(--green)}
 :root[data-theme] .choice .pick{background:color-mix(in srgb,var(--amber) 18%,transparent)}
-:root[data-theme] main .sub a,:root[data-theme] main .hint a{color:var(--amber)}
+main .sub a,main .hint a{color:var(--amber)}
 :root[data-theme] .card.link{--glow:var(--amber)}:root[data-theme] .wrong{color:var(--red)}
 :root[data-theme] :focus-visible{outline:2px solid var(--amber);outline-offset:2px}
 /* The symbol brings its own spaces, so the menu's gap mustn't add to them. */

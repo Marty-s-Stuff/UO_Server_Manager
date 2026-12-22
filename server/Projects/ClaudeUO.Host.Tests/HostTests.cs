@@ -79,6 +79,20 @@ public class AccountTests
         Assert.Throws<HostException>(() => LoginServer.SetAccount(root.Path, "nobody", null, "Player", null, false));
         Assert.Throws<HostException>(() => LoginServer.SetAccount(root.Path, "Alex", null, "King", null, false));
     }
+
+    [Fact]
+    public void A_first_login_makes_an_account_only_when_switched_on_and_within_the_address_limit()
+    {
+        using var root = new TempRoot();
+        Assert.Null(LoginServer.AutoCreate(root.Path, "newbie", "secret1", "auto-test-1"));
+
+        LoginServer.SaveSettings(root.Path, new LoginServer.Settings { AutoCreateAccounts = true, AutoCreatePerAddress = 1 });
+        Assert.Null(LoginServer.AutoCreate(root.Path, "bad name", "secret1", "auto-test-1")); // breaks the name rule
+        Assert.Equal("Player", LoginServer.AutoCreate(root.Path, "newbie", "secret1", "auto-test-1")?.AccessLevel);
+        Assert.Null(LoginServer.AutoCreate(root.Path, "second", "secret1", "auto-test-1")); // that address's share is used
+        Assert.NotNull(LoginServer.AutoCreate(root.Path, "third", "secret1", "auto-test-2"));
+        Assert.Equal(2, LoginServer.LoadAccounts(root.Path).Count);
+    }
 }
 
 public class LoginSettingsTests

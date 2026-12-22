@@ -98,7 +98,8 @@ public static class Panel
             // Routes match whatever the case, so every check here must too: /API/staff is /api/staff.
             var lower = path.ToLowerInvariant();
             var user = SignedIn(root, context);
-            if (path is "/login" or "/panel.css" or "/join" or "/join/invite" || user != null)
+            // The backup copy script has no session; its routes check its own key.
+            if (path is "/login" or "/panel.css" or "/join" or "/join/invite" or "/pc-copies/list" or "/pc-copies/get" or "/pc-copies/done" || user != null)
             {
                 if (context.Request.Method == "POST" && lower.StartsWith("/api/") && !context.Request.Headers.ContainsKey(ActionHeader))
                 {
@@ -356,7 +357,9 @@ public static class Panel
                         {
                             Address = Text("address") ?? "", Port = form["port"]!.GetValue<int>(),
                             SignupPort = form["signupPort"]!.GetValue<int>(), PublicAddress = Text("publicAddress") ?? "",
-                            SignupUrl = Text("signupUrl") ?? ""
+                            SignupUrl = Text("signupUrl") ?? "",
+                            AutoCreateAccounts = form["autoCreate"]?.GetValue<bool>() ?? current.AutoCreateAccounts,
+                            AutoCreatePerAddress = form["autoCreatePerAddress"]?.GetValue<int>() ?? current.AutoCreatePerAddress
                         });
                         break;
                     }
@@ -448,6 +451,72 @@ public static class Panel
         {
             context.Items[StaffLogKey] = action == "restore-player" ? $"restored {context.Request.Query["character"]} from backup {backup}" : $"{action} backup {backup}";
             return BackupAction(root, name, backup, action, context.Request.Query);
+        });
+        // A download is a GET, which staff may normally do, but a whole world or the accounts are the owner's alone.
+        app.MapGet("/api/backup-download", (HttpContext context, string shard, string name) =>
+        {
+            var me = SignedIn(root, context)!;
+            return me.Owner ? DownloadBackup(root, me.Username, shard, name) : Results.Text("only a panel owner can download backups", statusCode: 403);
+        });
+        app.MapGet("/api/pc-copies", (HttpContext context) => SignedIn(root, context)!.Owner
+            ? Results.Json(PcCopies.Computers(root).Select(c => new { name = c.Name, addedBy = c.AddedBy, addedUtc = c.AddedUtc, lastUtc = c.LastUtc, late = PcCopies.IsLate(c) }))
+            : Results.StatusCode(403));
+        app.MapPost("/api/pc-copies/{action}", async (HttpContext context, string action) =>
+        {
+            var me = SignedIn(root, context)!;
+            if (!me.Owner)
+            {
+                throw new HostException("only a panel owner can set up backup copies");
+            }
+
+            var form = JsonNode.Parse(await new StreamReader(context.Request.Body).ReadToEndAsync())!.AsObject();
+            var computer = form["name"]!.GetValue<string>();
+            switch (action)
+            {
+                case "add":
+                    {
+                        context.Items[StaffLogKey] = $"let the computer {computer} copy backups";
+                        return Results.Text(PcCopies.Add(root, me, computer, form["panelUrl"]!.GetValue<string>(), form["keep"]!.GetValue<int>()));
+                    }
+                case "remove":
+                    {
+                        context.Items[StaffLogKey] = $"stopped the computer {computer} from copying backups";
+                        PcCopies.Remove(root, computer);
+                        return Results.Ok();
+                    }
+                default:
+                    {
+                        return Results.NotFound();
+                    }
+            }
+        });
+        app.MapGet("/pc-copies/{action}", (HttpContext context, string action, string? shard, string? name) =>
+        {
+            if (PcCopies.Find(root, context.Request.Headers["X-UOSM-Key"].ToString()) is not { } computer)
+            {
+                return Results.StatusCode(401);
+            }
+
+            switch (action)
+            {
+                case "list":
+                    {
+                        return Results.Json(new { uosm = 1, backups = PcCopies.List(root).Select(b => new { shard = b.Shard, name = b.Name }) });
+                    }
+                case "get":
+                    {
+                        return DownloadBackup(root, $"computer {computer.Name}", shard ?? "", name ?? "");
+                    }
+                case "done":
+                    {
+                        PcCopies.Collected(root, computer);
+                        return Results.Ok();
+                    }
+                default:
+                    {
+                        return Results.NotFound();
+                    }
+            }
         });
         app.MapGet("/api/health", () => Results.Text(Health.Machine(root).ToJsonString(), "application/json"));
         app.MapGet("/api/staff-log", (string? shard, int? days) =>
@@ -705,6 +774,8 @@ public static class Panel
             ["signupPort"] = settings.SignupPort,
             ["publicAddress"] = settings.PublicAddress,
             ["signupUrl"] = settings.SignupUrl,
+            ["autoCreate"] = settings.AutoCreateAccounts,
+            ["autoCreatePerAddress"] = settings.AutoCreatePerAddress,
             ["backups"] = new JsonObject
             {
                 ["enabled"] = settings.Backups.Enabled, ["times"] = string.Join(", ", settings.Backups.Times), ["keep"] = settings.Backups.Keep, ["copyTo"] = settings.Backups.CopyTo,
@@ -821,6 +892,13 @@ public static class Panel
         stream.Seek(Math.Max(0, stream.Length - 64 * 1024), SeekOrigin.Begin);
         var lines = new StreamReader(stream).ReadToEnd().Split('\n');
         return string.Join('\n', lines[Math.Max(1, lines.Length - 200)..]);
+    }
+
+    private static IResult DownloadBackup(string root, string who, string shard, string name)
+    {
+        var folder = PcCopies.FolderOf(root, shard, name);
+        StaffLog.Record(root, who, shard == PcCopies.Login ? "login server" : shard, $"downloaded backup {name}");
+        return Results.Stream(to => PcCopies.WriteZip(folder, to), "application/zip", $"{shard.TrimStart('_')}_{name}.zip");
     }
 
     private static JsonArray ListBackups(Shard shard)

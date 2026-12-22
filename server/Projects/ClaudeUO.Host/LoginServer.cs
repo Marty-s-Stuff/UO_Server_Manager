@@ -41,6 +41,12 @@ public static class LoginServer
         public bool RequestAccounts { get; init; }
         public string ApproverEmail { get; init; } = "";
 
+        // true: a name and password typed in the game client that match no account make one, at Player level, as plain
+        // ModernUO does. AutoCreatePerAddress caps how many one address may make in a day, so the open port can't be
+        // used to flood accounts. Read at each such login, so a change takes effect without a restart.
+        public bool AutoCreateAccounts { get; init; }
+        public int AutoCreatePerAddress { get; init; } = 2;
+
         // Backups of accounts and settings (LoginBackups): same times and keep count as a shard's, default daily.
         public HostSettings.BackupSettings Backups { get; init; } = new();
     }
@@ -91,6 +97,11 @@ public static class LoginServer
             url.Scheme is "http" or "https" && url.Query.Length == 0 && url.Fragment.Length == 0))
         {
             throw new HostException("the sign-up link must be a web address such as https://signup.example.com");
+        }
+
+        if (settings.AutoCreatePerAddress is < 1 or > 100)
+        {
+            throw new HostException("allow 1 to 100 new accounts per address a day");
         }
 
         // Same rule as the live-server guard, which only guards shards: the login server must keep off them too.
@@ -369,6 +380,11 @@ public static class LoginServer
 
                 var user = Text(login, 1);
                 var (reason, account) = Check(root, user, Text(login, 31));
+                if (account == null && reason == 0)
+                {
+                    account = AutoCreate(root, user, Text(login, 31), ((IPEndPoint)client.Client.RemoteEndPoint!).Address.ToString());
+                }
+
                 if (account == null)
                 {
                     await s.WriteAsync(new byte[] { 0x82, reason });
@@ -494,6 +510,35 @@ public static class LoginServer
         Tries[user] = (fails % 5, fails >= 5 ? DateTime.UtcNow.AddMinutes(5) : DateTime.MinValue);
         Log(root, $"wrong password for {user}");
         return (3, null);
+    }
+
+    private static readonly ConcurrentDictionary<string, (int Count, DateTime Since)> Made = new();
+
+    /// <summary>
+    /// AutoCreateAccounts: makes a Player account for a game login whose name matches none. Null when the option is
+    /// off, the address has made its day's share, or the name or password breaks the account rules.
+    /// </summary>
+    public static Account? AutoCreate(string root, string user, string password, string address)
+    {
+        var settings = LoadSettings(root);
+        var made = Made.TryGetValue(address, out var m) && DateTime.UtcNow - m.Since < TimeSpan.FromDays(1) ? m : (Count: 0, Since: DateTime.UtcNow);
+        if (!settings.AutoCreateAccounts || made.Count >= settings.AutoCreatePerAddress)
+        {
+            return null;
+        }
+
+        try
+        {
+            SetAccount(root, user, password, "Player", false, true);
+        }
+        catch (HostException)
+        {
+            return null;
+        }
+
+        Made[address] = (made.Count + 1, made.Since);
+        Log(root, $"{user} made an account by logging in from {address}");
+        return LoadAccounts(root).Find(a => a.Username.Equals(user, StringComparison.OrdinalIgnoreCase));
     }
 
     public static List<Shard> Shards(string root)

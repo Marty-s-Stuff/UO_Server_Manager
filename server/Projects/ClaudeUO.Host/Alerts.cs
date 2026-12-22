@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using System.Linq;
 using System.Net.Http;
 using System.Net.Http.Json;
 using System.Text.Json;
@@ -13,7 +14,7 @@ namespace ClaudeUO.Host;
 /// <summary>
 /// Tells the owner when something needs them (a crash, a failed backup or save check, the login server down, the
 /// disk filling up): a Discord webhook, an email from the login server's mailbox, or both. Settings in
-/// login\alerts.json, set on the panel's Login server page.
+/// login\alerts.json, set on the panel's Host settings page.
 /// </summary>
 public static class Alerts
 {
@@ -122,10 +123,12 @@ public static class Alerts
     /// <summary>
     /// Run by the login server's watcher, which is always up while players can play: every 10 minutes, one alert
     /// when free space on the drive with UO Shard Manager falls below the limit, and another only after it recovers.
+    /// The same for a computer that stopped collecting its backup copies.
     /// </summary>
     public static void WatchDisk(string root)
     {
         var low = false;
+        HashSet<string> late = [];
         while (true)
         {
             try
@@ -139,6 +142,13 @@ public static class Alerts
                 }
 
                 low = isLow;
+                var nowLate = PcCopies.Computers(root).Where(PcCopies.IsLate).Select(c => c.Name).ToHashSet();
+                foreach (var name in nowLate.Except(late))
+                {
+                    Send(root, $"the computer {name} hasn't copied the backups for {PcCopies.LateDays} days. Turn it on, or see copies.log in its backup folder.");
+                }
+
+                late = nowLate;
             }
             catch (Exception e) when (e is IOException or ArgumentException or JsonException or UnauthorizedAccessException)
             {

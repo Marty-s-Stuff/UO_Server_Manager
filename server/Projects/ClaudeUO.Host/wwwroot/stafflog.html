@@ -4,7 +4,7 @@
 <style>body{width:auto;height:auto;min-height:100vh}</style></head><body>
 <nav>
   <div class="brand"><svg width="30" height="30" viewBox="0 0 30 30"><path d="M15 1.5 L27 6.5 V15 C27 22.5 21.5 27 15 28.5 C8.5 27 3 22.5 3 15 V6.5 Z" fill="none" stroke="#e0a44a" stroke-width="2"/><path d="M15 6.5 L20.5 11 L18.5 20.5 L15 23.5 L11.5 20.5 L9.5 11 Z" fill="#e0a44a"/><path d="M15 6.5 L9.5 11 L11.5 20.5 L15 23.5 Z" fill="#b07a2c"/><path d="M15 6.5 L20.5 11 L15 13 L9.5 11 Z" fill="#f3cd86"/></svg>UO Shard Manager</div>
-  <a href="loginserver.html">⚿&nbsp; Login server</a><a href="/">▦&nbsp; Shards</a><a href="backups.html">⟲&nbsp; Backups</a><a href="analytics.html">◔&nbsp; Analytics</a><a href="staff.html">☺&nbsp; Staff</a><a class="on" href="stafflog.html">☰&nbsp; Staff log</a><a href="updates.html">⇪&nbsp; Updates</a><a href="settings.html">⚙&nbsp; Settings</a>
+  <a href="loginserver.html">⚿&nbsp; Login server</a><a href="/">▦&nbsp; Shards</a><a href="players.html">♟&nbsp; Players</a><a href="backups.html">⟲&nbsp; Backups</a><a href="analytics.html">◔&nbsp; Analytics</a><a href="staff.html">☺&nbsp; Staff</a><a class="on" href="stafflog.html">☰&nbsp; Staff log</a><a href="updates.html">⇪&nbsp; Updates</a><a href="settings.html">⚙&nbsp; Shard settings</a><a href="host.html">⚑&nbsp; Host settings</a>
   <a class="kofi" href="https://ko-fi.com/marty25846" target="_blank" rel="noopener" title="Support UO Shard Manager on Ko-fi"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h14v7a5 5 0 0 1-5 5H8a5 5 0 0 1-5-5Z" fill="none" stroke="currentColor" stroke-width="2"/><path d="M17 9h1.5a2.5 2.5 0 0 1 0 5H17" fill="none" stroke="currentColor" stroke-width="2"/><path d="M10 15.5s-3-1.8-3-3.7a1.6 1.6 0 0 1 3-.8 1.6 1.6 0 0 1 3 .8c0 1.9-3 3.7-3 3.7Z" fill="#e06a5a"/></svg>Support on Ko-fi</a>
   <div class="foot"><span id="signedIn">Signed in</span><br><a href="/logout" style="padding:0">Log out</a></div>
 </nav>
@@ -44,6 +44,7 @@ picker.onchange = days.onchange = load;
 getJson("/api/shards").then(shards => {
   picker.replaceChildren(el("option", null, "All shards"), ...shards.map(s => el("option", null, s.shard)));
   picker.options[0].value = "";
+  const asked = new URLSearchParams(location.search).get("shard"); if (asked) picker.value = asked;
   load();
   setInterval(load, 30000);
 });
