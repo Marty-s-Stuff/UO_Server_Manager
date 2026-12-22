@@ -147,6 +147,7 @@ Each shard's **⚙ Settings** page also has:
 ## Looking after your server
 
 - **Shards page**: this computer's free disk, memory and CPU. Each shard's page shows who's online, with **Kick** and **Ban**.
+- **Theme** (at the bottom of the menu): six looks for the panel: Amber, Plain, Stone, 1998, DOS and Tavern. Each person's choice is kept in their own browser.
 - **Staff page**: invite helpers by email. Each one chooses their own username and password, and you pick what they may do (start and stop shards, console commands, players, backups, settings, staff). Without an email account set up, the panel gives you the invite link to send yourself.
 - **Staff log**: what everyone did in the panel, and the staff commands used in the game.
 - **Alerts** (on the Login server page): a Discord message, an email or both when a shard crashes, a backup fails, the login server goes down or the disk gets low.

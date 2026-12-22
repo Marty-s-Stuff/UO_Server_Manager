@@ -71,3 +71,115 @@ header{flex-wrap:wrap;gap:12px}
 .acts{flex-wrap:wrap}
 .box{min-width:0;overflow-x:auto}
 @media (max-width:1199px){.card{grid-template-columns:1fr}.stats{grid-template-columns:repeat(auto-fit,minmax(110px,1fr))}}
+
+/* ---- Themes ----
+   Picked at the bottom of the menu and kept in that browser (panel.js); each page's head sets data-theme before
+   anything is drawn. No data-theme = the look above. A theme sets the colours, then its own shapes; layout and
+   words stay the pages' own. Pictures are drawn here in code, never taken from the game. */
+:root[data-theme]{--track:var(--line);--bar:color-mix(in srgb,var(--amber) 65%,var(--track));
+  --h0:var(--track);--h1:color-mix(in srgb,var(--amber) 14%,var(--track));--h2:color-mix(in srgb,var(--amber) 28%,var(--track));--h3:color-mix(in srgb,var(--amber) 42%,var(--track));--h4:color-mix(in srgb,var(--amber) 56%,var(--track));--h5:color-mix(in srgb,var(--amber) 70%,var(--track));--h6:color-mix(in srgb,var(--amber) 85%,var(--track));--h7:var(--amber)}
+:root[data-theme] .ic,:root[data-theme] .brand svg{display:none}
+:root[data-theme] input,:root[data-theme] select,:root[data-theme] .num,:root[data-theme] .time,:root[data-theme] .console,:root[data-theme] .secret{background:var(--well);color:var(--wellink);border-radius:0}
+:root[data-theme] .num,:root[data-theme] .time,:root[data-theme] .box,:root[data-theme] .card,:root[data-theme] .btn,:root[data-theme] nav a,:root[data-theme] .choice div,:root[data-theme] .note,:root[data-theme] .empty,:root[data-theme] .steps div,:root[data-theme] .meter,:root[data-theme] .tbar{border-radius:0}
+:root[data-theme] .num b,:root[data-theme] .num .u,:root[data-theme] .console .t{color:inherit}
+:root[data-theme] .pill{background:none;padding:0}:root[data-theme] .dot{box-shadow:none}
+:root[data-theme] .btn.main,:root[data-theme] nav a.kofi{color:var(--on)}
+:root[data-theme] .chip,:root[data-theme] .meter{background:var(--track)}:root[data-theme] .chip.on{background:var(--amber);color:var(--on)}
+:root[data-theme] .toggle:after{background:var(--on)}:root[data-theme] .toggle.no{background:var(--track)}:root[data-theme] .toggle.no:after{background:var(--dim)}
+:root[data-theme] .note{background:none;border:1px solid var(--red);color:var(--red)}
+:root[data-theme] .steps div{border-top-color:var(--line)}:root[data-theme] .steps .now{background:var(--card);border-top-color:var(--amber)}:root[data-theme] .steps .done{border-top-color:var(--green)}
+:root[data-theme] .choice .pick{background:color-mix(in srgb,var(--amber) 18%,transparent)}
+:root[data-theme] main .sub a,:root[data-theme] main .hint a{color:var(--amber)}
+:root[data-theme] .card.link{--glow:var(--amber)}:root[data-theme] .wrong{color:var(--red)}
+:root[data-theme] :focus-visible{outline:2px solid var(--amber);outline-offset:2px}
+/* The symbol brings its own spaces, so the menu's gap mustn't add to them. */
+nav .ic{margin-right:-10px}
+#theme{margin-top:8px;width:100%;padding:5px 8px;font-size:13px}
+
+/* Plain: white page, text menu across the top, tables. Follows the computer's light or dark setting. */
+:root[data-theme=plain]{color-scheme:light dark;--bg:light-dark(#fff,#171717);--card:light-dark(#fff,#171717);--line:light-dark(#bbb,#4a4a4a);--ink:light-dark(#111,#e8e8e8);--dim:light-dark(#555,#aaa);--amber:light-dark(#0645ad,#8ab4f8);--on:light-dark(#fff,#111);--green:light-dark(#006400,#7fd17f);--red:light-dark(#b00000,#ff8a80);--grey:var(--dim);--track:light-dark(#e2e2e2,#333);--well:light-dark(#fff,#111);--wellink:var(--ink);--soft:light-dark(#f1f1f1,#262626)}
+:root[data-theme=plain] body{font:14px/1.45 Verdana,Tahoma,"DejaVu Sans",sans-serif;flex-direction:column}
+:root[data-theme=plain] nav{position:static;width:auto;height:auto;align-self:stretch;flex-flow:row wrap;align-items:center;gap:0 18px;padding:4px 20px;background:var(--soft);border:0;border-bottom:1px solid var(--line)}
+:root[data-theme=plain] .brand{margin:0;font-size:14px;letter-spacing:0}
+:root[data-theme=plain] nav a{padding:8px 0;color:var(--amber)}:root[data-theme=plain] nav a:hover{text-decoration:underline}
+:root[data-theme=plain] nav a.on{background:none;box-shadow:none;color:var(--ink);font-weight:700}
+:root[data-theme=plain] nav a.kofi{margin:0;background:none;color:var(--amber);font-size:14px;font-weight:400}:root[data-theme=plain] nav a.kofi svg{display:none}
+:root[data-theme=plain] nav .foot{margin:0 0 0 auto;padding:0;display:flex;align-items:center;gap:14px;font-size:13px}:root[data-theme=plain] nav .foot br{display:none}
+:root[data-theme=plain] #theme{margin:0;width:auto}
+:root[data-theme=plain] main{width:100%;padding:16px 20px;gap:16px}
+:root[data-theme=plain] h1{font-size:22px;font-weight:700}:root[data-theme=plain] .box h2{font-size:14px;font-weight:700;margin-bottom:6px}
+:root[data-theme=plain] .box{border:0;padding:0}:root[data-theme=plain] .card{padding:12px}
+:root[data-theme=plain] th,:root[data-theme=plain] td{border:1px solid var(--line);padding:5px 9px}:root[data-theme=plain] th{background:var(--soft);color:var(--ink);font-weight:700;font-size:14px}
+:root[data-theme=plain] .field{padding:7px 0}
+:root[data-theme=plain] .btn{background:light-dark(#f6f6f6,#333);border-color:light-dark(#777,#888);border-radius:3px;padding:5px 12px}:root[data-theme=plain] .btn:hover:not(:disabled){filter:brightness(.93)}
+:root[data-theme=plain] .btn.main{background:var(--amber);border-color:var(--amber)}
+:root[data-theme=plain] input,:root[data-theme=plain] select{border-color:light-dark(#777,#888);padding:5px 8px}
+:root[data-theme=plain] .console .w{color:var(--red)}:root[data-theme=plain] .console .me{color:var(--amber)}
+
+/* Stone: carved granite frames, and a gem beside each word instead of a button box. */
+:root[data-theme=stone]{color-scheme:dark;--bg:#1d211f;--card:#121513;--line:#3a3e38;--ink:#e9e6dc;--dim:#b9b7ab;--amber:#ffe88a;--on:#15170f;--green:#63d863;--red:#ff8f7d;--grey:#b9b7ab;--track:#343832;--well:#0b0d0c;--wellink:#e9e6dc;--granite:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.09' numOctaves='5' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .1 0 0 0 0 .11 0 0 0 0 .1 1.6 0 0 0 -.55'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23n)'/%3E%3C/svg%3E")}
+:root[data-theme=stone] body{background:#1d211f url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='320' height='320'%3E%3Cfilter id='n' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.012 .02' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .02 0 0 0 0 .05 0 0 0 0 .04 0 1.5 0 0 -.5'/%3E%3C/filter%3E%3Crect width='320' height='320' filter='url(%23n)'/%3E%3C/svg%3E");font:16px/1.4 "Palatino Linotype",Palatino,Georgia,serif}
+:root[data-theme=stone] nav,:root[data-theme=stone] .box,:root[data-theme=stone] .card{border:12px solid transparent;background:linear-gradient(var(--card),var(--card)) padding-box,var(--granite) border-box,linear-gradient(#7c8079,#7c8079) border-box;box-shadow:inset 0 0 0 1px #000,inset 3px 3px 8px #000,-1px -1px 0 #b9bcb3,1px 1px 0 #3c3f3a,5px 7px 0 #0008}
+:root[data-theme=stone] nav{width:224px;height:calc(100vh - 40px);top:20px;margin:20px 0 20px 20px;padding:14px 12px;gap:0}
+:root[data-theme=stone] .box{padding:14px}:root[data-theme=stone] main{padding:20px 28px 40px 24px}
+:root[data-theme=stone] .brand{justify-content:center;margin:0 0 12px;font-weight:400;color:#fff}
+:root[data-theme=stone] h1{font-weight:400;font-size:29px;color:#fff;text-shadow:1px 1px 0 #000}:root[data-theme=stone] .box h2{font-weight:400;font-size:18px;color:#fff}
+:root[data-theme=stone] .btn,:root[data-theme=stone] .btn.main,:root[data-theme=stone] nav>a,:root[data-theme=stone] nav a.kofi{display:inline-flex;align-items:center;justify-content:flex-start;gap:9px;background:none;border:0;padding:6px 4px;color:var(--ink);font-size:16px;font-weight:400}
+:root[data-theme=stone] .btn::before,:root[data-theme=stone] nav>a::before{content:"";flex:none;width:17px;height:17px;border-radius:50%;border:2px solid;border-color:#55584f #c9cbc1 #dfe1d8 #63665d;background:radial-gradient(circle at 35% 30%,#bcd8ff 0 12%,#3c6fd0 34%,#0f2560 78%)}
+:root[data-theme=stone] .btn.stop::before{background:radial-gradient(circle at 35% 30%,#ffd0c4 0 12%,#cf3b2c 34%,#560c08 78%)}
+:root[data-theme=stone] .btn.main::before,:root[data-theme=stone] nav a.on::before{background:radial-gradient(circle at 35% 30%,#f3ffd0 0 12%,#62b52f 34%,#17430b 78%)}
+:root[data-theme=stone] nav a.kofi::before{background:radial-gradient(circle at 35% 30%,#fff3c4 0 12%,#dba11e 34%,#5e3c04 78%)}:root[data-theme=stone] nav a.kofi svg{display:none}
+:root[data-theme=stone] nav a.on{box-shadow:none}:root[data-theme=stone] .btn:hover:not(:disabled),:root[data-theme=stone] nav>a:hover,:root[data-theme=stone] nav a.on{color:var(--amber);filter:none}
+:root[data-theme=stone] .console{background:#d9c79a url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='n' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.025 .04' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .38 0 0 0 0 .24 0 0 0 0 .08 0 1 0 0 -.36'/%3E%3C/filter%3E%3Crect width='300' height='300' filter='url(%23n)'/%3E%3C/svg%3E");color:#2b1d0c;font:16px/1.45 "Palatino Linotype",Palatino,Georgia,serif;box-shadow:inset 0 0 26px #6b4a1a99}
+:root[data-theme=stone] .console .ok{color:#1d5a17}:root[data-theme=stone] .console .w{color:#94150c}:root[data-theme=stone] .console .me{color:#123f86}
+:root[data-theme=stone] .empty{background:#121513cc}
+
+/* 1998: the grey desktop The Second Age was played on. */
+:root[data-theme=win98]{color-scheme:light;--bg:#008080;--card:#c0c0c0;--line:#808080;--ink:#000;--dim:#333;--amber:#000080;--on:#fff;--green:#005c00;--red:#a00000;--grey:#444;--track:#a0a0a0;--well:#fff;--wellink:#000;
+  --raised:inset -1px -1px 0 #000,inset 1px 1px 0 #fff,inset -2px -2px 0 #808080,inset 2px 2px 0 #dfdfdf;--sunk:inset -1px -1px 0 #fff,inset 1px 1px 0 #808080,inset -2px -2px 0 #dfdfdf,inset 2px 2px 0 #000}
+:root[data-theme=win98] body{font:13px/1.4 Tahoma,"MS Sans Serif",Verdana,sans-serif}
+:root[data-theme=win98] nav,:root[data-theme=win98] .box,:root[data-theme=win98] .card{background-color:#c0c0c0;border:0;box-shadow:var(--raised)}
+:root[data-theme=win98] nav{padding:3px;gap:0;width:200px;height:calc(100vh - 32px);top:16px;margin:16px 0 16px 16px}
+:root[data-theme=win98] main{padding:16px 24px;gap:16px}
+:root[data-theme=win98] .brand,:root[data-theme=win98] .box h2{background:linear-gradient(90deg,#000080,#1084d0);color:#fff;font-size:13px;font-weight:700;letter-spacing:0;padding:3px 6px;margin:0 0 6px}
+:root[data-theme=win98] .box{padding:3px 3px 12px}:root[data-theme=win98] .box>:not(h2){margin-left:10px;margin-right:10px}:root[data-theme=win98] .box>table{width:calc(100% - 20px)}:root[data-theme=win98] .box h2 small{color:#fff}
+:root[data-theme=win98] .box:not(:has(h2)){padding-top:12px}
+:root[data-theme=win98] nav a{color:#000;padding:6px 10px}:root[data-theme=win98] nav a.on,:root[data-theme=win98] nav>a:hover{background:#000080;color:#fff;box-shadow:none}
+:root[data-theme=win98] nav a.kofi{margin:auto 8px 0;background:#c0c0c0;color:#000;box-shadow:var(--raised)}
+:root[data-theme=win98] nav .foot{padding:0 8px 8px}:root[data-theme=win98] nav .foot a{text-decoration:underline}
+:root[data-theme=win98] main>header h1,:root[data-theme=win98] main>header .sub,:root[data-theme=win98] main>.crumb,:root[data-theme=win98] main>.crumb b,:root[data-theme=win98] .empty,:root[data-theme=win98] .empty a,:root[data-theme=win98] main>header .pill,:root[data-theme=win98] main>.hint,:root[data-theme=win98] main>header a:not(.btn),:root[data-theme=win98] .foot2 .hint{color:#fff!important}
+:root[data-theme=win98] main>header .run .dot{background:#54fc54}
+:root[data-theme=win98] h1{font-size:21px;font-weight:700}
+:root[data-theme=win98] .btn,:root[data-theme=win98] .btn.main{background:#c0c0c0;color:#000;border:0;box-shadow:var(--raised);padding:6px 14px;font-size:13px;font-weight:400}:root[data-theme=win98] .btn.stop{color:#a00000}
+:root[data-theme=win98] .btn.main{outline:1px solid #000;font-weight:700}:root[data-theme=win98] .btn:active:not(:disabled){box-shadow:var(--sunk);transform:none;filter:none}:root[data-theme=win98] .btn:hover:not(:disabled){filter:none}
+:root[data-theme=win98] input,:root[data-theme=win98] select,:root[data-theme=win98] .num,:root[data-theme=win98] .time,:root[data-theme=win98] .console{border:0;box-shadow:var(--sunk);font-size:13px}
+:root[data-theme=win98] .num input,:root[data-theme=win98] .time input{box-shadow:none}
+:root[data-theme=win98] .console .w{color:#a00000}:root[data-theme=win98] .console .me{color:#000080}
+:root[data-theme=win98] th{color:#000}:root[data-theme=win98] .field,:root[data-theme=win98] td{border-top:1px solid #808080;box-shadow:inset 0 1px 0 #fff}
+
+/* DOS: text mode. Blue screen, double-line boxes, grey menu with red hot letters. */
+:root[data-theme=dos]{color-scheme:dark;--bg:#0000a8;--card:#0000a8;--line:#5c5cff;--ink:#fff;--dim:#c4c4e8;--amber:#ffff54;--on:#000;--green:#54fc54;--red:#ff9a9a;--grey:#c4c4e8;--track:#000060;--well:#000;--wellink:#d0d0d0}
+:root[data-theme=dos] body,:root[data-theme=dos] .btn,:root[data-theme=dos] input,:root[data-theme=dos] select{font:15px/1.4 Consolas,"Cascadia Mono","DejaVu Sans Mono",monospace}
+:root[data-theme=dos] nav{background:#a8a8a8;border:0;padding:14px 0;gap:0}
+:root[data-theme=dos] .brand{color:#000;margin:0 14px 14px;letter-spacing:0;font-size:15px}
+:root[data-theme=dos] nav>a{display:block;color:#000;padding:7px 14px}:root[data-theme=dos] nav>a::first-letter{color:#a80000}
+:root[data-theme=dos] nav a.on,:root[data-theme=dos] nav>a:hover{background:#00a800;color:#000;box-shadow:none}
+:root[data-theme=dos] nav a.kofi{background:none;font-weight:400;font-size:15px}:root[data-theme=dos] nav a.kofi svg{display:none}:root[data-theme=dos] nav .foot,:root[data-theme=dos] nav .foot a{color:#000}:root[data-theme=dos] nav .foot{padding:0 14px}
+:root[data-theme=dos] .box,:root[data-theme=dos] .card{border:3px double #fff}:root[data-theme=dos] .card.link:hover{border-color:#ffff54}
+:root[data-theme=dos] h1{font-size:20px;color:#ffff54;font-weight:400}:root[data-theme=dos] .box h2{color:#54fcfc;font-size:15px;font-weight:400}
+:root[data-theme=dos] .btn{background:#a8a8a8;color:#000;border:0;padding:5px 14px;box-shadow:6px 6px 0 #000060}:root[data-theme=dos] .btn.main{background:#00a800;color:#000}:root[data-theme=dos] .btn.stop{color:#8c0000}
+:root[data-theme=dos] .btn:active:not(:disabled){transform:translate(3px,3px);box-shadow:none}:root[data-theme=dos] .acts{gap:14px}:root[data-theme=dos] td .acts{gap:10px}:root[data-theme=dos] td .btn{padding:3px 8px;font-size:14px;box-shadow:4px 4px 0 #000060}:root[data-theme=dos] td{padding-left:7px;padding-right:7px}
+:root[data-theme=dos] .console .w{color:#ff7a7a}:root[data-theme=dos] .console .me{color:#54fcfc}:root[data-theme=dos] .dot{border-radius:0}
+
+/* Tavern: a green baize table in an oak room, with brass edges and nails. */
+:root[data-theme=tavern]{color-scheme:dark;--bg:#6b4323;--card:#1c3a2c;--line:#4d6b53;--ink:#f4ecd4;--dim:#c3cfb4;--amber:#e9bf55;--on:#2a1705;--green:#a5e07d;--red:#ffab8f;--grey:#c3cfb4;--track:#10261c;--well:#10261c;--wellink:#f4ecd4;--nail:radial-gradient(circle at 40% 35%,#fff0b8,#c8942c 45%,#5c3c08 75%,transparent 80%)}
+:root[data-theme=tavern] body{background:repeating-linear-gradient(90deg,#1f0f04 0 2px,#0000 2px 150px),url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='400'%3E%3Cfilter id='n' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.006 .22' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .06 0 0 0 0 .02 0 0 0 0 0 0 1.5 0 0 -.45'/%3E%3C/filter%3E%3Crect width='400' height='400' filter='url(%23n)'/%3E%3C/svg%3E"),#7a4d29;font:16px/1.4 "Book Antiqua","Palatino Linotype",Palatino,Georgia,serif}
+:root[data-theme=tavern] .box,:root[data-theme=tavern] .card{border:2px solid #c8942c;padding:20px 24px;box-shadow:0 0 0 1px #3a2204,0 8px 18px #0009;background-color:var(--card);background-image:var(--nail),var(--nail),var(--nail),var(--nail);background-size:9px 9px;background-repeat:no-repeat;background-position:5px 5px,calc(100% - 5px) 5px,5px calc(100% - 5px),calc(100% - 5px) calc(100% - 5px)}
+:root[data-theme=tavern] nav{width:220px;background:#2c1808 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='400'%3E%3Cfilter id='n' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.006 .22' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .06 0 0 0 0 .02 0 0 0 0 0 0 1.5 0 0 -.45'/%3E%3C/filter%3E%3Crect width='400' height='400' filter='url(%23n)'/%3E%3C/svg%3E");border-right:3px solid #c8942c}
+:root[data-theme=tavern] .brand{color:var(--amber);font-size:18px;letter-spacing:0}:root[data-theme=tavern] nav a{color:var(--ink);padding:8px 12px}:root[data-theme=tavern] nav .foot{color:var(--ink)}
+:root[data-theme=tavern] nav a.on{background:#1c3a2c;color:var(--amber);box-shadow:inset 0 0 0 1px #c8942c}:root[data-theme=tavern] nav>a:not(.on):not(.kofi):hover{color:var(--amber)}
+:root[data-theme=tavern] main>header,:root[data-theme=tavern] main>.crumb{text-shadow:0 1px 2px #1f0f04,0 0 6px #1f0f04}:root[data-theme=tavern] main>header .sub,:root[data-theme=tavern] main>.crumb,:root[data-theme=tavern] .empty{color:#fff6dc}:root[data-theme=tavern] .empty{border-color:#c8942c;background:#2c1808cc}
+:root[data-theme=tavern] h1{font-size:28px}:root[data-theme=tavern] .box h2{font-size:18px;color:var(--amber)}
+:root[data-theme=tavern] .btn,:root[data-theme=tavern] nav a.kofi{background:linear-gradient(#8a5a30,#5f3a1b);border:1px solid #2a1705;color:#fff3d6;box-shadow:inset 0 1px 0 #c08c56,0 2px 0 #2a1705;text-shadow:none;font-size:15px;font-weight:400}
+:root[data-theme=tavern] .btn.main,:root[data-theme=tavern] nav a.kofi{background:linear-gradient(#f4d684,#c8942c);color:#2a1705;box-shadow:inset 0 1px 0 #fff3c9,0 2px 0 #2a1705}:root[data-theme=tavern] .btn.stop{color:#ffd0c0}
+:root[data-theme=tavern] .console{font-size:14px}:root[data-theme=tavern] .console .w{color:#ffab8f}:root[data-theme=tavern] .console .me{color:#ffe08a}

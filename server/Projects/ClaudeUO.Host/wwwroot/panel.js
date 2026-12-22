@@ -40,3 +40,25 @@ const isFailed = state => /gave up|refused|crashed/.test(state);
 // Every page's menu says who is signed in.
 const signedIn = document.getElementById("signedIn");
 if (signedIn) getJson("/api/staff").then(s => { signedIn.textContent = `Signed in as ${s.me.username}`; });
+
+// The menu's symbols go in their own element, so a theme can leave them out.
+for (const a of document.querySelectorAll("nav > a:not(.kofi)")) {
+  const [, symbol, label] = a.textContent.match(/^(\S)\s+(.+)$/) || [];
+  if (label) a.replaceChildren(el("span", "ic", symbol + "\u00a0\u00a0"), document.createTextNode(label));
+}
+
+// Theme: kept in this browser only, so each person picks their own. The looks themselves are in panel.css.
+const themes = { "": "Amber", plain: "Plain", stone: "Stone", win98: "1998", dos: "DOS", tavern: "Tavern" };
+const foot = document.querySelector("nav .foot");
+if (foot) {
+  const pick = el("select");
+  pick.id = "theme";
+  pick.setAttribute("aria-label", "Theme");
+  for (const [key, label] of Object.entries(themes)) pick.append(new Option("Theme: " + label, key));
+  pick.value = document.documentElement.dataset.theme || "";
+  pick.onchange = () => {
+    if (pick.value) document.documentElement.dataset.theme = pick.value; else delete document.documentElement.dataset.theme;
+    localStorage.setItem("theme", pick.value);
+  };
+  foot.append(pick);
+}
