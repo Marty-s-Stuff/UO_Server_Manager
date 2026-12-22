@@ -1,6 +1,6 @@
 :root{--bg:#1b1d22;--card:#24272e;--line:#353a44;--ink:#e9e4d8;--dim:#9a968c;--amber:#e0a44a;--green:#6cbf7a;--red:#e06a5a;--grey:#7d828c}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.4 "Segoe UI",system-ui,sans-serif;width:1280px;height:800px;display:flex}
-nav{width:210px;background:#16181c;border-right:1px solid var(--line);padding:22px 14px;display:flex;flex-direction:column;gap:4px}
+nav{width:210px;background:#16181c;border-right:1px solid var(--line);padding:22px 14px;display:flex;flex-direction:column;gap:4px;position:sticky;top:0;height:100vh;align-self:flex-start;overflow-y:auto}
 .brand{display:flex;align-items:center;gap:10px;margin:0 6px 26px;font-weight:600;font-size:17px;letter-spacing:.5px}
 nav a{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:8px;color:var(--dim);text-decoration:none}
 nav a.on{background:var(--card);color:var(--ink);box-shadow:inset 3px 0 var(--amber)}
