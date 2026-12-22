@@ -1,6 +1,12 @@
 @echo off
 rem Starts UO Shard Manager: the login server, every shard you've made, and the control panel.
 rem The login server and shards keep running after this window closes; the panel closes with it.
+rem Setup builds the host; without it nothing here can start, and the browser would open a dead page.
+if not exist "%~dp0host\uosm.exe" (
+  echo Run setup.cmd first, then start.cmd again.
+  pause
+  exit /b 1
+)
 "%~dp0host\uosm.exe" login start
 for /d %%s in ("%~dp0shards\*") do "%~dp0host\uosm.exe" start %%~nxs
 echo.
