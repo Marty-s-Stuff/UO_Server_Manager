@@ -71,8 +71,13 @@ You can make more shards the same way, for example one per era. Players see them
 If you built ModernUO yourself (with your own changes, or just your own world), UO Shard Manager can run it as it is:
 
 1. Start your ModernUO once on its own so it has its settings and era, then stop it.
-2. In the panel, click **＋ New shard**, type a name, and in **Your own ModernUO build** paste its `Distribution` folder (the one with `ModernUO.exe` in it). Click **Next** until it's added. It takes about a minute.
-3. Click **Start** on its page.
+2. In the panel, click **Import world**, next to **＋ New shard**. The wizard takes you through it:
+   - **Your ModernUO**: paste its `Distribution` folder (the one with `ModernUO.exe` in it). The wizard checks it and shows its era.
+   - **Name**: what the panel calls it.
+   - **.NET**: importing builds a small part to match your ModernUO, which needs Microsoft's .NET SDK. If it isn't there yet, click **Get .NET** (a one-time download into UO Shard Manager's `dotnet` folder).
+   - **Ports**: keep the suggested game port.
+   - **Check and import**: it takes about a minute.
+3. Click **Start it**. All the shard page's tools work on it, World building included.
 
 What happens to your folder:
 
@@ -132,6 +137,11 @@ Backups happen by themselves every day at 4:00 AM, and the last 7 are kept. The 
 
 Each shard's era and port are chosen when you make it in the panel. The panel can start, stop, back up or delete each one on its own.
 
+Each shard's **⚙ Settings** page also has:
+
+- **Shard name players see**: the name in the game's shard list and the panel. Its folder keeps its first name.
+- **Copy the world**: for a test shard that follows a main one. Each time the chosen shard makes a scheduled backup that passes its check, this shard warns its players, restarts and takes a copy of that world. Its own world before the copy is kept on its Backups page as `pre-copy_<time>`.
+
 ## Updating UO Shard Manager
 
 When a new version is out, the panel's **Updates** page says so, with what changed.
@@ -175,6 +185,12 @@ A tag keeps out the wrong client, not a determined cheater: anyone who knows the
 - The server is ModernUO, in `server\`. UO Shard Manager's own code is `server\Projects\ClaudeUO*`. It sits beside ModernUO's code rather than inside it, with three small hooks (`Distribution/Data/assemblies.json`, `ModernUO.slnx`, `Projects/Server/Mobiles/Mobile.Messages.cs`), so ModernUO updates stay easy to merge.
 - Releases: see `RELEASING.md`. The updater reads the release address from `tools\update-source.txt`.
 - Hosted shards listen on `127.0.0.1` only. Players always come in through the login server, which checks passwords, bans and lockouts.
+
+## Support
+
+UO Shard Manager is free. If it helps you run your shard, you can support it on Ko-fi:
+
+[![Support UO Shard Manager on Ko-fi](https://storage.ko-fi.com/cdn/kofi2.png?v=3)](https://ko-fi.com/marty25846)
 
 ## License
 

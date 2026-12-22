@@ -46,6 +46,9 @@ public static class Backups
 
     public static string ScheduledName(DateTime slot) => slot.ToString(SlotFormat);
 
+    public static bool IsScheduled(string backup) =>
+        DateTime.TryParseExact(Path.GetFileName(backup), SlotFormat, CultureInfo.InvariantCulture, DateTimeStyles.None, out _);
+
     public static string ManualName() => $"manual_{DateTime.Now:yyyy-MM-dd_HHmmss}";
 
     /// <summary>
@@ -106,7 +109,7 @@ public static class Backups
         }
 
         var scheduled = Directory.GetDirectories(folder)
-            .Where(d => DateTime.TryParseExact(Path.GetFileName(d), SlotFormat, CultureInfo.InvariantCulture, DateTimeStyles.None, out _))
+            .Where(IsScheduled)
             .OrderByDescending(Path.GetFileName, StringComparer.Ordinal)
             .Skip(Math.Max(keep, 1));
 

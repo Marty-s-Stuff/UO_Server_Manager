@@ -24,7 +24,8 @@ public static class Program
           verify <shard> <backup>   test-load a backup in a throwaway copy
           restore <shard> <backup>  replace the (stopped) shard's saves with a backup; the old saves are kept
           new <name> <port> <era>   make a new shard (accounts come from the login server) (era: None T2A UOR UOTD LBR AOS SE ML SA HS TOL EJ)
-          add <name> <folder> <port>  add a shard you built yourself from ModernUO (its Distribution folder); runs it there, never updated by uosm
+          import <name> <folder> <port>  import a world you built yourself from ModernUO (its Distribution folder); runs it there, never updated by uosm
+          get-dotnet                the .NET SDK that import needs (one-time download from Microsoft into dotnet\)
           delete <name>             take a stopped shard out (its folder moves to deleted\, so it can be put back)
           update-check <shard>  list build files that differ from the current build (server\Distribution)
           update <shard>   test the current build on a copy of the shard's saves, then switch to it
@@ -72,7 +73,8 @@ public static class Program
                 ["setup"]                                                  => Setup.Run(root),
                 ["panel-password"]                                         => Panel.SetPassword(root),
                 ["new", var name, var port, var era]                       => Wizard.Create(root, name, ParsePort(port), era),
-                ["add", var name, var folder, var port]                    => Wizard.AddExisting(root, name, folder, ParsePort(port)),
+                ["import", var name, var folder, var port]                 => AddShard.AddExisting(root, name, folder, ParsePort(port)),
+                ["get-dotnet"]                                             => Run(() => { AddShard.GetDotnet(root); Console.WriteLine(".NET SDK ready"); }),
                 ["delete", var name]                                       => Run(() => Console.WriteLine($"{name} deleted; its folder is kept at {Wizard.Delete(root, name)}")),
                 ["backup", var name]                                       => Backup(root, new Shard(root, name)),
                 ["backups", var name]                                      => ListBackups(new Shard(root, name)),

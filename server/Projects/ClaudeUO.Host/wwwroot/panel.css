@@ -5,6 +5,8 @@ nav{width:210px;background:#16181c;border-right:1px solid var(--line);padding:22
 nav a{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:8px;color:var(--dim);text-decoration:none}
 nav a.on{background:var(--card);color:var(--ink);box-shadow:inset 3px 0 var(--amber)}
 nav .foot{margin-top:auto;color:var(--dim);font-size:12px;padding:0 12px}
+/* The Ko-fi link sits at the bottom of the menu, just above the sign-in note. */
+nav a.kofi{margin-top:auto;background:var(--amber);color:#1b1d22;font-weight:600;font-size:13px;justify-content:center}nav a.kofi:hover{filter:brightness(1.1)}nav .kofi+.foot{margin-top:12px}
 main{flex:1;padding:28px 36px;display:flex;flex-direction:column;gap:20px}
 header{display:flex;align-items:center;justify-content:space-between}
 h1{margin:0;font-size:24px;font-weight:600}

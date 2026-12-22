@@ -51,6 +51,7 @@ public sealed class Supervisor(string root, Shard shard, bool background = false
                 new Thread(SampleOnlinePlayers) { IsBackground = true, Name = "Analytics sampler" }.Start();
                 new Thread(RunScheduledBackups) { IsBackground = true, Name = "Backup scheduler" }.Start();
                 new Thread(RunScheduledRestarts) { IsBackground = true, Name = "Restart scheduler" }.Start();
+                new Thread(RunWorldCopies) { IsBackground = true, Name = "World copier" }.Start();
                 if (!background)
                 {
                     Console.CancelKeyPress += OnCancel;
@@ -94,6 +95,12 @@ public sealed class Supervisor(string root, Shard shard, bool background = false
             File.Delete(shard.RestartRequestFile);
             if (requested)
             {
+                if (_worldCopy is { } copy)
+                {
+                    _worldCopy = null;
+                    SwapInWorld(copy);
+                }
+
                 fastFailures = 0;
                 Say($"{shard.Name} asked for a restart. Restarting now.");
                 Update(s => { s.State = "restarting"; s.Restarts++; });
@@ -266,6 +273,104 @@ public sealed class Supervisor(string root, Shard shard, bool background = false
                 Send("restart");
                 target = null;
             }
+        }
+    }
+
+    // A checked copy of the other shard's backup, swapped in while the server is down for the restart it asked for.
+    private volatile string? _worldCopy;
+
+    /// <summary>
+    /// copyWorldFrom: when the other shard has a new scheduled backup that passed its save check, copies it here, checks
+    /// that it loads with this shard's own build, warns players, and restarts into it. Each backup is tried once.
+    /// </summary>
+    private void RunWorldCopies()
+    {
+        var from = _settings.CopyWorldFrom;
+        var done = Path.Join(shard.Folder, "copied-world.txt");
+        while (from.Length > 0)
+        {
+            Thread.Sleep(TimeSpan.FromSeconds(30));
+            if (_server == null || _worldCopy != null)
+            {
+                continue;
+            }
+
+            try
+            {
+                var source = new Shard(root, from);
+                var newest = Directory.Exists(Backups.Folder(source))
+                    ? Directory.GetDirectories(Backups.Folder(source))
+                        .Where(d => Backups.IsScheduled(d) && File.Exists(SaveCheck.VerifiedFile(d)))
+                        .Max(StringComparer.Ordinal)
+                    : null;
+                var name = $"{from} {Path.GetFileName(newest)}";
+                if (newest == null || File.Exists(done) && File.ReadAllText(done) == name)
+                {
+                    continue;
+                }
+
+                // Marked first: a backup that doesn't load here is reported once, not retried every 30 seconds.
+                File.WriteAllText(done, name);
+                var copy = Path.Join(Backups.Folder(shard), "world-copy");
+                if (Directory.Exists(copy))
+                {
+                    Directory.Delete(copy, true);
+                }
+
+                SaveCheck.CopyFolder(newest, copy);
+                File.Delete(SaveCheck.VerifiedFile(copy));
+                var broken = SaveCheck.Verify(root, shard, copy, _settings.Backups.CheckTimeoutSeconds);
+                if (broken != null)
+                {
+                    Say($"world copy from {name} doesn't load with this shard's build, so the world stays as it is: {broken}");
+                    Update(s => { s.Errors++; s.LastError = $"world copy from {from} doesn't load here"; });
+                    continue;
+                }
+
+                foreach (var minutes in new[] { 5, 1 })
+                {
+                    Send($"broadcast This world is replaced with a copy of {from} in {minutes} minute{(minutes == 1 ? "" : "s")}.");
+                    for (var waited = 0; waited < (minutes == 5 ? 4 : 1) * 60 && !_stopRequested; waited++)
+                    {
+                        Thread.Sleep(1000);
+                    }
+                }
+
+                if (_stopRequested || _server == null)
+                {
+                    File.Delete(done);
+                    continue;
+                }
+
+                Say($"replacing the world with {name}.");
+                _worldCopy = copy;
+                Send("restart");
+            }
+            catch (Exception e) when (e is IOException or UnauthorizedAccessException or HostException)
+            {
+                Say($"world copy from {from} failed: {e.Message}");
+            }
+        }
+    }
+
+    // Only the newest undo copy is kept: a test world replaced every day would otherwise fill the disk.
+    private void SwapInWorld(string copy)
+    {
+        try
+        {
+            foreach (var old in Directory.GetDirectories(Backups.Folder(shard), "pre-copy_*"))
+            {
+                Directory.Delete(old, true);
+            }
+
+            var undo = SaveCheck.ReplaceSaves(shard, copy, "pre-copy");
+            Directory.Delete(copy, true);
+            Say($"world replaced; the previous one is kept as {Path.GetFileName(undo)}.");
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+        {
+            Say($"world copy failed, so the world stays as it was: {e.Message}");
+            Update(s => { s.Errors++; s.LastError = "world copy failed"; });
         }
     }
 

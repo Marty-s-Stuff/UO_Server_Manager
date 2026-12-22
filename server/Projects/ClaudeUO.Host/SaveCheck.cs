@@ -157,8 +157,17 @@ public static class SaveCheck
             throw new HostException($"{Path.GetFileName(backup)} failed its save check; not restoring it");
         }
 
+        return ReplaceSaves(shard, backup, "pre-restore");
+    }
+
+    /// <summary>
+    /// Restore's work, also used by a world copy while its own host has the server down between runs. Returns the undo
+    /// copy (&lt;undoPrefix&gt;_&lt;time&gt; in the backups folder) of the saves it replaced.
+    /// </summary>
+    internal static string ReplaceSaves(Shard shard, string backup, string undoPrefix)
+    {
         var saves = Path.Join(shard.Folder, "Saves");
-        var undo = Path.Join(Backups.Folder(shard), $"pre-restore_{DateTime.Now:yyyy-MM-dd_HHmmss}");
+        var undo = Path.Join(Backups.Folder(shard), $"{undoPrefix}_{DateTime.Now:yyyy-MM-dd_HHmmss}");
         if (Directory.Exists(saves))
         {
             Directory.CreateDirectory(Backups.Folder(shard));

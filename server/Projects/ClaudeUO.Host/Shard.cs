@@ -8,7 +8,7 @@ namespace ClaudeUO.Host;
 
 /// <summary>
 /// One shard = one folder under shards/, holding its own build copy, Configuration, Saves and Logs. An added shard
-/// (Wizard.Add) runs in the owner's own ModernUO folder instead: shards/&lt;name&gt;/folder.txt names it.
+/// (AddShard.Add) runs in the owner's own ModernUO folder instead: shards/&lt;name&gt;/folder.txt names it.
 /// </summary>
 public sealed class Shard
 {

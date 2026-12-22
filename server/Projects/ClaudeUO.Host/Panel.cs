@@ -159,18 +159,25 @@ public static class Panel
             Wizard.Make(root, form["name"]!.GetValue<string>(), form["port"]!.GetValue<int>(), form["era"]!.GetValue<string>());
             return Results.Ok();
         });
-        // A shard the owner built from ModernUO themselves, run in place (Wizard.Add); its era comes from its own settings.
-        app.MapPost("/api/add-shard", async (HttpContext context) =>
+        // Import world: a shard the owner built from ModernUO themselves, run in place (AddShard); its era is its own.
+        app.MapGet("/api/import", () => Results.Text(new JsonObject { ["sdk"] = AddShard.HasSdk(root), ["port"] = Wizard.SuggestPort(root) }.ToJsonString(), "application/json"));
+        app.MapGet("/api/import/check", (string folder) => Results.Text(new JsonObject { ["era"] = AddShard.Check(folder) }.ToJsonString(), "application/json"));
+        app.MapPost("/api/import", async (HttpContext context) =>
         {
             var form = JsonNode.Parse(await new StreamReader(context.Request.Body).ReadToEndAsync())!;
-            Wizard.Add(root, form["name"]!.GetValue<string>(), form["folder"]!.GetValue<string>(), form["port"]!.GetValue<int>(), _ => { });
+            AddShard.Add(root, form["name"]!.GetValue<string>(), form["folder"]!.GetValue<string>(), form["port"]!.GetValue<int>(), _ => { });
+            return Results.Ok();
+        });
+        app.MapPost("/api/get-dotnet", () =>
+        {
+            AddShard.GetDotnet(root);
             return Results.Ok();
         });
         app.MapGet("/api/shards/{name}/settings", (string name) => Results.Text(ReadSettings(new Shard(root, name)).ToJsonString(), "application/json"));
         app.MapPost("/api/shards/{name}/settings", async (HttpContext context, string name) =>
         {
             using var reader = new StreamReader(context.Request.Body);
-            WriteSettings(new Shard(root, name), JsonNode.Parse(await reader.ReadToEndAsync())!.AsObject());
+            WriteSettings(root, new Shard(root, name), JsonNode.Parse(await reader.ReadToEndAsync())!.AsObject());
             return Results.Ok();
         });
         app.MapGet("/api/shards/{name}/analytics", (string name, int days) => Results.Text(Analytics(new Shard(root, name), days).ToJsonString(), "application/json"));
@@ -321,7 +328,7 @@ public static class Panel
         return settings;
     }
 
-    private static void WriteSettings(Shard shard, JsonObject body)
+    private static void WriteSettings(string root, Shard shard, JsonObject body)
     {
         var saveMinutes = body["saveMinutes"]?.GetValue<int>() ?? throw new HostException("missing saveMinutes");
         body.Remove("saveMinutes");
@@ -331,6 +338,20 @@ public static class Panel
         if (saveMinutes is < 1 or > 1440)
         {
             throw new HostException("save every 1 to 1440 minutes");
+        }
+
+        settings.CopyWorldFrom = settings.CopyWorldFrom.Trim();
+        if (settings.CopyWorldFrom.Length > 0 &&
+            (settings.CopyWorldFrom == shard.Name || !Directory.Exists(Path.Join(root, "shards", settings.CopyWorldFrom))))
+        {
+            throw new HostException("copy the world from another shard on this server");
+        }
+
+        // The game's shard list holds 31 Latin-1 characters, and the login server adds " (offline)" when it's down.
+        settings.DisplayName = settings.DisplayName.Trim();
+        if (settings.DisplayName.Length > 21 || settings.DisplayName.Any(c => c is < ' ' or > '\u00ff'))
+        {
+            throw new HostException("the shard name can be up to 21 plain letters, digits and symbols");
         }
 
         if (settings.Backups.Keep < 1 || settings.CrashRestart.MaxFastFailures < 1)
@@ -354,6 +375,13 @@ public static class Panel
         settings.RestartExitCode = current.RestartExitCode;
         settings.Save(shard);
         shard.SetServerSetting("autosave.saveDelay", TimeSpan.FromMinutes(saveMinutes).ToString("c"));
+        // ModernUO's own name for itself (its status and listing) follows the name players see; the folder never changes.
+        // Only on a rename, so saving other settings never resets a name set by hand; an imported world keeps its own,
+        // so deleting it here still gives its folder back as it was.
+        if (!shard.Added && settings.DisplayName != current.DisplayName)
+        {
+            shard.SetServerSetting("serverListing.serverName", settings.DisplayName.Length > 0 ? settings.DisplayName : shard.Name);
+        }
     }
 
     // Raw records for the analytics page: online samples for the period, and play sessions for twice the period so

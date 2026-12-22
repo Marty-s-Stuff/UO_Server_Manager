@@ -51,6 +51,11 @@ public sealed class HostSettings
     [JsonPropertyName("restarts")]
     public RestartSettings Restarts { get; set; } = new();
 
+    // Another shard (its folder name) whose newest checked scheduled backup replaces this shard's world each time a new
+    // one appears, as for a test shard that follows a main one. Empty = off.
+    [JsonPropertyName("copyWorldFrom")]
+    public string CopyWorldFrom { get; set; } = "";
+
     public sealed class RestartSettings
     {
         // Local times of day ("HH:mm") to restart at. Default: none; a restart is only scheduled when the operator asks.
