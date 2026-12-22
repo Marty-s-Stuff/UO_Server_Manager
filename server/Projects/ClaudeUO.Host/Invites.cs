@@ -101,7 +101,7 @@ public static class Invites
     private static string PageUrl(LoginServer.Settings settings) =>
         settings.SignupUrl.Length > 0 ? settings.SignupUrl.TrimEnd('/') : $"http://{settings.FriendsAddress}:{settings.SignupPort}";
 
-    private static void Mail(MailSettings mail, string to, string subject, string body)
+    internal static void Mail(MailSettings mail, string to, string subject, string body)
     {
         if (mail.From.Length == 0 || mail.Password.Length == 0)
         {

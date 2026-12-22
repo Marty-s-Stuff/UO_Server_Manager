@@ -10,10 +10,12 @@
 </style></head><body>
 <form method="post" action="/login" class="card">
   <h1 style="margin-top:0"><svg width="30" height="30" viewBox="0 0 30 30" style="vertical-align:-5px;margin-right:8px"><path d="M15 1.5 L27 6.5 V15 C27 22.5 21.5 27 15 28.5 C8.5 27 3 22.5 3 15 V6.5 Z" fill="none" stroke="#e0a44a" stroke-width="2"/><path d="M15 6.5 L20.5 11 L18.5 20.5 L15 23.5 L11.5 20.5 L9.5 11 Z" fill="#e0a44a"/><path d="M15 6.5 L9.5 11 L11.5 20.5 L15 23.5 Z" fill="#b07a2c"/><path d="M15 6.5 L20.5 11 L15 13 L9.5 11 Z" fill="#f3cd86"/></svg>UO Shard Manager</h1>
-  <div class="sub">Shard owner sign-in</div>
-  <input type="password" name="password" placeholder="Panel password" autofocus required>
-  <p class="wrong" id="wrong">Wrong password.</p>
+  <div class="sub">Shard staff sign-in</div>
+  <input name="username" placeholder="Username" autocomplete="username" autofocus required style="margin-bottom:0">
+  <input type="password" name="password" placeholder="Password" autocomplete="current-password" required>
+  <p class="wrong" id="wrong">Wrong username or password.</p>
+  <p class="wrong" id="locked">Too many wrong tries for this username: wait 15 minutes, then try again.</p>
   <button class="btn main" type="submit">Sign in</button>
 </form>
-<script>if (location.search.includes("wrong")) document.getElementById("wrong").style.display = "block";</script>
+<script>for (const why of ["wrong", "locked"]) if (location.search.includes(why)) document.getElementById(why).style.display = "block";</script>
 </body></html>

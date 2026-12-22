@@ -8,6 +8,8 @@ namespace Server.ClaudeUO;
 /// Save check: with "claudeuo.verifyOnly" set, the server loads the world, writes Configuration/claudeuo-verify.result
 /// and exits at once, before any port opens and without saving. The host runs this on a throwaway copy of a backup;
 /// a save that can't load crashes or exits non-zero instead, so a broken backup is flagged before it's needed.
+/// With "claudeuo.exportCharacter" also set, it packs that character first (PlayerRestore) into
+/// Configuration/claudeuo-export.bin and writes "ok …" or "error …" to claudeuo-export.result.
 /// </summary>
 public static class VerifyMode
 {
@@ -20,6 +22,24 @@ public static class VerifyMode
         if (!ServerConfiguration.GetSetting("claudeuo.verifyOnly", false))
         {
             return;
+        }
+
+        var who = ServerConfiguration.GetSetting("claudeuo.exportCharacter", "");
+        if (who.Length > 0)
+        {
+            var configuration = Path.Join(Core.BaseDirectory, "Configuration");
+            string result;
+            try
+            {
+                result = "ok " + PlayerRestore.Export(who, Path.Join(configuration, "claudeuo-export.bin"));
+            }
+            catch (Exception e)
+            {
+                // Any failure here is the export's, not the backup's: the world already loaded.
+                result = "error " + e.Message;
+            }
+
+            File.WriteAllText(Path.Join(configuration, "claudeuo-export.result"), result);
         }
 
         var items = World.Items.Count;

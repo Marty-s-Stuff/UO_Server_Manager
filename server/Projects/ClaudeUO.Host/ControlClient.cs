@@ -12,6 +12,12 @@ public static class ControlClient
     /// <summary>Returns the server's reply line, or null when the shard isn't reachable.</summary>
     public static string? Send(int port, string token, string command, int timeoutSeconds = 10)
     {
+        // One command per line: a line break in text from the panel (a name, a message) would slip in a second command.
+        if (command.AsSpan().IndexOfAny('\r', '\n') >= 0)
+        {
+            return "error line breaks aren't allowed here";
+        }
+
         try
         {
             using var client = new TcpClient();

@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System.IO;
 using System.Text.Json;
 using System.Text.Json.Serialization;
@@ -46,6 +47,11 @@ public sealed class HostSettings
 
         [JsonPropertyName("checkTimeoutSeconds")]
         public int CheckTimeoutSeconds { get; set; } = 300;
+
+        // A second folder (another drive, a USB disk, a network share) that gets a copy of every scheduled backup, in
+        // <copyTo>\<shard>, kept to the same count: a dead disk then doesn't take the backups with it. Empty = off.
+        [JsonPropertyName("copyTo")]
+        public string CopyTo { get; set; } = "";
     }
 
     [JsonPropertyName("restarts")]
@@ -55,6 +61,28 @@ public sealed class HostSettings
     // one appears, as for a test shard that follows a main one. Empty = off.
     [JsonPropertyName("copyWorldFrom")]
     public string CopyWorldFrom { get; set; } = "";
+
+    // Shown to each player as they enter the world. Empty = none.
+    [JsonPropertyName("motd")]
+    public string Motd { get; set; } = "";
+
+    // Broadcasts to everyone playing, each at its own daily times and/or every so many minutes.
+    [JsonPropertyName("messages")]
+    public List<ScheduledMessage> Messages { get; set; } = [];
+
+    public sealed class ScheduledMessage
+    {
+        [JsonPropertyName("text")]
+        public string Text { get; set; } = "";
+
+        // Local times of day ("HH:mm").
+        [JsonPropertyName("times")]
+        public string[] Times { get; set; } = [];
+
+        // 0 = only at its times.
+        [JsonPropertyName("everyMinutes")]
+        public int EveryMinutes { get; set; }
+    }
 
     public sealed class RestartSettings
     {

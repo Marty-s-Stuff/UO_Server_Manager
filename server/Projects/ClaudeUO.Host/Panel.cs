@@ -1,6 +1,7 @@
 using System;
 using System.Net.Http;
 using System.Collections.Concurrent;
+using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Security.Cryptography;
@@ -28,7 +29,7 @@ public static class Panel
     // on top of the SameSite=Strict cookie).
     private const string ActionHeader = "X-ClaudeUO";
 
-    private static readonly ConcurrentDictionary<string, DateTime> _sessions = new();
+    private static readonly ConcurrentDictionary<string, (string User, DateTime Expires)> _sessions = new();
 
     private sealed class PanelConfig
     {
@@ -43,43 +44,45 @@ public static class Panel
     private static PanelConfig LoadConfig(string root) =>
         File.Exists(ConfigPath(root)) ? JsonSerializer.Deserialize<PanelConfig>(File.ReadAllText(ConfigPath(root))) ?? new() : new();
 
-    public static bool HasPassword(string root) => LoadConfig(root).PasswordHash != null;
+    // Either kind: panel accounts, or the single password from before them, which becomes "owner" at the panel's next start.
+    public static bool HasPassword(string root) => PanelUsers.Any(root) || LoadConfig(root).PasswordHash != null;
 
+    /// <summary>Setup's and panel-password's: the owner's panel username and password (staff are invited from the panel).</summary>
     public static int SetPassword(string root)
     {
-        Console.Write("New panel password: ");
+        var config = LoadConfig(root);
+        PanelUsers.Migrate(root, config.PasswordHash, config.Salt, config.Iterations);
+        Console.Write("Owner's panel username (Enter = owner): ");
+        var name = Console.ReadLine()?.Trim() is { Length: > 0 } typed ? typed : "owner";
+        Console.Write("New panel password (10 or more characters): ");
         var first = Console.ReadLine() ?? "";
         Console.Write("Again: ");
-        if (first.Length < 8 || first != Console.ReadLine())
+        if (first != Console.ReadLine())
         {
-            throw new HostException("passwords didn't match, or shorter than 8 characters");
+            throw new HostException("the passwords didn't match");
         }
 
-        var config = LoadConfig(root);
-        var salt = RandomNumberGenerator.GetBytes(16);
-        config.Salt = Convert.ToBase64String(salt);
-        config.PasswordHash = Convert.ToBase64String(Hash(first, salt, config.Iterations));
-        File.WriteAllText(ConfigPath(root), JsonSerializer.Serialize(config, new JsonSerializerOptions { WriteIndented = true }));
-        Console.WriteLine($"Panel password saved. Start the panel with: uosm panel (then open http://127.0.0.1:{config.Port}/)");
+        var others = PanelUsers.SetOwner(root, name, first);
+        if (others.Count > 0)
+        {
+            Console.WriteLine($"Other owner accounts still sign in with their own passwords: {string.Join(", ", others)}. Remove them on the panel's Staff page if they shouldn't.");
+        }
+
+        Console.WriteLine($"Panel owner {name} saved. Start the panel with: uosm panel (then open http://127.0.0.1:{config.Port}/)");
         return 0;
     }
 
-    private static byte[] Hash(string password, byte[] salt, int iterations) =>
+    public static byte[] Hash(string password, byte[] salt, int iterations) =>
         Rfc2898DeriveBytes.Pbkdf2(Encoding.UTF8.GetBytes(password), salt, iterations, HashAlgorithmName.SHA256, 32);
 
-    private static bool CheckPassword(PanelConfig config, string password) =>
-        config.PasswordHash != null && config.Salt != null &&
-        CryptographicOperations.FixedTimeEquals(
-            Hash(password, Convert.FromBase64String(config.Salt), config.Iterations),
-            Convert.FromBase64String(config.PasswordHash)
-        );
 
     public static int Run(string root)
     {
         var config = LoadConfig(root);
-        if (config.PasswordHash == null)
+        PanelUsers.Migrate(root, config.PasswordHash, config.Salt, config.Iterations);
+        if (!PanelUsers.Any(root))
         {
-            throw new HostException("set a panel password first: uosm panel-password");
+            throw new HostException("set the panel owner's password first: uosm panel-password");
         }
 
         var web = Path.Join(AppContext.BaseDirectory, "wwwroot");
@@ -92,17 +95,32 @@ public static class Panel
         app.Use(async (context, next) =>
         {
             var path = context.Request.Path.Value ?? "/";
-            if (path is "/login" or "/panel.css" || IsSignedIn(context))
+            // Routes match whatever the case, so every check here must too: /API/staff is /api/staff.
+            var lower = path.ToLowerInvariant();
+            var user = SignedIn(root, context);
+            if (path is "/login" or "/panel.css" or "/join" or "/join/invite" || user != null)
             {
-                if (context.Request.Method == "POST" && path.StartsWith("/api/") && !context.Request.Headers.ContainsKey(ActionHeader))
+                if (context.Request.Method == "POST" && lower.StartsWith("/api/") && !context.Request.Headers.ContainsKey(ActionHeader))
                 {
                     context.Response.StatusCode = 403;
+                    return;
+                }
+
+                if (user != null && PanelUsers.Needed(context.Request.Method, lower) is { } needed && !PanelUsers.Can(user, needed))
+                {
+                    StaffLog.Record(root, user.Username, "", $"was refused {context.Request.Method} {path} (needs {needed})");
+                    context.Response.StatusCode = 403;
+                    await context.Response.WriteAsync($"your panel account can't do that: it needs \"{PanelUsers.Permissions.First(p => p.Key == needed).Label}\"");
                     return;
                 }
 
                 try
                 {
                     await next(context);
+                    if (context.Request.Method == "POST" && lower.StartsWith("/api/") && context.Response.StatusCode < 400)
+                    {
+                        RecordAction(root, context, path, user?.Username ?? "");
+                    }
                 }
                 catch (HostException e)
                 {
@@ -114,7 +132,7 @@ public static class Panel
                 return;
             }
 
-            if (path.StartsWith("/api/"))
+            if (lower.StartsWith("/api/"))
             {
                 context.Response.StatusCode = 401;
                 return;
@@ -127,23 +145,111 @@ public static class Panel
         app.MapPost("/login", async (HttpContext context) =>
         {
             var form = await context.Request.ReadFormAsync();
-            if (!CheckPassword(config, form["password"].ToString()))
+            var user = PanelUsers.SignIn(root, form["username"].ToString().Trim(), form["password"].ToString(), out var refusal);
+            if (user == null)
             {
-                // Slows down password guessing; the panel has one user, so this costs nothing.
+                // Slows down password guessing on top of the lock after repeated misses.
+                // Only a real account's name: a stranger's typing (or a password in the wrong box) never lands in the log.
+                var known = PanelUsers.Find(root, form["username"].ToString().Trim())?.Username;
+                StaffLog.Record(root, known ?? "an unknown name", "", refusal == "locked" ? "sign-in refused: locked after wrong passwords" : "wrong password at sign-in");
                 await Task.Delay(1000);
-                return Results.Redirect("/login?wrong=1");
+                return Results.Redirect($"/login?{refusal}=1");
             }
 
-            var token = Convert.ToHexString(RandomNumberGenerator.GetBytes(32));
-            _sessions[token] = DateTime.UtcNow.AddHours(12);
-            context.Response.Cookies.Append(Cookie, token, new CookieOptions { HttpOnly = true, SameSite = SameSiteMode.Strict, Path = "/" });
+            StartSession(context, user.Username);
+            StaffLog.Record(root, user.Username, "", "signed in");
             return Results.Redirect("/");
+        });
+        app.MapGet("/join", () => Results.File(Path.Join(web, "join.html"), "text/html"));
+        app.MapGet("/join/invite", (string token) =>
+            PanelUsers.FindInvite(root, token) is { } invite ? Results.Json(new { email = invite.Email, invitedBy = invite.InvitedBy }) : Results.NotFound());
+        app.MapPost("/join", async (HttpContext context) =>
+        {
+            var form = await context.Request.ReadFormAsync();
+            if (form["password"] != form["again"])
+            {
+                throw new HostException("the passwords didn't match");
+            }
+
+            var user = PanelUsers.Join(root, form["token"].ToString(), form["username"].ToString(), form["password"].ToString());
+            StartSession(context, user.Username);
+            StaffLog.Record(root, user.Username, "", "joined the panel staff");
+            return Results.Redirect("/");
+        });
+        app.MapGet("/api/staff", (HttpContext context) => Results.Json(StaffStatus(root, SignedIn(root, context)!)));
+        app.MapPost("/api/staff/{action}", async (HttpContext context, string action) =>
+        {
+            var me = SignedIn(root, context)!;
+            var form = JsonNode.Parse(await new StreamReader(context.Request.Body).ReadToEndAsync())!.AsObject();
+            string Text(string key) => form[key]?.GetValue<string>() ?? "";
+            List<string> Perms() => form["permissions"]?.AsArray().Select(p => p!.GetValue<string>()).ToList() ?? [];
+            switch (action)
+            {
+                case "password":
+                    {
+                        PanelUsers.SetPassword(root, me, me.Username, Text("current"), Text("password"));
+                        EndSessions(me.Username, context);
+                        context.Items[StaffLogKey] = "changed their own password";
+                        return Results.Ok();
+                    }
+                case "set-password":
+                    {
+                        PanelUsers.SetPassword(root, me, Text("username"), null, Text("password"));
+                        EndSessions(Text("username"), context);
+                        context.Items[StaffLogKey] = $"set a new password for {Text("username")}";
+                        return Results.Ok();
+                    }
+                case "permissions":
+                    {
+                        PanelUsers.SetPermissions(root, me, Text("username"), Perms());
+                        context.Items[StaffLogKey] = $"set {Text("username")}'s permissions: {string.Join(", ", Perms())}";
+                        return Results.Ok();
+                    }
+                case "remove":
+                    {
+                        PanelUsers.Remove(root, me, Text("username"));
+                        EndSessions(Text("username"), context);
+                        context.Items[StaffLogKey] = $"removed staff {Text("username")}";
+                        return Results.Ok();
+                    }
+                case "invite":
+                    {
+                        // The link points where the inviter reached the panel (e.g. its Cloudflare address), sent by the page.
+                        if (!Uri.TryCreate(Text("panelUrl"), UriKind.Absolute, out var panelUrl) || panelUrl.Scheme is not ("http" or "https"))
+                        {
+                            throw new HostException("the panel address must be an http or https address");
+                        }
+
+                        var link = $"{panelUrl.GetLeftPart(UriPartial.Authority)}/join?token={PanelUsers.StartInvite(root, me, Text("email"), Perms())}";
+                        context.Items[StaffLogKey] = $"invited {Text("email")} as staff: {string.Join(", ", Perms())}";
+                        var mail = Invites.LoadMail(root);
+                        if (mail.Password.Length == 0)
+                        {
+                            return Results.Json(new { link, emailed = false });
+                        }
+
+                        Invites.Mail(mail, Text("email"), "You're invited to help run a UO shard",
+                            $"{me.Username} invited you to the staff of their Ultima Online shard's control panel (UO Shard Manager).\n\n" +
+                            $"Open this link within {PanelUsers.InviteDays} days to choose your username and password:\n{link}\n\nIf you weren't expecting this, ignore it.");
+                        return Results.Json(new { link, emailed = true });
+                    }
+                case "cancel-invite":
+                    {
+                        PanelUsers.CancelInvite(root, Text("email"));
+                        context.Items[StaffLogKey] = $"cancelled the staff invite to {Text("email")}";
+                        return Results.Ok();
+                    }
+                default:
+                    {
+                        return Results.NotFound();
+                    }
+            }
         });
         app.MapGet("/logout", (HttpContext context) =>
         {
-            if (context.Request.Cookies.TryGetValue(Cookie, out var token))
+            if (context.Request.Cookies.TryGetValue(Cookie, out var token) && _sessions.TryRemove(token, out var session))
             {
-                _sessions.TryRemove(token, out _);
+                StaffLog.Record(root, session.User, "", "signed out");
             }
 
             context.Response.Cookies.Delete(Cookie);
@@ -181,13 +287,53 @@ public static class Panel
             return Results.Ok();
         });
         app.MapGet("/api/shards/{name}/analytics", (string name, int days) => Results.Text(Analytics(new Shard(root, name), days).ToJsonString(), "application/json"));
-        app.MapGet("/api/login", () => Results.Text(LoginStatus(root).ToJsonString(), "application/json"));
+        app.MapGet("/api/login", (HttpContext context) =>
+        {
+            // Invite codes sign anyone up at their level, so only staff who manage players see them; alerts settings
+            // only those who manage settings.
+            var me = SignedIn(root, context)!;
+            var status = LoginStatus(root);
+            if (!PanelUsers.Can(me, "players"))
+            {
+                status.Remove("invites");
+            }
+
+            if (!PanelUsers.Can(me, "settings"))
+            {
+                status.Remove("alerts");
+            }
+
+            return Results.Text(status.ToJsonString(), "application/json");
+        });
         app.MapPost("/api/login/{action}", async (HttpContext context, string action) =>
         {
             var form = context.Request.ContentLength > 0
                 ? JsonNode.Parse(await new StreamReader(context.Request.Body).ReadToEndAsync())!.AsObject()
                 : new JsonObject();
             string? Text(string key) => form[key]?.GetValue<string>() is { Length: > 0 } value ? value : null;
+            // Game accounts at Administrator and above can run the shard, so only a panel owner gives or changes them.
+            var me = SignedIn(root, context)!;
+            if (!me.Owner && action is "add" or "change" or "remove" or "invite")
+            {
+                var admin = Array.IndexOf(LoginServer.Levels, "Administrator");
+                var existing = LoginServer.LoadAccounts(root).FirstOrDefault(a => a.Username.Equals(Text("username"), StringComparison.OrdinalIgnoreCase));
+                if (Array.IndexOf(LoginServer.Levels, Text("accessLevel") ?? "Player") >= admin || existing != null && Array.IndexOf(LoginServer.Levels, existing.AccessLevel) >= admin)
+                {
+                    throw new HostException("only a panel owner can give or change game accounts at Administrator or above");
+                }
+            }
+
+            // Account names for the staff log; never the passwords these forms also carry.
+            context.Items[StaffLogKey] = action switch
+            {
+                "add" => $"added account {Text("username")} ({Text("accessLevel") ?? "Player"})",
+                "remove" => $"removed account {Text("username")}",
+                "change" => $"changed account {Text("username")}" + (form["banned"]?.GetValue<bool>() switch { true => ": banned", false => ": unbanned", _ => "" })
+                    + (Text("accessLevel") is { } level ? $", level {level}" : "") + (Text("password") != null ? ", new password" : ""),
+                "invite" => $"invited {Text("email")}",
+                "restore-backup" => $"restored login backup {Text("name")}",
+                _ => action
+            };
             switch (action)
             {
                 case "start":
@@ -202,8 +348,11 @@ public static class Panel
                     }
                 case "settings":
                     {
-                        // "with" keeps the backup settings, which this form doesn't show.
-                        LoginServer.SaveSettings(root, LoginServer.LoadSettings(root) with
+                        // "with" keeps the backup times and count, which this form doesn't show; only their copy folder.
+                        var current = LoginServer.LoadSettings(root);
+                        current.Backups.CopyTo = Text("backupCopyTo")?.Trim() ?? "";
+                        Backups.CheckCopyTo(root, current.Backups.CopyTo);
+                        LoginServer.SaveSettings(root, current with
                         {
                             Address = Text("address") ?? "", Port = form["port"]!.GetValue<int>(),
                             SignupPort = form["signupPort"]!.GetValue<int>(), PublicAddress = Text("publicAddress") ?? "",
@@ -214,6 +363,19 @@ public static class Panel
                 case "mail":
                     {
                         Invites.SaveMail(root, Text("from") ?? "", Text("password"), form["inviteDays"]!.GetValue<int>());
+                        break;
+                    }
+                case "alerts":
+                    {
+                        // The webhook is never sent back to the page (anyone with it can post to the channel): empty keeps
+                        // the saved one, "none" removes it.
+                        var webhook = Text("discordWebhook") switch { null => Alerts.Load(root).DiscordWebhook, "none" => "", var typed => typed };
+                        Alerts.Save(root, new Alerts.Settings(webhook, Text("email") ?? "", form["lowDiskGB"]!.GetValue<int>()));
+                        break;
+                    }
+                case "test-alert":
+                    {
+                        Alerts.Deliver(root, "a test alert from the panel. Alerts reach you here.");
                         break;
                     }
                 case "invite":
@@ -268,12 +430,36 @@ public static class Panel
         {
             var shard = new Shard(root, name);
             var text = JsonNode.Parse(await new StreamReader(context.Request.Body).ReadToEndAsync())!["text"]!.GetValue<string>().Trim();
+            context.Items[StaffLogKey] = "ran " + (text.StartsWith('[') ? text : "[" + text);
             var reply = ControlClient.Send(HostSettings.Load(shard).ControlPort, shard.ReadToken(), text.StartsWith('[') ? text : "[" + text, 660);
             return reply != null && reply.StartsWith("ok") ? Results.Text(reply[2..].Trim()) : Results.Conflict(reply ?? "shard not reachable");
         });
+        app.MapPost("/api/shards/{name}/kick", async (HttpContext context, string name) =>
+        {
+            var shard = new Shard(root, name);
+            var account = JsonNode.Parse(await new StreamReader(context.Request.Body).ReadToEndAsync())!["account"]!.GetValue<string>().Trim();
+            context.Items[StaffLogKey] = $"kicked {account}";
+            var reply = ControlClient.Send(HostSettings.Load(shard).ControlPort, shard.ReadToken(), "kick " + account);
+            return reply != null && reply.StartsWith("ok") ? Results.Ok() : Results.Text(reply?.Replace("error ", "") ?? "shard not reachable", statusCode: 409);
+        });
         app.MapGet("/api/shards/{name}/console",(string name) => Results.Text(ConsoleTail(new Shard(root, name)), "text/plain"));
         app.MapGet("/api/shards/{name}/backups", (string name) => Results.Text(ListBackups(new Shard(root, name)).ToJsonString(), "application/json"));
-        app.MapPost("/api/shards/{name}/backups/{backup}/{action}", (string name, string backup, string action) => BackupAction(root, name, backup, action));
+        app.MapPost("/api/shards/{name}/backups/{backup}/{action}", (HttpContext context, string name, string backup, string action) =>
+        {
+            context.Items[StaffLogKey] = action == "restore-player" ? $"restored {context.Request.Query["character"]} from backup {backup}" : $"{action} backup {backup}";
+            return BackupAction(root, name, backup, action, context.Request.Query);
+        });
+        app.MapGet("/api/health", () => Results.Text(Health.Machine(root).ToJsonString(), "application/json"));
+        app.MapGet("/api/staff-log", (string? shard, int? days) =>
+        {
+            // A shard name only: never a path that climbs out of shards\.
+            if (shard is { Length: > 0 } && (shard.Contains("..") || shard.IndexOfAny(['/', '\\', ':']) >= 0))
+            {
+                return Results.NotFound();
+            }
+
+            return Results.Json(StaffLog.Read(root, shard ?? "", Math.Clamp(days ?? 7, 1, 365)), new JsonSerializerOptions(JsonSerializerDefaults.Web));
+        });
 
         app.UseDefaultFiles(new DefaultFilesOptions { FileProvider = new PhysicalFileProvider(web) });
         // no-cache = ask the panel each time (a cheap 304 when unchanged), so a host update shows at once.
@@ -288,9 +474,54 @@ public static class Panel
         return 0;
     }
 
-    private static bool IsSignedIn(HttpContext context) =>
-        context.Request.Cookies.TryGetValue(Cookie, out var token) &&
-        _sessions.TryGetValue(token, out var expires) && expires > DateTime.UtcNow;
+    // Looked up on every request, so a removed account or changed permissions apply at once, mid-session.
+    private static PanelUsers.User? SignedIn(string root, HttpContext context) =>
+        context.Request.Cookies.TryGetValue(Cookie, out var token) && _sessions.TryGetValue(token, out var session) && session.Expires > DateTime.UtcNow
+            ? PanelUsers.Find(root, session.User)
+            : null;
+
+    private static void StartSession(HttpContext context, string username)
+    {
+        var token = Convert.ToHexString(RandomNumberGenerator.GetBytes(32));
+        _sessions[token] = (username, DateTime.UtcNow.AddHours(12));
+        // Secure when the browser reached the panel over HTTPS (directly, or through a tunnel such as Cloudflare's).
+        var https = context.Request.IsHttps || context.Request.Headers["X-Forwarded-Proto"] == "https";
+        context.Response.Cookies.Append(Cookie, token, new CookieOptions { HttpOnly = true, Secure = https, SameSite = SameSiteMode.Strict, Path = "/" });
+        foreach (var (old, session) in _sessions)
+        {
+            if (session.Expires < DateTime.UtcNow)
+            {
+                _sessions.TryRemove(old, out _);
+            }
+        }
+    }
+
+    // A new password or a removal signs that person out everywhere, except this browser when it's your own.
+    private static void EndSessions(string username, HttpContext context)
+    {
+        context.Request.Cookies.TryGetValue(Cookie, out var mine);
+        foreach (var (token, session) in _sessions)
+        {
+            if (session.User.Equals(username, StringComparison.OrdinalIgnoreCase) && token != mine)
+            {
+                _sessions.TryRemove(token, out _);
+            }
+        }
+    }
+
+    // Everyone sees who they are and what they may do; the staff list and invites only with the staff permission.
+    private static object StaffStatus(string root, PanelUsers.User me)
+    {
+        var manager = PanelUsers.Can(me, "staff");
+        return new
+        {
+            me = new { username = me.Username, owner = me.Owner, permissions = me.Permissions },
+            permissions = PanelUsers.Permissions.Select(p => new { key = p.Key, label = p.Label }),
+            users = manager ? PanelUsers.All(root).Select(u => new { username = u.Username, email = u.Email, owner = u.Owner, permissions = u.Permissions }) : null,
+            invites = manager ? PanelUsers.Invites(root).Select(i => new { email = i.Email, permissions = i.Permissions, expiresUtc = i.ExpiresUtc, invitedBy = i.InvitedBy }) : null,
+            mailReady = Invites.LoadMail(root).Password.Length > 0
+        };
+    }
 
     private static JsonArray ListShards(string root)
     {
@@ -340,6 +571,30 @@ public static class Panel
             throw new HostException("save every 1 to 1440 minutes");
         }
 
+        settings.Motd = settings.Motd.Trim();
+        // Messages go to the shard one line each over the control channel, which refuses line breaks.
+        if (settings.Motd.Length > 200 || settings.Motd.Any(char.IsControl) || settings.Messages.Any(m => m.Text.Any(char.IsControl)))
+        {
+            throw new HostException("messages are one line of up to 200 characters");
+        }
+
+        foreach (var m in settings.Messages)
+        {
+            m.Text = m.Text.Trim();
+            m.Times = m.Times.Select(t => t.Trim()).Where(t => t.Length > 0).ToArray();
+            if (m.Text.Length is 0 or > 200)
+            {
+                throw new HostException("a message is 1 to 200 characters");
+            }
+
+            if (m.Times.Any(t => !TimeSpan.TryParseExact(t, @"hh\:mm", null, out _)) || m.EveryMinutes is < 0 or > 10080 || m.Times.Length == 0 && m.EveryMinutes == 0)
+            {
+                throw new HostException($"\"{m.Text}\" needs times like 18:00 and/or an every-minutes count (up to 10080)");
+            }
+        }
+
+        settings.Backups.CopyTo = settings.Backups.CopyTo.Trim();
+        Backups.CheckCopyTo(root, settings.Backups.CopyTo);
         settings.CopyWorldFrom = settings.CopyWorldFrom.Trim();
         if (settings.CopyWorldFrom.Length > 0 &&
             (settings.CopyWorldFrom == shard.Name || !Directory.Exists(Path.Join(root, "shards", settings.CopyWorldFrom))))
@@ -374,6 +629,12 @@ public static class Panel
         settings.ControlPort = current.ControlPort;
         settings.RestartExitCode = current.RestartExitCode;
         settings.Save(shard);
+        // The message of the day changes at once in a running shard; the rest waits for its next start.
+        if (settings.Motd != current.Motd && shard.IsHosted())
+        {
+            ControlClient.Send(settings.ControlPort, shard.ReadToken(), ("motd " + settings.Motd).Trim());
+        }
+
         shard.SetServerSetting("autosave.saveDelay", TimeSpan.FromMinutes(saveMinutes).ToString("c"));
         // ModernUO's own name for itself (its status and listing) follows the name players see; the folder never changes.
         // Only on a rename, so saving other settings never resets a name set by hand; an imported world keeps its own,
@@ -446,11 +707,14 @@ public static class Panel
             ["signupUrl"] = settings.SignupUrl,
             ["backups"] = new JsonObject
             {
-                ["enabled"] = settings.Backups.Enabled, ["times"] = string.Join(", ", settings.Backups.Times), ["keep"] = settings.Backups.Keep,
+                ["enabled"] = settings.Backups.Enabled, ["times"] = string.Join(", ", settings.Backups.Times), ["keep"] = settings.Backups.Keep, ["copyTo"] = settings.Backups.CopyTo,
                 ["list"] = new JsonArray(LoginBackups.List(root).Select(n => (JsonNode)n).ToArray())
             },
             // The app password is never sent back: only whether one is saved.
             ["mail"] = new JsonObject { ["from"] = mail.From, ["hasPassword"] = mail.Password.Length > 0, ["inviteDays"] = mail.InviteDays },
+            ["alerts"] = Alerts.Load(root) is var alerts
+                ? new JsonObject { ["hasWebhook"] = alerts.DiscordWebhook.Length > 0, ["email"] = alerts.Email, ["lowDiskGB"] = alerts.LowDiskGB }
+                : null,
             ["invites"] = new JsonArray(Invites.Load(root).OrderByDescending(i => i.SentUtc).Select(i => (JsonNode)new JsonObject
             {
                 ["code"] = i.Code, ["email"] = i.Email, ["accessLevel"] = i.AccessLevel, ["sentUtc"] = i.SentUtc,
@@ -590,7 +854,23 @@ public static class Panel
             : Directory.GetCreationTimeUtc(backup);
     }
 
-    private static IResult BackupAction(string root, string name, string backup, string action)
+    private const string StaffLogKey = "staffLog";
+    private static readonly object _restoringPlayer = new();
+
+    // Every action that worked, as "<shard> | <what>": what a handler put in StaffLogKey, else the route's own words.
+    private static void RecordAction(string root, HttpContext context, string path, string who)
+    {
+        var parts = path.Split('/', StringSplitOptions.RemoveEmptyEntries)[1..];
+        var (shard, what) = parts switch
+        {
+            [var area, var name, .. var rest] when area.Equals("shards", StringComparison.OrdinalIgnoreCase) => (name, string.Join(" ", rest)),
+            [var area, var action] when area.Equals("login", StringComparison.OrdinalIgnoreCase) => ("login server", action),
+            _ => ("", string.Join(" ", parts))
+        };
+        StaffLog.Record(root, who, shard, context.Items[StaffLogKey] as string ?? what);
+    }
+
+    private static IResult BackupAction(string root, string name, string backup, string action, IQueryCollection query)
     {
         var shard = new Shard(root, name);
         var path = Path.Join(Backups.Folder(shard), backup);
@@ -617,6 +897,29 @@ public static class Panel
 
                     SaveCheck.Restore(shard, path);
                     return !wasRunning || Program.Start(root, shard) == 0 ? Results.Ok() : Results.Conflict("restored, but it did not start again");
+                }
+            case "restore-player":
+                {
+                    // The shard keeps running: the backup is loaded in the save check's throwaway copy, and only the
+                    // packed character goes into the live world, as a bag in their bank.
+                    if (!shard.IsHosted())
+                    {
+                        return Results.Text("start the shard first: the player is restored into the running world", statusCode: 409);
+                    }
+
+                    // One at a time: the package file is shared, so a second restore must not take or delete the first's.
+                    lock (_restoringPlayer)
+                    {
+                        var broken = SaveCheck.Verify(root, shard, path, HostSettings.Load(shard).Backups.CheckTimeoutSeconds, exportCharacter: query["character"].ToString().Trim());
+                        if (broken != null)
+                        {
+                            return Results.Text(broken, statusCode: 409);
+                        }
+
+                        var reply = ControlClient.Send(HostSettings.Load(shard).ControlPort, shard.ReadToken(), $"restoreplayer {(query["skills"] == "1" ? 1 : 0)} {backup} {SaveCheck.ExportFile(shard)}", 90);
+                        File.Delete(SaveCheck.ExportFile(shard));
+                        return reply != null && reply.StartsWith("ok ") ? Results.Text(reply[3..]) : Results.Text(reply?.Replace("error ", "") ?? "shard not reachable", statusCode: 409);
+                    }
                 }
             default:
                 {

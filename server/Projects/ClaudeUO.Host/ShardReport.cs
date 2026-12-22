@@ -16,6 +16,7 @@ public static class ShardReport
         var server = serverJson != null && serverJson.StartsWith('{') ? JsonNode.Parse(serverJson) : null;
 
         long? memoryMB = null;
+        double? cpuPercent = null;
         if (hosted && state?.ServerPid is { } pid)
         {
             try
@@ -24,6 +25,7 @@ public static class ShardReport
                 // Private memory: what the shard itself uses. The working set also counts the .NET runtime and map
                 // files shared with other processes, so it overstates (and adds up wrong across shards).
                 memoryMB = process.PrivateMemorySize64 / (1024 * 1024);
+                cpuPercent = Health.ProcessCpu(process);
             }
             catch (ArgumentException)
             {
@@ -38,6 +40,7 @@ public static class ShardReport
             ["gamePort"] = shard.GamePort(),
             ["state"] = StateOf(hosted, state),
             ["memoryMB"] = memoryMB,
+            ["cpuPercent"] = cpuPercent,
             ["host"] = state == null ? null : JsonSerializer.SerializeToNode(state),
             ["server"] = server
         };

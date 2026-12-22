@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 30'%3E%3Cpath d='M15 1.5 L27 6.5 V15 C27 22.5 21.5 27 15 28.5 C8.5 27 3 22.5 3 15 V6.5 Z' fill='none' stroke='%23e0a44a' stroke-width='2.4'/%3E%3Cpath d='M15 6.5 L20.5 11 L18.5 20.5 L15 23.5 L11.5 20.5 L9.5 11 Z' fill='%23e0a44a'/%3E%3Cpath d='M15 6.5 L9.5 11 L11.5 20.5 L15 23.5 Z' fill='%23b07a2c'/%3E%3C/svg%3E"><title>UO Shard Manager — join</title>
+<link rel="stylesheet" href="panel.css?v=2">
+<style>
+  body{width:auto;height:auto;display:flex;align-items:center;justify-content:center;min-height:100vh}
+  form{width:340px}
+  .card{display:block}
+  input{width:100%;box-sizing:border-box;margin:12px 0 16px;padding:10px 12px;border-radius:8px;border:1px solid var(--line,#3a3f4a);background:#1b1d22;color:inherit;font:inherit}
+  .wrong{color:#e06c6c;margin:0 0 10px;display:none}
+</style></head><body>
+<form class="card" id="join">
+  <div class="sub">Join the shard's staff</div>
+  <p class="hint" id="about">Checking your invite…</p>
+  <input name="username" placeholder="Choose a username" autocomplete="username" required style="margin-bottom:0" pattern="[A-Za-z0-9._\-]{3,32}" title="3-32 letters, digits, dots, dashes or underscores">
+  <input type="password" name="password" placeholder="Choose a password (10 or more characters)" autocomplete="new-password" minlength="10" required style="margin-bottom:0">
+  <input type="password" name="again" placeholder="The password again" autocomplete="new-password" required>
+  <p class="wrong" id="wrong"></p>
+  <button class="btn main" type="submit">Join</button>
+</form>
+<script>
+const token = new URLSearchParams(location.search).get("token") || "", form = document.getElementById("join"), wrong = document.getElementById("wrong");
+fetch(`/join/invite?token=${encodeURIComponent(token)}`).then(async r => {
+  if (!r.ok) { document.getElementById("about").textContent = "This invite link has expired or was already used. Ask for a new one."; form.querySelector("button").disabled = true; return; }
+  const invite = await r.json();
+  document.getElementById("about").textContent = `${invite.invitedBy} invited ${invite.email}. Pick the name and password you'll sign in with.`;
+});
+form.onsubmit = async e => {
+  e.preventDefault();
+  const data = new FormData(form); data.append("token", token);
+  const r = await fetch("/join", { method: "POST", body: data, redirect: "follow" });
+  if (r.ok && !r.url.includes("/join")) { location.href = "/"; return; }
+  wrong.textContent = await r.text(); wrong.style.display = "block";
+};
+</script>
+</body></html>

@@ -2,6 +2,7 @@ using System;
 using System.Globalization;
 using System.IO;
 using System.Linq;
+using System.Text.Json.Nodes;
 
 namespace ClaudeUO.Host;
 
@@ -118,6 +119,59 @@ public static class Backups
             Directory.Delete(old, true);
             say($"deleted old backup {Path.GetFileName(old)}");
         }
+    }
+
+    /// <summary>
+    /// Refuses a copy folder that isn't a full path, sits inside UO Shard Manager's own folder (a lost disk would take
+    /// both), or is a live server's folder from the live-server guard.
+    /// </summary>
+    public static void CheckCopyTo(string root, string copyTo)
+    {
+        if (copyTo.Length == 0)
+        {
+            return;
+        }
+
+        if (!Path.IsPathFullyQualified(copyTo))
+        {
+            throw new HostException(@"copy backups to a full folder path, like E:\UO-Backups or \\nas\backups");
+        }
+
+        var full = Path.TrimEndingDirectorySeparator(Path.GetFullPath(copyTo));
+        var guard = Path.Join(Updates.BuildFolder(root), "Data", "claudeuo", "live-guard.json");
+        var forbidden = File.Exists(guard)
+            ? JsonNode.Parse(File.ReadAllText(guard))?["forbiddenFolders"]?.AsArray().Select(f => f!.GetValue<string>()) ?? []
+            : [];
+        foreach (var folder in forbidden.Append(root))
+        {
+            var inside = Path.TrimEndingDirectorySeparator(Path.GetFullPath(folder));
+            if (full.Equals(inside, StringComparison.OrdinalIgnoreCase) || full.StartsWith(inside + Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase))
+            {
+                throw new HostException($"backups can't be copied into {folder}: pick a folder outside UO Shard Manager and any live server");
+            }
+        }
+    }
+
+    /// <summary>Copies a finished backup to copyTo\subfolder (via .partial, so a half copy never looks whole), then prunes there.</summary>
+    public static void CopyOffsite(string root, string backup, string copyTo, string subfolder, int keep, Action<string> say)
+    {
+        CheckCopyTo(root, copyTo);
+        var folder = Path.Join(copyTo, subfolder);
+        var target = Path.Join(folder, Path.GetFileName(backup));
+        if (Directory.Exists(target + ".partial"))
+        {
+            Directory.Delete(target + ".partial", true);
+        }
+
+        CopyFolder(backup, target + ".partial");
+        if (Directory.Exists(target))
+        {
+            Directory.Delete(target, true);
+        }
+
+        Directory.Move(target + ".partial", target);
+        say($"backup copied to {target}");
+        Prune(folder, keep, text => say($"{text} in {folder}"));
     }
 
     private static void CopyFolder(string from, string to)

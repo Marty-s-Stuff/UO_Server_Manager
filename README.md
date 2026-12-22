@@ -47,13 +47,13 @@ Setup gets UO Shard Manager ready in one go:
 - makes the pictures for My UO from your game files,
 - asks you for **two passwords**:
   - your **owner account**: the game account you play as, with full staff powers on every shard,
-  - the **control panel**: the panel's own password.
+  - the **control panel**: a username (press Enter for `owner`) and its own password, at least 10 characters.
 
 When it says **Setup done**, close the window.
 
 ### 4. Double-click `start.cmd`
 
-This starts UO Shard Manager: the login server players connect to, the website, and the control panel, which opens in your browser. Sign in with your **control panel** password.
+This starts UO Shard Manager: the login server players connect to, the website, and the control panel, which opens in your browser. Sign in with your **control panel** username and password.
 
 The login server keeps running after you close the window. Closing it only closes the panel, and `panel.cmd` opens the panel again.
 
@@ -139,8 +139,22 @@ Each shard's era and port are chosen when you make it in the panel. The panel ca
 
 Each shard's **⚙ Settings** page also has:
 
+- **Messages**: a message of the day that players see when they enter, and announcements at set times or every so many minutes.
+- **Also copy backups to**: a second folder, such as another drive, that gets a copy of every backup that passes its check.
 - **Shard name players see**: the name in the game's shard list and the panel. Its folder keeps its first name.
 - **Copy the world**: for a test shard that follows a main one. Each time the chosen shard makes a scheduled backup that passes its check, this shard warns its players, restarts and takes a copy of that world. Its own world before the copy is kept on its Backups page as `pre-copy_<time>`.
+
+## Looking after your server
+
+- **Shards page**: this computer's free disk, memory and CPU. Each shard's page shows who's online, with **Kick** and **Ban**.
+- **Staff page**: invite helpers by email. Each one chooses their own username and password, and you pick what they may do (start and stop shards, console commands, players, backups, settings, staff). Without an email account set up, the panel gives you the invite link to send yourself.
+- **Staff log**: what everyone did in the panel, and the staff commands used in the game.
+- **Alerts** (on the Login server page): a Discord message, an email or both when a shard crashes, a backup fails, the login server goes down or the disk gets low.
+- **Restore a player** (on the Backups page): puts one character's items from a backup into their bank, and their stats and skills if you want, without turning back the world for anyone else.
+
+The panel opens only on this computer (`127.0.0.1`). To let helpers reach it from elsewhere, put something with HTTPS in front of it, such as a Cloudflare Tunnel or a reverse proxy. Never open its port on your router.
+
+Forgot the panel password? In a command window in this folder, run `host\uosm panel-password`.
 
 ## Updating UO Shard Manager
 

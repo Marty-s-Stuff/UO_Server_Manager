@@ -51,6 +51,7 @@ public sealed class Supervisor(string root, Shard shard, bool background = false
                 new Thread(SampleOnlinePlayers) { IsBackground = true, Name = "Analytics sampler" }.Start();
                 new Thread(RunScheduledBackups) { IsBackground = true, Name = "Backup scheduler" }.Start();
                 new Thread(RunScheduledRestarts) { IsBackground = true, Name = "Restart scheduler" }.Start();
+                new Thread(RunScheduledMessages) { IsBackground = true, Name = "Message scheduler" }.Start();
                 new Thread(RunWorldCopies) { IsBackground = true, Name = "World copier" }.Start();
                 if (!background)
                 {
@@ -85,7 +86,7 @@ public sealed class Supervisor(string root, Shard shard, bool background = false
 
             if (exitCode == GuardRefusedExitCode)
             {
-                Say($"{shard.Name} was refused by the live-server guard. Not restarting: fix its config.");
+                Alert($"{shard.Name} was refused by the live-server guard. Not restarting: fix its config.", true);
                 Update(s => s.State = "refused by guard");
                 return exitCode;
             }
@@ -109,7 +110,7 @@ public sealed class Supervisor(string root, Shard shard, bool background = false
 
             if (!crash.Enabled)
             {
-                Say($"{shard.Name} exited with code {exitCode}. Crash restart is off.");
+                Alert($"{shard.Name} exited with code {exitCode}. Crash restart is off, so it stays down.", true);
                 Update(s => s.State = "crashed (crash restart off)");
                 return exitCode;
             }
@@ -118,7 +119,7 @@ public sealed class Supervisor(string root, Shard shard, bool background = false
             fastFailures = uptime.TotalSeconds < crash.FastFailSeconds ? fastFailures + 1 : 0;
             if (fastFailures > crash.MaxFastFailures)
             {
-                Say($"{shard.Name} failed {fastFailures} times in a row within {crash.FastFailSeconds}s. Giving up.");
+                Alert($"{shard.Name} failed {fastFailures} times in a row within {crash.FastFailSeconds}s. Giving up: it stays down.", true);
                 Update(s => s.State = "gave up after repeated crashes");
                 return exitCode;
             }
@@ -126,7 +127,7 @@ public sealed class Supervisor(string root, Shard shard, bool background = false
             var delay = fastFailures == 0
                 ? 0
                 : Math.Min(crash.BackoffStartSeconds << Math.Min(fastFailures - 1, 16), crash.BackoffMaxSeconds);
-            Say($"{shard.Name} exited unexpectedly (code {exitCode}, up {uptime:hh\\:mm\\:ss}). Restarting in {delay}s.");
+            Alert($"{shard.Name} exited unexpectedly (code {exitCode}, up {uptime:hh\\:mm\\:ss}). Restarting in {delay}s.");
             Update(s => { s.State = "restarting after crash"; s.Restarts++; });
 
             for (var waited = 0; waited < delay * 10 && !_stopRequested; waited++)
@@ -225,10 +226,6 @@ public sealed class Supervisor(string root, Shard shard, bool background = false
     }
 
     /// <summary>
-    /// Backs up at each operator-set time. If the shard was down at that time, the missed slot is caught up once
-    /// the shard is answering again (only the latest missed slot, not every one).
-    /// </summary>
-    /// <summary>
     /// Restarts the shard at each restarts.times, warning players first. A restart missed while the shard was down is
     /// not made up later: unlike a backup, there is nothing to catch up on.
     /// </summary>
@@ -272,6 +269,37 @@ public sealed class Supervisor(string root, Shard shard, bool background = false
                 Say("scheduled restart.");
                 Send("restart");
                 target = null;
+            }
+        }
+    }
+
+    // Each message at its daily times (once, in that minute, so a late start doesn't send old ones) and every N
+    // minutes, counted from when the host started; only while the server is up.
+    private void RunScheduledMessages()
+    {
+        var messages = _settings.Messages;
+        var lastSent = messages.Select(_ => DateTime.Now).ToArray();
+        var sentAt = new HashSet<string>();
+        while (messages.Count > 0)
+        {
+            Thread.Sleep(TimeSpan.FromSeconds(15));
+            var now = DateTime.Now;
+            if (_server == null)
+            {
+                continue;
+            }
+
+            for (var i = 0; i < messages.Count; i++)
+            {
+                var m = messages[i];
+                var atTime = m.Times.Any(t => t == now.ToString("HH:mm", CultureInfo.InvariantCulture)) && sentAt.Add($"{i} {now:yyyy-MM-dd HH:mm}");
+                var due = m.EveryMinutes > 0 && (now - lastSent[i]).TotalMinutes >= m.EveryMinutes;
+                if (atTime || due)
+                {
+                    lastSent[i] = now;
+                    Say($"sent scheduled message: {m.Text}");
+                    Send($"broadcast {m.Text}");
+                }
             }
         }
     }
@@ -322,7 +350,7 @@ public sealed class Supervisor(string root, Shard shard, bool background = false
                 var broken = SaveCheck.Verify(root, shard, copy, _settings.Backups.CheckTimeoutSeconds);
                 if (broken != null)
                 {
-                    Say($"world copy from {name} doesn't load with this shard's build, so the world stays as it is: {broken}");
+                    Alert($"world copy from {name} doesn't load with this shard's build, so the world stays as it is: {broken}");
                     Update(s => { s.Errors++; s.LastError = $"world copy from {from} doesn't load here"; });
                     continue;
                 }
@@ -348,7 +376,7 @@ public sealed class Supervisor(string root, Shard shard, bool background = false
             }
             catch (Exception e) when (e is IOException or UnauthorizedAccessException or HostException)
             {
-                Say($"world copy from {from} failed: {e.Message}");
+                Alert($"world copy from {from} failed: {e.Message}");
             }
         }
     }
@@ -369,13 +397,17 @@ public sealed class Supervisor(string root, Shard shard, bool background = false
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException)
         {
-            Say($"world copy failed, so the world stays as it was: {e.Message}");
+            Alert($"world copy failed, so the world stays as it was: {e.Message}");
             Update(s => { s.Errors++; s.LastError = "world copy failed"; });
         }
     }
 
     private void Send(string command) => ControlClient.Send(_settings.ControlPort, shard.ReadToken(), command);
 
+    /// <summary>
+    /// Backs up at each operator-set time. If the shard was down at that time, the missed slot is caught up once
+    /// the shard is answering again (only the latest missed slot, not every one).
+    /// </summary>
     private void RunScheduledBackups()
     {
         var backups = _settings.Backups;
@@ -393,13 +425,12 @@ public sealed class Supervisor(string root, Shard shard, bool background = false
                 var error = Backups.Run(shard, _settings, Backups.ScheduledName(slot.Value));
                 if (error != null)
                 {
-                    Say($"scheduled backup {Backups.ScheduledName(slot.Value)} failed: {error}");
+                    Alert($"scheduled backup {Backups.ScheduledName(slot.Value)} failed: {error}");
                     Update(s => { s.Errors++; s.LastError = $"backup failed: {error}"; });
                     continue;
                 }
 
                 Say($"scheduled backup {Backups.ScheduledName(slot.Value)} done.");
-                Backups.Prune(shard, backups, Say);
 
                 if (backups.CheckAfterBackup)
                 {
@@ -407,13 +438,30 @@ public sealed class Supervisor(string root, Shard shard, bool background = false
                     Say(broken == null ? "backup passed its save check." : $"BACKUP FAILED ITS SAVE CHECK: {broken}");
                     if (broken != null)
                     {
+                        Alerts.Send(root, $"{shard.Name}: backup {Backups.ScheduledName(slot.Value)} FAILED ITS SAVE CHECK, so it may not restore: {broken}");
                         Update(s => { s.Errors++; s.LastError = "backup failed its save check"; });
+                        continue;
+                    }
+                }
+
+                // Only after the new one checks out, so a broken backup never pushes out the last good one.
+                Backups.Prune(shard, backups, Say);
+
+                if (backups.CopyTo.Length > 0)
+                {
+                    try
+                    {
+                        Backups.CopyOffsite(root, Path.Join(Backups.Folder(shard), Backups.ScheduledName(slot.Value)), backups.CopyTo, shard.Name, backups.Keep, Say);
+                    }
+                    catch (Exception e) when (e is IOException or UnauthorizedAccessException or HostException)
+                    {
+                        Alert($"backup {Backups.ScheduledName(slot.Value)} was made, but copying it to {backups.CopyTo} failed: {e.Message}");
                     }
                 }
             }
             catch (Exception e) when (e is IOException or UnauthorizedAccessException or HostException)
             {
-                Say($"scheduled backup failed: {e.Message}");
+                Alert($"scheduled backup failed: {e.Message}");
             }
         }
     }
@@ -499,4 +547,15 @@ public sealed class Supervisor(string root, Shard shard, bool background = false
     }
 
     private void Say(string message) => Mirror($"[host {DateTime.Now:HH:mm:ss}] {message}");
+
+    // Said, and sent to the owner (Alerts). When the host is about to end, it waits for the alert to go out first.
+    private void Alert(string message, bool beforeExit = false)
+    {
+        Say(message);
+        var sent = Alerts.Send(root, message.StartsWith(shard.Name, StringComparison.Ordinal) ? message : $"{shard.Name}: {message}");
+        if (beforeExit)
+        {
+            sent.Wait(TimeSpan.FromSeconds(60));
+        }
+    }
 }

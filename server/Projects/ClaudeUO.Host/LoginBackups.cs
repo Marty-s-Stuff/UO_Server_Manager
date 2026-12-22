@@ -91,11 +91,16 @@ public static class LoginBackups
                         Make(root, Backups.ScheduledName(slot.Value));
                         log($"login backup {Backups.ScheduledName(slot.Value)} made");
                         Backups.Prune(Folder(root), settings.Keep, text => log($"login {text}"));
+                        if (settings.CopyTo.Length > 0)
+                        {
+                            Backups.CopyOffsite(root, Path.Join(Folder(root), Backups.ScheduledName(slot.Value)), settings.CopyTo, "login-server", settings.Keep, text => log($"login {text}"));
+                        }
                     }
                 }
-                catch (Exception e) when (e is IOException or UnauthorizedAccessException or JsonException)
+                catch (Exception e) when (e is IOException or UnauthorizedAccessException or JsonException or HostException)
                 {
                     log($"login backup failed: {e.Message}");
+                    Alerts.Send(root, $"a login server backup (accounts and settings) failed: {e.Message}");
                 }
 
                 Thread.Sleep(TimeSpan.FromSeconds(30));

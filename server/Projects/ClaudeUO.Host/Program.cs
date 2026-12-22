@@ -35,7 +35,7 @@ public static class Program
           login account <name> <level>   add an account, or set its password and level (password asked for)
           login backup | backups | restore <backup>   back up accounts and login settings, list, put one back (stopped)
           panel            run the web panel on http://127.0.0.1:8793/ (this PC only)
-          panel-password   set the panel's sign-in password
+          panel-password   set the panel owner's username and password
           status           list every shard
           status <shard> [--json]   health and status of one shard (--json for tools and the panel)
         """;

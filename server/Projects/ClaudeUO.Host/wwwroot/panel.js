@@ -36,3 +36,7 @@ function actionButton(text, cls, onClick) {
 
 const shardUrl = (name, action) => `/api/shards/${encodeURIComponent(name)}/${action}`;
 const isFailed = state => /gave up|refused|crashed/.test(state);
+
+// Every page's menu says who is signed in.
+const signedIn = document.getElementById("signedIn");
+if (signedIn) getJson("/api/staff").then(s => { signedIn.textContent = `Signed in as ${s.me.username}`; });

@@ -8,6 +8,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using Server.Commands;
 using Server.Logging;
+using Server.Network;
 
 namespace Server.ClaudeUO;
 
@@ -109,6 +110,12 @@ public static class ControlChannel
     // Runs on the channel thread: answers must not read game state, they only queue work for the loop.
     private static string Handle(string command)
     {
+        // "motd <text>": a message of the day changed in the panel while the shard runs; "motd" alone clears it.
+        if (command.Equals("motd", StringComparison.OrdinalIgnoreCase) || command.StartsWith("motd ", StringComparison.OrdinalIgnoreCase))
+        {
+            return Motd.Set(command[4..]);
+        }
+
         // "broadcast <text>": the host's restart warnings. 0x482 is the hue ModernUO's own [broadcast uses.
         if (command.StartsWith("broadcast ", StringComparison.OrdinalIgnoreCase))
         {
@@ -121,6 +128,40 @@ public static class ControlChannel
         if (command.StartsWith(CommandSystem.Prefix, StringComparison.Ordinal))
         {
             return ConsoleCommands.Run(command);
+        }
+
+        // "restoreplayer <0|1 skills> <backup> <file>": the Backups page's Restore a player, after the host packed them.
+        if (command.StartsWith("restoreplayer ", StringComparison.OrdinalIgnoreCase))
+        {
+            var parts = command.Split(' ', 4);
+            if (parts.Length < 4)
+            {
+                return "error usage: restoreplayer <0|1> <backup> <file>";
+            }
+
+            // An exception must not escape a posted callback onto the game loop, and a big package can take a while.
+            var answer = new TaskCompletionSource<string>(TaskCreationOptions.RunContinuationsAsynchronously);
+            Core.LoopContext.Post(() =>
+            {
+                try
+                {
+                    answer.SetResult(PlayerRestore.Import(parts[3], parts[2], parts[1] == "1"));
+                }
+                catch (Exception e)
+                {
+                    answer.SetResult($"error restoring failed: {e.Message}");
+                }
+            });
+            return answer.Task.Wait(TimeSpan.FromSeconds(60)) ? answer.Task.Result : "error the game loop stayed busy for a minute";
+        }
+
+        // "kick <account>": the panel's Kick and Ban buttons drop every connection of that account.
+        if (command.StartsWith("kick ", StringComparison.OrdinalIgnoreCase))
+        {
+            var account = command[5..];
+            var answer = new TaskCompletionSource<string>(TaskCreationOptions.RunContinuationsAsynchronously);
+            Core.LoopContext.Post(() => answer.SetResult(Kick(account)));
+            return answer.Task.Wait(StatusTimeout) ? answer.Task.Result : "error the game loop is busy";
         }
 
         if (command.StartsWith("vouch ", StringComparison.OrdinalIgnoreCase))
@@ -188,6 +229,22 @@ public static class ControlChannel
                     return $"error unknown command: {command}";
                 }
         }
+    }
+
+    // Must run on the game loop. Disconnect() only marks a NetState, so the instances list can be walked meanwhile.
+    private static string Kick(string account)
+    {
+        var kicked = 0;
+        foreach (var ns in NetState.Instances)
+        {
+            if (string.Equals(ns.Account?.Username, account, StringComparison.OrdinalIgnoreCase))
+            {
+                ns.Disconnect("Kicked from the panel");
+                kicked++;
+            }
+        }
+
+        return kicked > 0 ? $"ok kicked {kicked}" : $"error {account} is not online";
     }
 
     /// <summary>

@@ -17,6 +17,9 @@ public static class SaveCheck
         ["Saves", "Saves.next", "ClaudeUO-Backups", "ClaudeUO-Builds", "Backups", "Archives", "Logs", "Analytics", "temp", ".verify", ".verify.lock"];
 
     public static string VerifiedFile(string backup) => Path.Join(backup, "verified.json");
+
+    // Outside Saves, so a character package is never mistaken for part of the world or copied into a backup.
+    public static string ExportFile(Shard shard) => Path.Join(shard.Folder, "Configuration", "claudeuo-restore-player.bin");
     public static string BrokenFile(string backup) => Path.Join(backup, "BROKEN.txt");
 
     // A lock file rather than a lock statement: the panel, the CLI and each shard's supervisor are separate processes.
@@ -38,9 +41,14 @@ public static class SaveCheck
     /// <summary>
     /// Returns null when the backup loads, or the reason it doesn't. With newBuild, the copy runs that build (with the
     /// shard's own Configuration) instead of the shard's: that's how an update is tested before it's switched in.
+    /// With exportCharacter, the copy also packs that character (PlayerRestore) into ExportFile(shard).
     /// </summary>
-    public static string? Verify(string root, Shard shard, string backup, int timeoutSeconds, string? newBuild = null)
+    public static string? Verify(string root, Shard shard, string backup, int timeoutSeconds, string? newBuild = null, string? exportCharacter = null)
     {
+        // A run that also exports a character says why it failed, but never marks the backup broken: that run did more
+        // than load the world, so its failure isn't the backup's.
+        string Failed(string reason) => exportCharacter == null ? Fail(backup, reason) : throw new HostException(reason);
+
         // Checks of one shard share .verify, so a second one (another click, the CLI, the scheduler) waits its turn.
         using var gate = WaitForGate(shard);
         var work = Path.Join(shard.Folder, ".verify");
@@ -95,6 +103,10 @@ public static class SaveCheck
             settings["claudeuo.verifyOnly"] = "true";
             settings["claudeuo.controlPort"] = "0";
             settings["claudeuo.analytics.enabled"] = "false";
+            if (exportCharacter != null)
+            {
+                settings["claudeuo.exportCharacter"] = exportCharacter;
+            }
 
             // A broken save crashes the load; the crash handler must not relaunch it or copy files around.
             settings["crashGuard.restartServer"] = "false";
@@ -119,17 +131,28 @@ public static class SaveCheck
             if (!server.WaitForExit(TimeSpan.FromSeconds(timeoutSeconds)))
             {
                 server.Kill(true);
-                return Fail(backup, $"did not finish loading within {timeoutSeconds}s");
+                return Failed($"did not finish loading within {timeoutSeconds}s");
             }
 
             var resultFile = Path.Join(work, "Configuration", "claudeuo-verify.result");
             if (server.ExitCode != 0 || !File.Exists(resultFile))
             {
-                return Fail(backup, $"the world did not load (server exit code {server.ExitCode}):\n{Tail(output.Result + errors.Result)}");
+                return Failed($"the world did not load (server exit code {server.ExitCode}):\n{Tail(output.Result + errors.Result)}");
             }
 
             File.WriteAllText(VerifiedFile(backup), File.ReadAllText(resultFile));
             File.Delete(BrokenFile(backup));
+            if (exportCharacter != null)
+            {
+                var exported = File.ReadAllText(Path.Join(work, "Configuration", "claudeuo-export.result"));
+                if (!exported.StartsWith("ok ", StringComparison.Ordinal))
+                {
+                    throw new HostException(exported.Replace("error ", ""));
+                }
+
+                File.Move(Path.Join(work, "Configuration", "claudeuo-export.bin"), ExportFile(shard), true);
+            }
+
             return null;
         }
         finally

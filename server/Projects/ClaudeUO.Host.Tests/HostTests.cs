@@ -1,5 +1,6 @@
 using System;
 using System.IO;
+using System.Linq;
 using System.Net;
 using System.Text.Json;
 using Xunit;
@@ -353,5 +354,206 @@ public class DeleteShardTests
         using var root = new TempRoot();
         Assert.Throws<HostException>(() => Wizard.Delete(root.Path, "nothere"));
         Assert.Throws<HostException>(() => Wizard.Delete(root.Path, ".."));
+    }
+}
+
+public class AlertsTests
+{
+    [Fact]
+    public void Settings_keep_only_discord_webhooks_and_real_addresses()
+    {
+        using var root = new TempRoot();
+        Assert.Equal(5, Alerts.Load(root.Path).LowDiskGB);
+
+        Alerts.Save(root.Path, new Alerts.Settings("https://discord.com/api/webhooks/1/abc", "owner@example.com", 8));
+        Assert.Equal(new Alerts.Settings("https://discord.com/api/webhooks/1/abc", "owner@example.com", 8), Alerts.Load(root.Path));
+
+        Assert.Throws<HostException>(() => Alerts.Save(root.Path, new Alerts.Settings("https://example.com/hook")));
+        Assert.Throws<HostException>(() => Alerts.Save(root.Path, new Alerts.Settings("", "not an address")));
+        Assert.Throws<HostException>(() => Alerts.Save(root.Path, new Alerts.Settings("", "", -1)));
+        Assert.Equal("owner@example.com", Alerts.Load(root.Path).Email);
+    }
+
+    [Fact]
+    public async System.Threading.Tasks.Task Nothing_set_means_nothing_is_sent()
+    {
+        using var root = new TempRoot();
+        await Alerts.Send(root.Path, "test").WaitAsync(TimeSpan.FromSeconds(10));
+        Assert.Throws<HostException>(() => Alerts.Deliver(root.Path, "test"));
+    }
+}
+
+public class OffsiteBackupTests
+{
+    [Fact]
+    public void Copy_folder_must_be_outside_the_root_and_live_servers()
+    {
+        using var root = new TempRoot();
+        Backups.CheckCopyTo(root.Path, "");
+        Assert.Throws<HostException>(() => Backups.CheckCopyTo(root.Path, "relative\\folder"));
+        Assert.Throws<HostException>(() => Backups.CheckCopyTo(root.Path, Path.Join(root.Path, "shards")));
+        File.WriteAllText(Path.Join(Updates.BuildFolder(root.Path), "Data", "claudeuo", "live-guard.json"), """{ "forbiddenFolders": ["Z:\\UOServer"] }""");
+        Assert.Throws<HostException>(() => Backups.CheckCopyTo(root.Path, "Z:\\UOServer\\Backups"));
+        Backups.CheckCopyTo(root.Path, Path.Join(Path.GetTempPath(), "elsewhere"));
+    }
+
+    [Fact]
+    public void Copies_land_whole_and_are_kept_to_the_count()
+    {
+        using var root = new TempRoot();
+        var copyTo = Path.Join(Path.GetTempPath(), "claudeuo-offsite-" + Guid.NewGuid().ToString("N"));
+        try
+        {
+            foreach (var name in new[] { "2026-12-19_0400", "2026-12-20_0400", "2026-12-21_0400" })
+            {
+                var backup = Path.Join(root.Path, "b", name);
+                Directory.CreateDirectory(Path.Join(backup, "Items"));
+                File.WriteAllText(Path.Join(backup, "Items", "Items.bin"), name);
+                Backups.CopyOffsite(root.Path, backup, copyTo, "test", 2, _ => { });
+            }
+
+            Assert.Equal(["2026-12-20_0400", "2026-12-21_0400"], Directory.GetDirectories(Path.Join(copyTo, "test")).Select(Path.GetFileName).Order());
+            Assert.Equal("2026-12-21_0400", File.ReadAllText(Path.Join(copyTo, "test", "2026-12-21_0400", "Items", "Items.bin")));
+        }
+        finally
+        {
+            Directory.Delete(copyTo, true);
+        }
+    }
+}
+
+public class StaffLogTests
+{
+    [Fact]
+    public void Merges_panel_actions_with_game_command_logs()
+    {
+        using var root = new TempRoot();
+        root.AddShard("alpha", 2801);
+        var logs = Path.Join(root.Path, "shards", "alpha", "Logs", "Commands");
+        Directory.CreateDirectory(Path.Join(logs, "Owner"));
+        var now = DateTime.UtcNow;
+        // As ModernUO writes them: Core.Now (UTC) in this machine's culture, then the connection, then who.
+        File.WriteAllLines(Path.Join(logs, "today.log"), [
+            "##############################",
+            $"Log started on {now}",
+            $"{now.AddMinutes(-2)}: ::1: GameMaster 0x00000123 \"Seer Bob\" ('bob') used command 'tele '",
+            $"{now.AddMinutes(-1)}: : Owner 0xFFFFFFFF \"Console\" (no account) used command 'save '"
+        ]);
+        File.WriteAllText(Path.Join(logs, "Owner", "Console.log"), $"{now}: : Owner 0xFFFFFFFF \"Console\" (no account) used command 'dupe '");
+        StaffLog.Record(root.Path, "panel", "alpha", "kicked carol");
+
+        var entries = StaffLog.Read(root.Path, "alpha", 1);
+        Assert.Equal(["kicked carol", "used command 'save '", "used command 'tele '"], entries.Select(e => e.What));
+        Assert.Equal(["panel", "Console", "Seer Bob (bob)"], entries.Select(e => e.Who));
+        Assert.Empty(StaffLog.Read(root.Path, "other", 1));
+    }
+}
+
+public class PanelUsersTests
+{
+    [Fact]
+    public void Old_single_password_becomes_the_owner_and_wrong_tries_lock_the_name()
+    {
+        using var root = new TempRoot();
+        var salt = new byte[16];
+        PanelUsers.Migrate(root.Path, Convert.ToBase64String(Panel.Hash("old password", salt, 1000)), Convert.ToBase64String(salt), 1000);
+        Assert.True(PanelUsers.SignIn(root.Path, "OWNER", "old password", out _)!.Owner);
+
+        for (var i = 0; i < 5; i++)
+        {
+            Assert.Null(PanelUsers.SignIn(root.Path, "owner", "guess", out var why));
+            Assert.Equal("wrong", why);
+        }
+
+        Assert.Null(PanelUsers.SignIn(root.Path, "owner", "old password", out var locked));
+        Assert.Equal("locked", locked);
+    }
+
+    [Fact]
+    public void Invited_staff_join_once_and_only_managers_change_them()
+    {
+        using var root = new TempRoot();
+        PanelUsers.SetOwner(root.Path, "admin", "owner password");
+        var owner = PanelUsers.Find(root.Path, "admin")!;
+        Assert.Throws<HostException>(() => PanelUsers.SetOwner(root.Path, "x", "short"));
+
+        var token = PanelUsers.StartInvite(root.Path, owner, "helper@example.com", ["players", "nonsense"]);
+        Assert.Equal("helper@example.com", PanelUsers.FindInvite(root.Path, token)!.Email);
+        Assert.DoesNotContain(token, File.ReadAllText(Path.Join(root.Path, "panel-users.json")));
+        var helper = PanelUsers.Join(root.Path, token, "helper", "helper password");
+        Assert.Equal(["players"], helper.Permissions);
+        Assert.Throws<HostException>(() => PanelUsers.Join(root.Path, token, "again", "helper password"));
+
+        Assert.True(PanelUsers.Can(helper, "players"));
+        Assert.False(PanelUsers.Can(helper, "settings"));
+        Assert.Throws<HostException>(() => PanelUsers.Remove(root.Path, helper, "admin"));
+        Assert.Throws<HostException>(() => PanelUsers.SetPassword(root.Path, helper, "helper", "wrong", "new helper password"));
+        PanelUsers.SetPassword(root.Path, helper, "helper", "helper password", "new helper password");
+
+        PanelUsers.SetPermissions(root.Path, owner, "helper", ["staff"]);
+        var manager = PanelUsers.Find(root.Path, "helper")!;
+        Assert.Throws<HostException>(() => PanelUsers.SetPassword(root.Path, manager, "admin", null, "taken over!!"));
+        PanelUsers.Remove(root.Path, owner, "helper");
+        Assert.Null(PanelUsers.Find(root.Path, "helper"));
+    }
+
+    [Theory]
+    [InlineData("GET", "/api/login", null)]
+    [InlineData("POST", "/api/shards/a/kick", "players")]
+    [InlineData("POST", "/api/shards/a/command", "console")]
+    [InlineData("POST", "/api/shards/a/backups/b/restore-player", "backups")]
+    [InlineData("POST", "/api/shards/a/start", "shards")]
+    [InlineData("POST", "/api/shards/a/delete", "settings")]
+    [InlineData("POST", "/api/login/change", "players")]
+    [InlineData("POST", "/api/login/alerts", "settings")]
+    [InlineData("POST", "/api/staff/password", null)]
+    [InlineData("POST", "/api/staff/invite", "staff")]
+    [InlineData("POST", "/api/something-new", "settings")]
+    public void Each_change_needs_its_permission(string method, string path, string? needed) =>
+        Assert.Equal(needed, PanelUsers.Needed(method, path));
+}
+
+public class HealthTests
+{
+    [Fact]
+    public void Reads_disk_memory_and_then_cpu()
+    {
+        using var root = new TempRoot();
+        Health.Machine(root.Path);
+        System.Threading.Thread.Sleep(300);
+        var h = Health.Machine(root.Path);
+        Assert.True(h["diskTotalGB"]!.GetValue<long>() > 0);
+        Assert.InRange(h["memoryFreeMB"]!.GetValue<long>(), 1, h["memoryTotalMB"]!.GetValue<long>());
+        Assert.InRange(h["cpuPercent"]!.GetValue<double>(), 0, 100);
+
+        using var me = System.Diagnostics.Process.GetCurrentProcess();
+        Health.ProcessCpu(me);
+        System.Threading.Thread.Sleep(300);
+        Assert.NotNull(Health.ProcessCpu(me));
+    }
+}
+
+public class ReviewFixTests
+{
+    [Fact]
+    public void Control_commands_cannot_carry_a_second_line() =>
+        Assert.Equal("error line breaks aren't allowed here", ControlClient.Send(1, "token", "kick x\n[anything"));
+
+    [Fact]
+    public void Staff_hand_out_only_what_they_have()
+    {
+        using var root = new TempRoot();
+        PanelUsers.SetOwner(root.Path, "admin", "owner password");
+        var owner = PanelUsers.Find(root.Path, "admin")!;
+        PanelUsers.Join(root.Path, PanelUsers.StartInvite(root.Path, owner, "a@example.com", ["staff", "players"]), "manager", "manager password");
+        PanelUsers.Join(root.Path, PanelUsers.StartInvite(root.Path, owner, "b@example.com", ["settings"]), "helper", "helper password");
+        var manager = PanelUsers.Find(root.Path, "manager")!;
+        var helper = PanelUsers.Find(root.Path, "helper")!;
+
+        Assert.Throws<HostException>(() => PanelUsers.SetPermissions(root.Path, helper, "helper", ["staff", "settings"]));
+        Assert.Throws<HostException>(() => PanelUsers.StartInvite(root.Path, manager, "c@example.com", ["console"]));
+        Assert.Throws<HostException>(() => PanelUsers.SetPassword(root.Path, manager, "helper", null, "taken over!!"));
+        PanelUsers.StartInvite(root.Path, manager, "c@example.com", ["players"]);
+        Assert.Equal(["admin"], PanelUsers.SetOwner(root.Path, "second", "second password"));
     }
 }

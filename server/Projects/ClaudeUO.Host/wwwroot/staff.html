@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 30'%3E%3Cpath d='M15 1.5 L27 6.5 V15 C27 22.5 21.5 27 15 28.5 C8.5 27 3 22.5 3 15 V6.5 Z' fill='none' stroke='%23e0a44a' stroke-width='2.4'/%3E%3Cpath d='M15 6.5 L20.5 11 L18.5 20.5 L15 23.5 L11.5 20.5 L9.5 11 Z' fill='%23e0a44a'/%3E%3Cpath d='M15 6.5 L9.5 11 L11.5 20.5 L15 23.5 Z' fill='%23b07a2c'/%3E%3C/svg%3E"><title>UO Shard Manager — staff</title>
+<link rel="stylesheet" href="panel.css?v=5">
+<style>body{width:auto;height:auto;min-height:100vh}</style></head><body>
+<nav>
+  <div class="brand"><svg width="30" height="30" viewBox="0 0 30 30"><path d="M15 1.5 L27 6.5 V15 C27 22.5 21.5 27 15 28.5 C8.5 27 3 22.5 3 15 V6.5 Z" fill="none" stroke="#e0a44a" stroke-width="2"/><path d="M15 6.5 L20.5 11 L18.5 20.5 L15 23.5 L11.5 20.5 L9.5 11 Z" fill="#e0a44a"/><path d="M15 6.5 L9.5 11 L11.5 20.5 L15 23.5 Z" fill="#b07a2c"/><path d="M15 6.5 L20.5 11 L15 13 L9.5 11 Z" fill="#f3cd86"/></svg>UO Shard Manager</div>
+  <a href="loginserver.html">⚿&nbsp; Login server</a><a href="/">▦&nbsp; Shards</a><a href="backups.html">⟲&nbsp; Backups</a><a href="analytics.html">◔&nbsp; Analytics</a><a class="on" href="staff.html">☺&nbsp; Staff</a><a href="stafflog.html">☰&nbsp; Staff log</a><a href="updates.html">⇪&nbsp; Updates</a><a href="settings.html">⚙&nbsp; Settings</a>
+  <a class="kofi" href="https://ko-fi.com/marty25846" target="_blank" rel="noopener" title="Support UO Shard Manager on Ko-fi"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h14v7a5 5 0 0 1-5 5H8a5 5 0 0 1-5-5Z" fill="none" stroke="currentColor" stroke-width="2"/><path d="M17 9h1.5a2.5 2.5 0 0 1 0 5H17" fill="none" stroke="currentColor" stroke-width="2"/><path d="M10 15.5s-3-1.8-3-3.7a1.6 1.6 0 0 1 3-.8 1.6 1.6 0 0 1 3 .8c0 1.9-3 3.7-3 3.7Z" fill="#e06a5a"/></svg>Support on Ko-fi</a>
+  <div class="foot"><span id="signedIn">Signed in</span><br><a href="/logout" style="padding:0">Log out</a></div>
+</nav>
+<main>
+<header><div><h1>Staff</h1><div class="sub">Panel accounts. Everyone signed in can look around; each person changes only what their permissions allow. Owners can do everything. What anyone did is in the <a href="stafflog.html">Staff log</a>.</div></div></header>
+<div class="row">
+ <div class="col">
+  <div class="box" id="staffBox" style="display:none"><h2>Panel staff</h2><table id="users"></table></div>
+  <div class="box" id="inviteBox" style="display:none"><h2>Invite staff <small>they get an email link (valid 7 days) to choose their own username and password. If the panel sits behind Cloudflare Access or another sign-in, let their email through there too.</small></h2>
+   <div class="field"><div>Their email</div><input id="inviteEmail" placeholder="name@example.com" style="width:240px"></div>
+   <div id="invitePerms"></div>
+   <div class="acts" style="margin-top:10px"><span id="inviteButton"></span></div>
+   <div class="hint" id="inviteNote" style="margin-top:8px"></div>
+   <table id="invites" style="margin-top:12px"></table>
+  </div>
+ </div>
+ <div class="col">
+  <div class="box"><h2>Your account <small id="whoami"></small></h2>
+   <div class="field"><div>Current password</div><input type="password" id="current" autocomplete="current-password" style="width:200px"></div>
+   <div class="field"><div>New password<small>10 or more characters</small></div><input type="password" id="newPass" autocomplete="new-password" style="width:200px"></div>
+   <div class="field"><div>New password again</div><input type="password" id="again" autocomplete="new-password" style="width:200px"></div>
+   <div class="acts" style="margin-top:10px"><span id="passButton"></span></div>
+  </div>
+  <div class="box"><h2>What each permission allows</h2><div id="legend"></div></div>
+ </div>
+</div>
+</main>
+<script src="panel.js"></script>
+<script>
+let info;
+
+async function send(action, body) {
+  const r = await fetch(`/api/staff/${action}`, { method: "POST", headers: { "X-ClaudeUO": "1", "Content-Type": "application/json" }, body: JSON.stringify(body) });
+  if (!r.ok) { alert(`Didn't work: ${await r.text() || r.status}`); return null; }
+  return r.headers.get("Content-Type")?.includes("json") ? r.json() : {};
+}
+
+// One checkbox per permission; returns a function that reads the ticked keys.
+function permBoxes(target, chosen, disabled, onChange) {
+  const boxes = info.permissions.map(p => {
+    const label = el("label"), box = el("input");
+    box.type = "checkbox"; box.checked = chosen.includes(p.key); box.disabled = disabled; box.value = p.key; box.title = p.label;
+    if (onChange) box.onchange = onChange;
+    label.style.cssText = "margin-right:10px;white-space:nowrap"; label.title = p.label;
+    label.append(box, " " + p.key);
+    return label;
+  });
+  target.replaceChildren(...boxes);
+  return () => boxes.map(l => l.firstChild).filter(b => b.checked).map(b => b.value);
+}
+
+function showUsers() {
+  const head = el("tr"); for (const t of ["Username", "Email", "Permissions", ""]) head.append(el("th", null, t));
+  document.getElementById("users").replaceChildren(head, ...info.users.map(u => {
+    const tr = el("tr"), perms = el("td"), acts = el("td");
+    const editable = u.username !== info.me.username && (!u.owner || info.me.owner);
+    if (u.owner) perms.append(el("span", "chip on", "Owner: everything"));
+    else {
+      const read = permBoxes(perms, u.permissions, !editable, async () => { if (await send("permissions", { username: u.username, permissions: read() }) === null) load(); });
+    }
+    acts.style.textAlign = "right";
+    if (editable) acts.append(
+      actionButton("New password…", null, async () => {
+        const password = prompt(`New panel password for ${u.username} (10 or more characters). Tell them yourself; it isn't emailed.`);
+        if (password && await send("set-password", { username: u.username, password }) !== null) alert(`${u.username}'s password is changed.`);
+      }), " ",
+      actionButton("Remove", "stop", async () => { if (confirm(`Remove ${u.username} from the panel staff? They are signed out at once.`) && await send("remove", { username: u.username }) !== null) load(); }));
+    tr.append(el("td", null, u.username + (u.username === info.me.username ? " (you)" : "")), el("td", null, u.email || "—"), perms, acts);
+    return tr;
+  }));
+}
+
+function showInvites() {
+  if (!info.invites.length) { document.getElementById("invites").replaceChildren(); return; }
+  const head = el("tr"); for (const t of ["Invited", "Permissions", "Link works until", ""]) head.append(el("th", null, t));
+  document.getElementById("invites").replaceChildren(head, ...info.invites.map(i => {
+    const tr = el("tr"), acts = el("td");
+    acts.style.textAlign = "right";
+    acts.append(actionButton("Cancel", null, async () => { if (await send("cancel-invite", { email: i.email }) !== null) load(); }));
+    tr.append(el("td", null, `${i.email} (by ${i.invitedBy})`), el("td", null, i.permissions.join(", ") || "look only"), el("td", null, new Date(i.expiresUtc).toLocaleDateString()), acts);
+    return tr;
+  }));
+}
+
+let readInvitePerms;
+async function load() {
+  info = await getJson("/api/staff");
+  document.getElementById("whoami").textContent = `signed in as ${info.me.username}${info.me.owner ? " (owner)" : ""}`;
+  document.getElementById("legend").replaceChildren(...info.permissions.map(p => { const d = el("div", "hint"); d.append(el("b", null, p.key), " — " + p.label); return d; }));
+  const manager = info.me.owner || info.me.permissions.includes("staff");
+  for (const id of ["staffBox", "inviteBox"]) document.getElementById(id).style.display = manager ? "" : "none";
+  if (!manager) return;
+  showUsers();
+  showInvites();
+  if (!readInvitePerms) readInvitePerms = permBoxes(document.getElementById("invitePerms"), ["shards", "players"], false);
+  document.getElementById("inviteNote").textContent = info.mailReady ? "" : "The invite mailbox isn't set up (Login server → Invites), so you'll get the link to send yourself.";
+}
+
+document.getElementById("inviteButton").replaceWith(actionButton("Send invite", "main", async () => {
+  const email = document.getElementById("inviteEmail").value.trim();
+  const sent = await send("invite", { email, permissions: readInvitePerms(), panelUrl: location.origin });
+  if (sent === null) return;
+  document.getElementById("inviteEmail").value = "";
+  if (sent.emailed) alert(`Invite emailed to ${email}.`);
+  else prompt(`No invite mailbox is set up, so send ${email} this link yourself (it works for 7 days):`, sent.link);
+  load();
+}));
+
+document.getElementById("passButton").replaceWith(actionButton("Change my password", "main", async () => {
+  const v = id => document.getElementById(id).value;
+  if (v("newPass") !== v("again")) { alert("The new passwords don't match."); return; }
+  if (await send("password", { current: v("current"), password: v("newPass") }) !== null) {
+    for (const id of ["current", "newPass", "again"]) document.getElementById(id).value = "";
+    alert("Your password is changed.");
+  }
+}));
+
+load();
+</script>
+</body></html>

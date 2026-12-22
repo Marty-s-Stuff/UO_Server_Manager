@@ -1,6 +1,6 @@
 # UO Shard Manager updater, run through update.cmd. Checks for a newer release, shows what changed and asks first.
 # The new version is built in temp\ while everything keeps running; only the swap stops the login server, panel and
-# shards (saved first), for well under a minute. Never touches uosm.json, shards\, login\ or panel.json. The version
+# shards (saved first), for well under a minute. Never touches uosm.json, shards\, login\, panel.json or panel-users.json. The version
 # it replaces is kept in previous\: "update.cmd rollback" puts it back.
 # Each shard keeps its own game build until its Install button on the panel's Updates page (tested on a copy first).
 param([switch]$Rollback)

@@ -76,6 +76,7 @@ public sealed class Shard
         values["claudeuo.mapUrl"] = signupUrl.Length > 0 ? $"{signupUrl.TrimEnd('/')}/worldmap" : "";
         // uosm.json's client lock applies to every shard, from its next start (ClientLock; empty = any client).
         values["claudeuo.clientTag"] = Setup.Load(root).ClientTag;
+        values["claudeuo.motd"] = settings.Motd;
         File.WriteAllText(ConfigFile, config.ToJsonString(new JsonSerializerOptions { WriteIndented = true }));
 
         File.Delete(RestartRequestFile);

@@ -5,9 +5,9 @@
 .num i.u{padding:0 12px;color:var(--dim);font-style:normal;font-size:13px}.toggle{cursor:pointer}.time input{border:0;padding:0;width:58px;background:none}.chip{cursor:pointer}</style></head><body>
 <nav>
   <div class="brand"><svg width="30" height="30" viewBox="0 0 30 30"><path d="M15 1.5 L27 6.5 V15 C27 22.5 21.5 27 15 28.5 C8.5 27 3 22.5 3 15 V6.5 Z" fill="none" stroke="#e0a44a" stroke-width="2"/><path d="M15 6.5 L20.5 11 L18.5 20.5 L15 23.5 L11.5 20.5 L9.5 11 Z" fill="#e0a44a"/><path d="M15 6.5 L9.5 11 L11.5 20.5 L15 23.5 Z" fill="#b07a2c"/><path d="M15 6.5 L20.5 11 L15 13 L9.5 11 Z" fill="#f3cd86"/></svg>UO Shard Manager</div>
-  <a href="loginserver.html">⚿&nbsp; Login server</a><a href="/">▦&nbsp; Shards</a><a href="backups.html">⟲&nbsp; Backups</a><a href="analytics.html">◔&nbsp; Analytics</a><a href="updates.html">⇪&nbsp; Updates</a><a class="on" href="settings.html">⚙&nbsp; Settings</a>
+  <a href="loginserver.html">⚿&nbsp; Login server</a><a href="/">▦&nbsp; Shards</a><a href="backups.html">⟲&nbsp; Backups</a><a href="analytics.html">◔&nbsp; Analytics</a><a href="staff.html">☺&nbsp; Staff</a><a href="stafflog.html">☰&nbsp; Staff log</a><a href="updates.html">⇪&nbsp; Updates</a><a class="on" href="settings.html">⚙&nbsp; Settings</a>
   <a class="kofi" href="https://ko-fi.com/marty25846" target="_blank" rel="noopener" title="Support UO Shard Manager on Ko-fi"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h14v7a5 5 0 0 1-5 5H8a5 5 0 0 1-5-5Z" fill="none" stroke="currentColor" stroke-width="2"/><path d="M17 9h1.5a2.5 2.5 0 0 1 0 5H17" fill="none" stroke="currentColor" stroke-width="2"/><path d="M10 15.5s-3-1.8-3-3.7a1.6 1.6 0 0 1 3-.8 1.6 1.6 0 0 1 3 .8c0 1.9-3 3.7-3 3.7Z" fill="#e06a5a"/></svg>Support on Ko-fi</a>
-  <div class="foot">Signed in<br><a href="/logout" style="padding:0">Log out</a></div>
+  <div class="foot"><span id="signedIn">Signed in</span><br><a href="/logout" style="padding:0">Log out</a></div>
 </nav>
 <main>
 <header><div><h1>Settings</h1><div class="sub">Every time and limit is yours to choose. Filled in with safe defaults. Changes apply when the shard next starts.</div></div>
@@ -22,6 +22,7 @@
   <div class="field"><div>Backup times<small>every day, comma between times</small></div><div class="time">🕓 <input id="times" style="width:150px"></div></div>
   <div class="field"><div>Backups to keep<small>older scheduled ones are removed; ones made by hand stay</small></div><div class="num" id="keep" data-unit="backups" data-min="1" data-max="1000"></div></div>
   <div class="field"><div>Check each backup<small>test-loads it in a copy</small></div><div class="toggle" id="check"></div></div>
+  <div class="field"><div>Also copy backups to<small>another drive or a network share, so a dead disk doesn't take them too; same number kept there; empty = off</small></div><input id="copyTo" style="width:200px" placeholder="E:\UO-Backups"></div>
  </div></div>
  <div class="col"><div class="box"><h2>Restarts and crashes</h2>
   <div class="field"><div>If it crashes, restart it</div><div class="toggle" id="crashEnabled"></div></div>
@@ -32,6 +33,11 @@
  </div><div class="box"><h2>Copy the world <small>for a test shard that follows a main one</small></h2>
   <div class="field"><div>Copy the world from<small>each time that shard makes a scheduled backup that passes its check, this shard warns its players, restarts and takes a copy of that world. Its own world is replaced; the one before is kept as an undo copy. Starts at this shard's next start</small></div><select id="copyWorldFrom"></select></div>
  </div></div>
+</div>
+<div class="box"><h2>Messages <small>the message of the day changes at once; scheduled messages start at the shard's next start or restart</small></h2>
+ <div class="field"><div>Message of the day<small>shown to each player as they enter the world; empty = none</small></div><input id="motd" maxlength="200" style="width:420px"></div>
+ <table id="messages"></table>
+ <div class="acts" style="margin-top:10px"><button class="btn" id="addMessage">Add a scheduled message</button></div>
 </div>
 <div class="hint" id="status">“Restore defaults” fills in the default values; nothing changes until you press Save settings.</div>
 </main>
@@ -63,6 +69,26 @@ const fields = {
   backupsEnabled: toggle("backupsEnabled"), check: toggle("check"), crashEnabled: toggle("crashEnabled")
 };
 const times = document.getElementById("times"), restartTimes = document.getElementById("restartTimes");
+// Scheduled broadcasts: one row each (text, daily times, every N minutes).
+function messageRow(m) {
+  const tr = el("tr"), text = el("input"), times = el("input"), every = el("input"), remove = el("button", "btn", "Remove");
+  text.value = m.text; text.maxLength = 200; text.style.width = "360px"; text.placeholder = "Vote for us on the shard list!";
+  times.value = m.times.join(", "); times.style.width = "130px"; times.placeholder = "18:00, 21:30";
+  every.value = m.everyMinutes || ""; every.style.width = "70px"; every.placeholder = "off";
+  remove.onclick = () => tr.remove();
+  const cell = (...nodes) => { const td = el("td"); td.append(...nodes); return td; };
+  tr.append(cell(text), cell("🕓 ", times), cell("every ", every, " min"), cell(remove));
+  tr.read = () => ({ text: text.value.trim(), times: timeList(times), everyMinutes: +every.value || 0 });
+  return tr;
+}
+
+function showMessages(list) {
+  const head = el("tr"); for (const t of ["Scheduled message", "Every day at", "Repeat", ""]) head.append(el("th", null, t));
+  document.getElementById("messages").replaceChildren(head, ...list.map(messageRow));
+}
+
+document.getElementById("addMessage").onclick = () => document.getElementById("messages").append(messageRow({ text: "", times: [], everyMinutes: 60 }));
+
 const timeList = input => input.value.split(",").map(t => t.trim()).filter(Boolean).map(t => t.padStart(5, "0"));
 
 function fill(s, saveMinutes) {
@@ -77,10 +103,13 @@ function fill(s, saveMinutes) {
   times.value = s.backups.times.join(", ");
   fields.keep.set(s.backups.keep);
   fields.check.set(s.backups.checkAfterBackup);
+  document.getElementById("copyTo").value = s.backups.copyTo ?? "";
   fields.crashEnabled.set(s.crashRestart.enabled);
   fields.maxFails.set(s.crashRestart.maxFastFailures);
   fields.fastFail.set(s.crashRestart.fastFailSeconds);
   restartTimes.value = s.restarts.times.join(", ");
+  document.getElementById("motd").value = s.motd ?? "";
+  showMessages(s.messages ?? []);
   fields.warn.set(s.restarts.warnMinutes);
 }
 
@@ -99,9 +128,12 @@ document.getElementById("save").onclick = async () => {
   s.backups.enabled = fields.backupsEnabled.get();
   s.backups.times = timeList(times);
   s.restarts.times = timeList(restartTimes);
+  s.motd = document.getElementById("motd").value.trim();
+  s.messages = [...document.getElementById("messages").querySelectorAll("tr")].filter(tr => tr.read).map(tr => tr.read()).filter(m => m.text);
   s.restarts.warnMinutes = fields.warn.get();
   s.backups.keep = fields.keep.get();
   s.backups.checkAfterBackup = fields.check.get();
+  s.backups.copyTo = document.getElementById("copyTo").value.trim();
   s.crashRestart.enabled = fields.crashEnabled.get();
   s.crashRestart.maxFastFailures = fields.maxFails.get();
   s.crashRestart.fastFailSeconds = fields.fastFail.get();

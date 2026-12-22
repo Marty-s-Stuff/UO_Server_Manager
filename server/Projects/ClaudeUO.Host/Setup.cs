@@ -102,7 +102,7 @@ public static class Setup
 
         if (!Panel.HasPassword(root))
         {
-            Console.WriteLine("Choose a password for the control panel (at least 8 characters).");
+            Console.WriteLine("Now your sign-in for the control panel: a username and a password (at least 10 characters).");
             Panel.SetPassword(root);
         }
 

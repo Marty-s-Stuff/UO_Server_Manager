@@ -284,6 +284,7 @@ public static class LoginServer
     public static int Watch(string root)
     {
         using var hold = Hold(root);
+        new Thread(() => Alerts.WatchDisk(root)) { IsBackground = true, Name = "disk check" }.Start();
         var quickDeaths = 0;
         while (true)
         {
@@ -296,11 +297,13 @@ public static class LoginServer
                 if (quickDeaths > 5)
                 {
                     Log(root, $"login server died {quickDeaths - 1} times in a row soon after starting (last exit code {child.ExitCode}); giving up");
+                    Alerts.Send(root, $"the login server died {quickDeaths - 1} times in a row and is DOWN: nobody can log in. Start it again from the panel's Login server page.").Wait(TimeSpan.FromSeconds(60));
                     return 1;
                 }
 
                 var delay = quickDeaths == 0 ? 0 : 5 << (quickDeaths - 1);
                 Log(root, $"login server stopped unexpectedly (exit code {child.ExitCode}); starting it again in {delay}s");
+                Alerts.Send(root, $"the login server stopped unexpectedly (exit code {child.ExitCode}); everyone playing was disconnected. It starts again in {delay}s.");
                 Thread.Sleep(TimeSpan.FromSeconds(delay));
             }
         }
