@@ -132,6 +132,7 @@ Then send your friends:
 | Stop every shard (saves first) and the login server; everyone playing is disconnected | `stop.cmd` |
 | Open the control panel | `panel.cmd` |
 | Apply a change to `uosm.json` | `setup.cmd`, then `stop.cmd` and `start.cmd` |
+| Put open ports in `uosm.json`, when another program already uses one | `portfinder.cmd`, then `setup.cmd`, `stop.cmd` and `start.cmd` |
 
 Backups happen by themselves every day at 4:00 AM, and the last 7 are kept. The panel's **Backups** page lists them and can put one back.
 
@@ -191,6 +192,7 @@ A tag keeps out the wrong client, not a determined cheater: anyone who knows the
 | Setup says **isn't an Ultima Online folder** | `uoFolder` must be the folder with `tiledata.mul` in it. |
 | ClassicUO says *client version seems to be invalid* | Your UO folder has no `client.exe`. Put the version in `settings.json`, for example `"clientversion": "7.0.95.0",`. |
 | The client can't connect | Is `start.cmd` running? Are `ip` and `port` in ClassicUO's `settings.json` the same as your address and `loginPort`? For friends: are the ports forwarded, and the firewall allowed? |
+| The panel doesn't open, or the browser shows some other page | Another program may be using its port. Run `portfinder.cmd`, then `setup.cmd`, `stop.cmd` and `start.cmd`. |
 | The shard list is empty after signing in | Make a shard in the panel and start it (step 5). |
 | A shard doesn't start | Open the panel: the shard page shows its status and recent errors. The logs are in `shards\<name>\Logs`. |
 | The world is empty | Step 5: **World building** → **All of the above**. |

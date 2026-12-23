@@ -18,7 +18,8 @@ public static class Setup
     internal sealed record Config(
         string UoFolder = "", string PublicAddress = "", int LoginPort = 2593, int WebsitePort = 8080, string WebsiteUrl = "",
         bool ApproveSignups = false, string ApproverEmail = "", string EmailAddress = "", string EmailPassword = "",
-        string EmailServer = "smtp.gmail.com", int EmailPort = 587, string ClientTag = "", string OwnerAccount = "admin");
+        string EmailServer = "smtp.gmail.com", int EmailPort = 587, string ClientTag = "", string OwnerAccount = "admin",
+        int PanelPort = 0); // 0: a uosm.json from before this setting, so the panel keeps the port it has
 
     private static readonly JsonSerializerOptions Read = new(JsonSerializerDefaults.Web)
         { ReadCommentHandling = JsonCommentHandling.Skip, AllowTrailingCommas = true };
@@ -63,6 +64,16 @@ public static class Setup
             throw new HostException($"uoFolder \"{c.UoFolder}\" isn't an Ultima Online folder (no tiledata.mul in it)");
         }
 
+        if (c.PanelPort != 0)
+        {
+            if (c.PanelPort is < 1024 or > 65535 || c.PanelPort == c.LoginPort || c.PanelPort == c.WebsitePort)
+            {
+                throw new HostException("panelPort must be between 1024 and 65535, and not the same as loginPort or websitePort");
+            }
+
+            Panel.SetPort(root, c.PanelPort);
+        }
+
         // Login server and website: everyone on the network may connect once a public address is set.
         var open = c.PublicAddress.Length > 0;
         LoginServer.SaveSettings(root, LoginServer.LoadSettings(root) with
@@ -97,13 +108,13 @@ public static class Setup
         if (!LoginServer.LoadAccounts(root).Any(a => a.AccessLevel == "Owner"))
         {
             Console.WriteLine($"Choose a password for your owner account \"{c.OwnerAccount}\" (6-30 characters, no spaces).");
-            LoginServer.SetAccount(root, c.OwnerAccount, Ask("Password: "), "Owner", false, true);
+            UntilRight(() => LoginServer.SetAccount(root, c.OwnerAccount, Ask("Password: "), "Owner", false, true));
         }
 
         if (!Panel.HasPassword(root))
         {
             Console.WriteLine("Now your sign-in for the control panel: a username and a password (at least 10 characters).");
-            Panel.SetPassword(root);
+            UntilRight(() => Panel.SetPassword(root));
         }
 
         var address = open ? c.PublicAddress : "127.0.0.1";
@@ -115,6 +126,24 @@ public static class Setup
             Next: start.cmd, then make your first shard in the panel (New shard).
             """);
         return 0;
+    }
+
+    // A mistyped password or username is asked for again. Anything else (a bad ownerAccount, say) is in uosm.json, where
+    // asking again can't help, and piped input has nobody to ask.
+    private static void UntilRight(Action ask)
+    {
+        while (true)
+        {
+            try
+            {
+                ask();
+                return;
+            }
+            catch (HostException e) when (!Console.IsInputRedirected && (e.Message.Contains("password") || e.Message.Contains("username")))
+            {
+                Console.WriteLine($"Not saved: {e.Message}. Try again.");
+            }
+        }
     }
 
     private static string Ask(string prompt)

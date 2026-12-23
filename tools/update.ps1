@@ -10,7 +10,7 @@ Set-Location $root
 $uosm = Join-Path $root 'host\uosm.exe'
 
 # What an update replaces: UO Shard Manager's own code and the built manager; everything else is the owner's.
-$code = @('server', 'tools', 'host', 'README.md', 'RELEASING.md', 'version.txt', 'setup.cmd', 'start.cmd', 'stop.cmd', 'panel.cmd', 'update.cmd', '.gitignore')
+$code = @('server', 'tools', 'host', 'README.md', 'RELEASING.md', 'version.txt', 'setup.cmd', 'start.cmd', 'stop.cmd', 'panel.cmd', 'portfinder.cmd', 'update.cmd', '.gitignore')
 
 function Stop-All {
     # Remembers which shards were running, so the same ones come back.

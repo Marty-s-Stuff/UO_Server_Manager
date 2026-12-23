@@ -18,6 +18,10 @@
   // Its address if it has its own name (for example "https://signup.myshard.com"); empty = your address and websitePort.
   "websiteUrl": "",
 
+  // The control panel's port. Only this computer can open the panel.
+  // If another program already uses one of these three ports, portfinder.cmd picks open ones for you.
+  "panelPort": 8793,
+
   // Your owner account's name. You'll choose its password while setup runs.
   "ownerAccount": "admin",
 

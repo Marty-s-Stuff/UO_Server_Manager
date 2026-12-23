@@ -44,6 +44,13 @@ public static class Panel
     private static PanelConfig LoadConfig(string root) =>
         File.Exists(ConfigPath(root)) ? JsonSerializer.Deserialize<PanelConfig>(File.ReadAllText(ConfigPath(root))) ?? new() : new();
 
+    public static void SetPort(string root, int port)
+    {
+        var config = LoadConfig(root);
+        config.Port = port;
+        File.WriteAllText(ConfigPath(root), JsonSerializer.Serialize(config));
+    }
+
     // Either kind: panel accounts, or the single password from before them, which becomes "owner" at the panel's next start.
     public static bool HasPassword(string root) => PanelUsers.Any(root) || LoadConfig(root).PasswordHash != null;
 
