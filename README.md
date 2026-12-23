@@ -1,5 +1,7 @@
 # UO Shard Manager
 
+**[Download UO Shard Manager (ZIP)](https://github.com/Marty-s-Stuff/UO_Shard_Manager/releases/latest/download/UO_Shard_Manager.zip)** · [what's new](https://github.com/Marty-s-Stuff/UO_Shard_Manager/releases/latest)
+
 Run your own Ultima Online shard on a Windows PC, with:
 
 - **the game server** ([ModernUO](https://github.com/modernuo/ModernUO)),
@@ -25,7 +27,7 @@ You change **one file** (`uosm.json`) and double-click **one file** (`setup.cmd`
 
 ### 1. Put UO Shard Manager in a folder
 
-Open the [latest release](https://github.com/Marty-s-Stuff/UO_Shard_Manager/releases/latest), download the **UO_Shard_Manager** ZIP under **Assets**, and unzip it to a short folder such as `C:\UOSM`.
+[Download the ZIP](https://github.com/Marty-s-Stuff/UO_Shard_Manager/releases/latest/download/UO_Shard_Manager.zip) and unzip it to a short folder such as `C:\UOSM`.
 
 ### 2. Edit `uosm.json`
 
