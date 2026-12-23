@@ -1,1 +1,1 @@
-https://api.github.com/repos/Marty-s-Stuff/UO_Server_Manager/releases/latest
+https://api.github.com/repos/Marty-s-Stuff/UO_Shard_Manager/releases/latest
