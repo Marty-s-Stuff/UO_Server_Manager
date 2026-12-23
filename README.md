@@ -25,7 +25,7 @@ You change **one file** (`uosm.json`) and double-click **one file** (`setup.cmd`
 
 ### 1. Put UO Shard Manager in a folder
 
-Open the [latest release](https://github.com/Marty-s-Stuff/UO_Shard_Manager/releases/latest), download **Source code (zip)** under **Assets**, and unzip it to a short folder such as `C:\UOSM`.
+Open the [latest release](https://github.com/Marty-s-Stuff/UO_Shard_Manager/releases/latest), download the **UO_Shard_Manager** ZIP under **Assets**, and unzip it to a short folder such as `C:\UOSM`.
 
 ### 2. Edit `uosm.json`
 
