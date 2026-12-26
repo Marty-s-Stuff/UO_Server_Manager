@@ -850,7 +850,7 @@ public partial class Mobile : IHued, IComparable<Mobile>, ISpawnable, IObjectPro
     [CommandProperty(AccessLevel.GameMaster)]
     public int FollowersMax
     {
-        get => m_FollowersMax;
+        get => EraPacks.NoPetSlots ? byte.MaxValue : m_FollowersMax;
         set
         {
             if (m_FollowersMax != value)

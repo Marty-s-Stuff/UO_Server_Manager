@@ -2260,22 +2260,13 @@ namespace Server.Mobiles
                     }
                     else
                     {
-                        if (HideType == HideType.Regular)
-                        {
-                            corpse.DropItem(new Hides(hides));
-                        }
-                        else if (HideType == HideType.Spined)
-                        {
-                            corpse.DropItem(new SpinedHides(hides));
-                        }
-                        else if (HideType == HideType.Horned)
-                        {
-                            corpse.DropItem(new HornedHides(hides));
-                        }
-                        else if (HideType == HideType.Barbed)
-                        {
-                            corpse.DropItem(new BarbedHides(hides));
-                        }
+                        // Special hides came with Publish 16, July 2002
+                        corpse.DropItem(
+                            !EraPacks.Before(Expansion.LBR) && HideType == HideType.Spined ? new SpinedHides(hides) :
+                            !EraPacks.Before(Expansion.LBR) && HideType == HideType.Horned ? new HornedHides(hides) :
+                            !EraPacks.Before(Expansion.LBR) && HideType == HideType.Barbed ? new BarbedHides(hides) :
+                            new Hides(hides)
+                        );
 
                         from.SendLocalizedMessage(500471); // You skin it, and the hides are now in the corpse.
                     }
@@ -3394,7 +3385,7 @@ namespace Server.Mobiles
                     killer = bc.GetMaster();
                 }
 
-                if (killer is PlayerMobile mobile && mobile.Young)
+                if (!EraPacks.BeforeThirdDawn && killer is PlayerMobile mobile && mobile.Young)
                 {
                     treasureLevel = 0;
                 }

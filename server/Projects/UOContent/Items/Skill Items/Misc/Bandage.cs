@@ -13,7 +13,10 @@ namespace Server.Items;
 [SerializationGenerator(0, false)]
 public partial class Bandage : Item, IDyable
 {
-    public static int Range = Core.AOS ? 2 : 1;
+    // November 2003
+    internal static bool NewBandages => Core.AOS && !EraPacks.Before(Expansion.SE);
+
+    public static int Range = NewBandages ? 2 : 1;
 
     [Constructible]
     public Bandage(int amount = 1) : base(0xE21)
@@ -382,7 +385,7 @@ public class BandageContext : Timer
 
                 double min, max;
 
-                if (Core.AOS)
+                if (Bandage.NewBandages)
                 {
                     min = anatomy / 8.0 + healing / 5.0 + 4.0;
                     max = anatomy / 6.0 + healing / 2.5 + 4.0;
@@ -400,7 +403,7 @@ public class BandageContext : Timer
                     toHeal += Patient.HitsMax / 100.0;
                 }
 
-                if (Core.AOS)
+                if (Bandage.NewBandages)
                 {
                     toHeal -= toHeal * Slips * 0.35; // TODO: Verify algorithm
                 }
@@ -488,20 +491,24 @@ public class BandageContext : Timer
 
             if (onSelf)
             {
-                if (Core.AOS)
+                if (Bandage.NewBandages)
                 {
                     seconds = 5.0 + 0.5 * ((double)(120 - dex) / 10); // TODO: Verify algorithm
+                    if (EraPacks.From(Expansion.HS))
+                    {
+                        seconds = Math.Min(seconds, 8.0); // July 2011
+                    }
                 }
                 else
                 {
                     seconds = 9.4 + 0.6 * ((double)(120 - dex) / 10);
                 }
             }
-            else if (Core.AOS && GetPrimarySkill(patient) == SkillName.Veterinary)
+            else if (Bandage.NewBandages && GetPrimarySkill(patient) == SkillName.Veterinary)
             {
                 seconds = 2.0;
             }
-            else if (Core.AOS)
+            else if (Bandage.NewBandages)
             {
                 if (dex < 204)
                 {

@@ -59,12 +59,45 @@ public static class ConsoleCommands
                 Import(e.Mobile, folder, map);
             }
         }
+
+#if !PLAIN_MODERNUO
+        // The files hold every era's creatures and NPCs.
+        if (EraPacks.Any)
+        {
+            CommandSystem.Handle(e.Mobile, $"{CommandSystem.Prefix}EraCleanup");
+        }
+#endif
     }
 
     private static void Import(Mobile from, string folder, string map)
     {
         CommandSystem.Handle(from, $"{CommandSystem.Prefix}GenerateSpawners Data/Spawns/{folder}/{map}/**.json");
+
+#if PLAIN_MODERNUO
         CommandSystem.Handle(from, $"{CommandSystem.Prefix}GenerateSpawners Data/Spawns/shared/{map}/**.json");
+#else
+        if (map != "felucca")
+        {
+            CommandSystem.Handle(from, $"{CommandSystem.Prefix}GenerateSpawners Data/Spawns/shared/{map}/**.json");
+            if (map == "trammel" && !Core.LBR)
+            {
+                CommandSystem.Handle(from, $"{CommandSystem.Prefix}GenerateSpawners Data/Spawns/t2a/trammel/**.json");
+            }
+
+            // The uoml files know Haven as it was before April 2007; the same ids, so these replace that island's spawners
+            if (map == "trammel" && Core.ML && !Core.SA && !TileMatrix.Pre6000ClientSupport)
+            {
+                CommandSystem.Handle(from, $"{CommandSystem.Prefix}GenerateSpawners Data/Spawns/ml/trammel/**.json");
+            }
+
+            return;
+        }
+
+        foreach (var path in EraPacks.SharedFeluccaSpawnPaths())
+        {
+            CommandSystem.Handle(from, $"{CommandSystem.Prefix}GenerateSpawners {path}");
+        }
+#endif
     }
 
     /// <summary>"[command args" from the control channel thread. Waits for the loop to run it.</summary>

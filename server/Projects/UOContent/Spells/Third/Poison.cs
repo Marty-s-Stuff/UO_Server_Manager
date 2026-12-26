@@ -62,26 +62,28 @@ namespace Server.Spells.Third
                     }
                     else
                     {
+                        var newPoison = Core.SA && !EraPacks.Before(Expansion.HS); // July 2011
+
                         if (!Core.AOS && dist >= 3.0)
                         {
                             total -= (dist - 3.0) * 10.0;
                         }
 
-                        if (Core.SA && dist >= 2.0)
+                        if (newPoison && dist >= 2.0)
                         {
                             total -= (dist - 2) * 31; // 240 -
                         }
 
                         level = total switch
                         {
-                            > 200.0 when Core.SA && dist <= 2.0 => Utility.Random(10) == 0 ? 4 : 3,
+                            > 200.0 when newPoison && dist <= 2.0 => Utility.Random(10) == 0 ? 4 : 3,
                             > 199.8                            => Core.AOS || Utility.Random(10) == 0 ? 3 : 2,
                             > 170.2                             => 2,
                             > 130.2                             => 1,
                             _                                   => 0
                         };
 
-                        if (Core.SA && dist > 2.0)
+                        if (newPoison && dist > 2.0)
                         {
                             level -= (int)dist / 3;
                         }

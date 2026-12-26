@@ -20,7 +20,10 @@
 <div class="step box"><h2>Name</h2>
  <div class="field"><div>Shard name<small>its folder is shards\&lt;name&gt;; letters, digits, - and _</small></div><input id="name" style="width:220px" maxlength="40"></div></div>
 
-<div class="step box"><h2>Era <small>the rules and lands the world uses</small></h2><div class="choice" id="eras"></div></div>
+<div class="step box"><h2>Era <small>the rules and lands the world uses</small></h2><div class="choice" id="eras"></div>
+ <div class="field" style="margin-top:14px"><div>Authentic T2A pack<small>plays like The Second Age in 1999: its skills, spawns, crafting menus and rules; no buff icons, veteran rewards or (in the T2A era) Trammel</small></div><div class="toggle no" id="authentic"></div></div>
+ <div class="field" id="qolRow" style="opacity:.4;pointer-events:none"><div>T2A QOL pack<small>small conveniences on top; needs the Authentic pack</small></div><div class="toggle no" id="qol"></div></div>
+ <div class="field" id="periodRow" style="display:none"><div>Authentic era pack<small id="periodPack"></small></div><div class="toggle no" id="period"></div></div></div>
 
 <div class="step box"><h2>Ports</h2>
  <div class="field"><div>Game port<small id="portHint">the login server passes players to this</small></div><input id="port" style="width:110px"></div>
@@ -36,6 +39,14 @@
 const names = ["Name", "Era", "Ports", "Check and make"];
 const steps = [...document.querySelectorAll(".step")];
 let at = 0, era = null, made = false;
+const isOn = id => !document.getElementById(id).classList.contains("no");
+function setPack(id, on) {
+  document.getElementById(id).classList.toggle("no", !on);
+  document.getElementById("qolRow").style.cssText = isOn("authentic") ? "" : "opacity:.4;pointer-events:none";
+}
+document.getElementById("authentic").onclick = () => { setPack("authentic", !isOn("authentic")); if (isOn("authentic")) setPack("period", false); };
+document.getElementById("period").onclick = () => { setPack("period", !isOn("period")); if (isOn("period")) setPack("authentic", false); };
+document.getElementById("qol").onclick = () => setPack("qol", !isOn("qol"));
 
 function valid(i) {
   if (i === 0) return /^[A-Za-z0-9_-]{1,40}$/.test(document.getElementById("name").value) || "Use 1-40 letters, digits, - or _.";
@@ -53,7 +64,7 @@ function show() {
   if (at === 3 && !made) {
     const v = id => document.getElementById(id).value;
     document.getElementById("summary").replaceChildren(...[
-      ["Name", v("name")], ["Era", era.name], ["Game port", v("port") + " (control channel " + (+v("port") + 1000) + "), reached through the login server"], ["Accounts", "from the login server"]
+      ["Name", v("name")], ["Era", era.name + (isOn("authentic") ? (isOn("qol") ? ", Authentic T2A + QOL packs" : ", Authentic T2A pack") : isOn("period") ? ", Authentic era pack" : "")], ["Game port", v("port") + " (control channel " + (+v("port") + 1000) + "), reached through the login server"], ["Accounts", "from the login server"]
     ].map(([k, val]) => { const f = el("div", "field"); f.append(el("div", null, k), el("b", null, val)); return f; }));
   }
 }
@@ -68,7 +79,7 @@ document.getElementById("next").onclick = async () => {
   const button = document.getElementById("next");
   button.disabled = true; button.textContent = "Making it…";
   const r = await fetch("/api/new-shard", { method: "POST", headers: { "X-ClaudeUO": "1", "Content-Type": "application/json" }, body: JSON.stringify({
-    name: document.getElementById("name").value, era: era.id, port: +document.getElementById("port").value }) });
+    name: document.getElementById("name").value, era: era.id, authentic: isOn("authentic"), qol: isOn("authentic") && isOn("qol"), period: isOn("period"), port: +document.getElementById("port").value }) });
   button.disabled = false;
   if (!r.ok) { alert(`Not made: ${await r.text()}`); show(); return; }
   made = true;
@@ -82,7 +93,8 @@ getJson("/api/new-shard").then(info => {
   document.getElementById("portHint").textContent = `players connect to this; ${info.port} is free`;
   document.getElementById("eras").replaceChildren(...info.eras.map(e => {
     const d = el("div"); d.append(el("b", null, e.name), el("small", null, e.id));
-    d.onclick = () => { era = e; [...d.parentNode.children].forEach(c => c.classList.toggle("pick", c === d)); };
+    // Picking an era ticks its own pack (they can still be changed by hand).
+    d.onclick = () => { era = e; [...d.parentNode.children].forEach(c => c.classList.toggle("pick", c === d)); const t2a = /t2a/i.test(e.id); setPack("authentic", t2a); setPack("qol", t2a); setPack("period", !!e.pack); document.getElementById("periodPack").textContent = e.pack || ""; document.getElementById("periodRow").style.display = e.pack ? "" : "none"; };
     return d;
   }));
   show();

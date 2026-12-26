@@ -19,10 +19,21 @@ public partial class LesserCurePotion : BaseCurePotion
         new(Poison.Greater, 0.25)
     };
 
+    // March 2012
+    private static readonly CureLevelInfo[] _hsLevelInfo =
+    {
+        new(Poison.Lesser, 1.00),
+        new(Poison.Regular, 0.35),
+        new(Poison.Greater, 0.15),
+        new(Poison.Deadly, 0.10),
+        new(Poison.Lethal, 0.05)
+    };
+
     [Constructible]
     public LesserCurePotion() : base(PotionEffect.CureLesser)
     {
     }
 
-    public override CureLevelInfo[] LevelInfo => Core.AOS ? _aosLevelInfo : _oldLevelInfo;
+    public override CureLevelInfo[] LevelInfo =>
+        EraPacks.From(Expansion.HS) ? _hsLevelInfo : Core.AOS ? _aosLevelInfo : _oldLevelInfo;
 }

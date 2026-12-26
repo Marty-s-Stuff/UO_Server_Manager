@@ -63,10 +63,25 @@ The login server keeps running after you close the window. Closing it only close
 
 1. In the panel, click **＋ New shard**.
 2. Give it a name (letters, digits, `-` and `_`), pick its **era** (for example T2A or AOS), and keep the suggested **game port**. Click **Next** until it's made.
+   Below the eras are the **era packs** (see [Era packs](#era-packs)); picking an era switches on the ones that go with it.
 3. On your new shard's page, click **Start**.
 4. A new world is empty, so give it its towns' doors, signs, teleporters, moongates and monsters: under **World building**, click **All of the above**. It takes a few minutes, and the shard pauses while it runs.
 
 You can make more shards the same way, for example one per era. Players see them all in the shard list after they sign in, with one account for all of them.
+
+### Era packs
+
+ModernUO gives a shard the features of its era. An era pack goes further and makes it *play* like that time: skills, fighting, shops, pets, creatures and start towns.
+
+| Pack | For | What it does |
+|---|---|---|
+| **Authentic T2A** | The Second Age | plays like 1999: its skills, creatures, crafting menus and rules, moongates that follow the moons, and no Trammel |
+| **T2A QOL** | on top of Authentic T2A | small conveniences that 1999 didn't have |
+| **Authentic era pack** | Renaissance to Endless Journey | plays like one calm moment of the era you picked. The New shard page says which one, and what isn't there yet |
+
+- When you make a shard, picking an era switches its packs on. Click a switch to turn one off.
+- For a shard you already have, they're under **Shard settings** → **Era packs**, and they're **off** until you switch them on. They apply at the shard's next restart. Make a backup first, then run **Spawners** again on the shard's page to swap in the era's creatures.
+- Some dates and numbers were never written down, so a few rules are a best guess.
 
 ### Already have your own ModernUO shard?
 

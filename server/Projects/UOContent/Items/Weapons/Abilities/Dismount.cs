@@ -14,7 +14,7 @@ public class Dismount : WeaponAbility
 {
     public static readonly TimeSpan RemountDelay = TimeSpan.FromSeconds(10.0);
 
-    public override int BaseMana => 20;
+    public override int BaseMana => EraPacks.From(Expansion.HS) ? 25 : 20;
 
     public override void OnHit(Mobile attacker, Mobile defender, int damage, WorldLocation worldLocation)
     {

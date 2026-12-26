@@ -49,10 +49,10 @@ namespace Server.Mobiles
         public override string DefaultName => "a meer eternal";
 
         public override bool AutoDispel => true;
-        public override bool BardImmune => !Core.AOS;
+        public override bool BardImmune => !Core.AOS || EraPacks.Before(Expansion.SE);
         public override bool CanRummageCorpses => true;
         public override Poison PoisonImmune => Poison.Lethal;
-        public override int TreasureMapLevel => Core.AOS ? 5 : 4;
+        public override int TreasureMapLevel => Core.AOS && !EraPacks.Before(Expansion.SE) ? 5 : 4;
 
         public override bool InitialInnocent => true;
 

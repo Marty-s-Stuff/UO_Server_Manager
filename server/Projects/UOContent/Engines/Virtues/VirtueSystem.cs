@@ -225,8 +225,17 @@ public class VirtueSystem : GenericPersistence
             _ => 1052050, // You have achieved the highest path in this virtue.
         };
 
+    // With an era pack: Sacrifice, Compassion, Justice and Valor came during 2002, Honor with Samurai Empire
+    public static bool InEra(VirtueName virtue) =>
+        Core.Expansion >= (virtue == VirtueName.Honor ? Expansion.SE : Expansion.LBR) || !EraPacks.Before(Expansion.LBR);
+
     public static bool Award(PlayerMobile from, VirtueName virtue, int amount, ref bool gainedPath)
     {
+        if (!InEra(virtue))
+        {
+            return false;
+        }
+
         var virtues = from.Virtues;
 
         var current = virtues.GetValue((int)virtue);

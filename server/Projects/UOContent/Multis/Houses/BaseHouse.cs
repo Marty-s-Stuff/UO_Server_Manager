@@ -95,7 +95,7 @@ namespace Server.Multis
         }
 
         // Is new player vendor system enabled?
-        public static bool NewVendorSystem => Core.AOS;
+        public static bool NewVendorSystem => Core.AOS && !EraPacks.Before(Expansion.SE); // September 2003
 
         public static int MaxFriends => !Core.AOS ? 50 : 140;
         public static int MaxBans => !Core.AOS ? 50 : 140;

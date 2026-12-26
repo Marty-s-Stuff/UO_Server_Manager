@@ -23,11 +23,11 @@ namespace Server.Items
             base.OnHit(attacker, defender, damageBonus);
 
             if (!Core.AOS && Core.UOR && Layer == Layer.TwoHanded &&
-                attacker.Skills.Anatomy.Value / 400.0 >= Utility.RandomDouble() &&
+                RollSpecialBlow(attacker, defender) &&
                 DuelContext.AllowSpecialAbility(attacker, "Paralyzing Blow", false))
             {
                 defender.SendLocalizedMessage(1072221); // You have been hit by a paralyzing blow!
-                defender.Freeze(TimeSpan.FromSeconds(2.0));
+                defender.Freeze(TimeSpan.FromSeconds(EraPacks.Renaissance ? 4.0 : 2.0));
 
                 attacker.SendLocalizedMessage(1060163); // You deliver a paralyzing blow!
                 attacker.PlaySound(0x11C);

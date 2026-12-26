@@ -1,3 +1,5 @@
+using Server.Engines.Craft;
+using Server.Engines.Craft.T2A;
 using Server.Engines.Harvest;
 using Server.Engines.Quests.Hag;
 using Server.Items;
@@ -31,7 +33,27 @@ namespace Server.Targets
                 return;
             }
 
-            if (targeted is ICarvable carvable)
+            // With no fletcher's tools, the blade on itself is bowcraft's "make last"
+            if (EraPacks.Qol && targeted == m_Item && DefBowFletching.CraftSystem.GetContext(from)?.LastMade is { } lastMade)
+            {
+                var system = DefBowFletching.CraftSystem;
+                system.CreateItem(from, lastMade.ItemType, null, null, lastMade);
+                return;
+            }
+
+            // Bowcraft is a blade on wood, there are no fletcher's tools
+            if (EraPacks.Authentic && targeted is Log or Shaft or Feather)
+            {
+                if (((Item)targeted).IsChildOf(from.Backpack))
+                {
+                    from.SendMenu(new BowFletchingMenu(from, null));
+                }
+                else
+                {
+                    from.SendLocalizedMessage(1042001); // That must be in your pack for you to use it.
+                }
+            }
+            else if (targeted is ICarvable carvable)
             {
                 carvable.Carve(from, m_Item);
             }

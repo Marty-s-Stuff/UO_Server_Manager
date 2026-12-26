@@ -68,7 +68,7 @@ public class VirtueGump : DynamicGump
             return;
         }
 
-        if (_callbacks.TryGetValue(gumpID, out var callback))
+        if (VirtueSystem.InEra(gumpID == 107 ? VirtueName.Honor : VirtueName.Sacrifice) && _callbacks.TryGetValue(gumpID, out var callback))
         {
             callback(beholder);
         }

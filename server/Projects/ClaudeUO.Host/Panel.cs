@@ -270,7 +270,8 @@ public static class Panel
         app.MapPost("/api/new-shard", async (HttpContext context) =>
         {
             var form = JsonNode.Parse(await new StreamReader(context.Request.Body).ReadToEndAsync())!;
-            Wizard.Make(root, form["name"]!.GetValue<string>(), form["port"]!.GetValue<int>(), form["era"]!.GetValue<string>());
+            Wizard.Make(root, form["name"]!.GetValue<string>(), form["port"]!.GetValue<int>(), form["era"]!.GetValue<string>(),
+                form["authentic"]?.GetValue<bool>() ?? false, form["qol"]?.GetValue<bool>() ?? false, form["period"]?.GetValue<bool>() ?? false);
             return Results.Ok();
         });
         // Import world: a shard the owner built from ModernUO themselves, run in place (AddShard); its era is its own.
@@ -623,6 +624,7 @@ public static class Panel
                 // The shard page greys out world-building buttons that don't fit the era or its maps.
                 report["eraId"] = expansion?["Id"]?.GetValue<int>();
                 report["maps"] = expansion?["MapSelectionFlags"]?.DeepClone();
+                report["eraAuthentic"] = shard.ServerSetting("claudeuo.eraPack.authentic") == "true";
                 list.Add(report);
             }
             catch (HostException)
@@ -634,19 +636,46 @@ public static class Panel
         return list;
     }
 
-    // The settings page edits host.json plus one ModernUO setting, the autosave interval.
+    // The settings page edits host.json plus some ModernUO settings: the autosave interval and the era packs.
+    // An era without its own pack has no eraPeriod.
     private static JsonObject ReadSettings(Shard shard)
     {
         var settings = JsonNode.Parse(HostSettings.Load(shard).ToJson())!.AsObject();
         settings["saveMinutes"] = TimeSpan.TryParse(shard.ServerSetting("autosave.saveDelay"), out var delay) ? (int)delay.TotalMinutes : 5;
+        // An added shard runs its own ModernUO, which doesn't have the packs.
+        if (!shard.Added)
+        {
+            settings["eraAuthentic"] = shard.ServerSetting("claudeuo.eraPack.authentic") == "true";
+            settings["eraQol"] = shard.ServerSetting("claudeuo.eraPack.qol") == "true";
+        }
+
+        if (PeriodPack(shard) is { } pack)
+        {
+            settings["eraPeriod"] = shard.ServerSetting("claudeuo.eraPack.period") == "true";
+            settings["eraPeriodPack"] = pack;
+        }
+
         settings["defaults"] = JsonNode.Parse(new HostSettings().ToJson());
         return settings;
     }
 
-    private static void WriteSettings(string root, Shard shard, JsonObject body)
+    private static string? PeriodPack(Shard shard)
+    {
+        var era = Path.Join(shard.Folder, "Configuration", "expansion.json");
+        return !shard.Added && File.Exists(era) ? Wizard.PeriodPacks.GetValueOrDefault(JsonNode.Parse(File.ReadAllText(era))?["Id"]?.GetValue<int>() ?? 0) : null;
+    }
+
+    public static void WriteSettings(string root, Shard shard, JsonObject body)
     {
         var saveMinutes = body["saveMinutes"]?.GetValue<int>() ?? throw new HostException("missing saveMinutes");
         body.Remove("saveMinutes");
+        var authentic = body["eraAuthentic"]?.GetValue<bool>();
+        var qol = body["eraQol"]?.GetValue<bool>();
+        var period = body["eraPeriod"]?.GetValue<bool>();
+        body.Remove("eraPeriod");
+        body.Remove("eraPeriodPack");
+        body.Remove("eraAuthentic");
+        body.Remove("eraQol");
         body.Remove("defaults");
         var settings = HostSettings.Parse(body.ToJsonString());
 
@@ -726,6 +755,28 @@ public static class Panel
         if (!shard.Added && settings.DisplayName != current.DisplayName)
         {
             shard.SetServerSetting("serverListing.serverName", settings.DisplayName.Length > 0 ? settings.DisplayName : shard.Name);
+        }
+
+        if (authentic != null && !shard.Added)
+        {
+            if (authentic.Value && shard.ServerSetting("claudeuo.eraPack.authentic") != "true")
+            {
+                Wizard.ApplyAuthenticPreset(Path.Join(shard.Folder, "Configuration"));
+            }
+
+            shard.SetServerSetting("claudeuo.eraPack.authentic", authentic.Value ? "true" : "false");
+            shard.SetServerSetting("claudeuo.eraPack.qol", authentic.Value && qol == true ? "true" : "false");
+        }
+
+        if (period != null && PeriodPack(shard) != null)
+        {
+            var on = period.Value && authentic != true;
+            if (on && shard.ServerSetting("claudeuo.eraPack.period") != "true")
+            {
+                Wizard.ApplyAuthenticPreset(Path.Join(shard.Folder, "Configuration"));
+            }
+
+            shard.SetServerSetting("claudeuo.eraPack.period", on ? "true" : "false");
         }
     }
 

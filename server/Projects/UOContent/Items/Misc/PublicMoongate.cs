@@ -47,7 +47,7 @@ public partial class PublicMoongate : Item
         // Changed so criminals are not blocked by it.
         if (m.Player)
         {
-            UseGate(m);
+            Timer.StartTimer(TimeSpan.FromMilliseconds(50), () => { if (m.X == X && m.Y == Y && m.Map == Map) UseGate(m); }); // After the step ends, or the step undoes the teleport
         }
 
         return true;
@@ -84,6 +84,12 @@ public partial class PublicMoongate : Item
             return false;
         }
 
+        // Before Renaissance there was no menu: the moons picked the destination
+        if (EraPacks.Before(Expansion.UOR) && Map == Map.Felucca)
+        {
+            return UseMoonGate(m);
+        }
+
         MoongateGump.DisplayTo(m, this);
 
         if (!m.Hidden || m.AccessLevel == AccessLevel.Player)
@@ -91,6 +97,31 @@ public partial class PublicMoongate : Item
             Effects.PlaySound(m.Location, m.Map, 0x20E);
         }
 
+        return true;
+    }
+
+    // Moonglow, Magincia, Skara Brae, Trinsic, Minoc, Yew, Jhelom, Britain (indexes into PMList.Felucca)
+    private static readonly int[] _moonRing = [0, 7, 6, 5, 4, 3, 2, 1];
+
+    private bool UseMoonGate(Mobile m)
+    {
+        var entries = PMList.Felucca.Entries;
+        var here = Array.FindIndex(_moonRing, i => entries[i].Location.X == X && entries[i].Location.Y == Y);
+
+        // The era's 2-hour game-time table: 0 to 7 steps round the ring
+        Clock.GetTime(Map, X, Y, out var hours, out int minutes);
+        var time = (hours * 60 + minutes) % 120;
+        var steps = 2 * (time / 30) + (time % 30 >= 10 ? 1 : 0);
+
+        if (here < 0 || steps == 0)
+        {
+            return false;
+        }
+
+        var dest = entries[_moonRing[(here + steps) % _moonRing.Length]].Location;
+        BaseCreature.TeleportPets(m, dest, Map);
+        m.MoveToWorld(dest, Map);
+        Effects.PlaySound(dest, Map, 0x1FE);
         return true;
     }
 
@@ -191,7 +222,7 @@ public class PMList
                 new PMEntry(new Point3D(643, 2067, 5), 1012009),    // Skara Brae
                 /* Dynamic Z for Magincia to support both old and new maps. */
                 new PMEntry(new Point3D(3563, 2139, Map.Trammel.GetAverageZ(3563, 2139)), 1012010), // (New) Magincia
-                new PMEntry(new Point3D(3450, 2677, 25), 1078098)                                   // New Haven
+                .. !EraPacks.Before(Expansion.ML) ? [new PMEntry(new Point3D(3450, 2677, 25), 1078098)] : Array.Empty<PMEntry>() // New Haven, 2007
             ]
         );
 
@@ -210,7 +241,7 @@ public class PMList
                 new PMEntry(new Point3D(643, 2067, 5), 1012009),    // Skara Brae
                 /* Dynamic Z for Magincia to support both old and new maps. */
                 new PMEntry(new Point3D(3563, 2139, Map.Felucca.GetAverageZ(3563, 2139)), 1012010), // (New) Magincia
-                new PMEntry(new Point3D(2711, 2234, 0), 1019001)                                    // Buccaneer's Den
+                .. !EraPacks.BeforeThirdDawn ? [new PMEntry(new Point3D(2711, 2234, 0), 1019001)] : Array.Empty<PMEntry>() // Buccaneer's Den, March 2001
             ]
         );
 

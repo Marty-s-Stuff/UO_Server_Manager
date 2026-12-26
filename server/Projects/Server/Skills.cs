@@ -772,6 +772,12 @@ public class Skills
 
     public static bool UseSkill(Mobile from, int skillID)
     {
+        // Players cannot use skills added after the original 46
+        if (EraPacks.Before(Expansion.AOS) && from.Player && skillID > (int)SkillName.RemoveTrap)
+        {
+            return false;
+        }
+
         if (!from.CheckAlive())
         {
             return false;

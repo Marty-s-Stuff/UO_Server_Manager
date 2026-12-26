@@ -10,8 +10,8 @@ namespace Server.Items
     /// </summary>
     public class MortalStrike : WeaponAbility
     {
-        public static readonly TimeSpan PlayerDuration = TimeSpan.FromSeconds(6.0);
-        public static readonly TimeSpan NPCDuration = TimeSpan.FromSeconds(12.0);
+        public static readonly TimeSpan PlayerDuration = TimeSpan.FromSeconds(EraPacks.From(Expansion.TOL) ? 8.0 : 6.0);
+        public static readonly TimeSpan NPCDuration = TimeSpan.FromSeconds(EraPacks.From(Expansion.TOL) ? 14.0 : 12.0);
 
         private static readonly Dictionary<Mobile, TimerExecutionToken> _table = new();
 

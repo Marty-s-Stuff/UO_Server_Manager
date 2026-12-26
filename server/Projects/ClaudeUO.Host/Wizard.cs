@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
 using System.Linq;
@@ -18,6 +19,21 @@ public static class Wizard
 {
     // Expansion order in Data/expansions.json (ModernUO's Expansion enum).
     private static readonly string[] _eras = ["None", "T2A", "UOR", "UOTD", "LBR", "AOS", "SE", "ML", "SA", "HS", "TOL", "EJ"];
+
+    /// <summary>What the Authentic era pack (claudeuo.eraPack.period) does, by expansion Id; an era that isn't here has no pack.</summary>
+    public static readonly Dictionary<int, string> PeriodPacks = new()
+    {
+        [2] = "plays like February 2001: its rules for fighting, spells, skills, pets and shops, with no bulk orders, colored leather, pet slots or New Haven",
+        [3] = "plays like November 2001: smith orders but no tailor orders, colored leather, pet slots, plants or virtues; power hour is on",
+        [4] = "plays like December 2002: 49 skills, 80 starting stat points, the first four virtues, and no aquariums or New Haven",
+        [5] = "plays like spring 2003: starts in Umbra or the old towns, guards that attack murderers, 750 gold insurance, old player vendors, and no paragons or rental contracts",
+        [6] = "plays like June 2005: samurai and ninja start in their own halls, murderers are free only in Felucca's towns, and there are no buff icons or 2005 lands",
+        [7] = "plays like the end of 2007: New Haven with its own shopkeepers, and murderers are free only in Felucca's towns",
+        [8] = "plays like August 2010: no Sea Market, richer treasure chests, more stable room and the older Poison. Imbuing, the big bosses and many Ter Mur creatures don't exist here yet",
+        [9] = "plays like February 2015 in its rules: 720 skill points for everyone, the 2013 mana costs and the weaker cure potions. New ships, cannons, arenas and the rebuilt dungeons don't exist here yet",
+        [10] = "plays like October 2017 in its rules: High Seas' rules, easier special moves and more stable room. The Valley of Eodon is empty, and masteries and pet training don't exist here yet",
+        [11] = "plays like December 2018 in its rules, close to Time of Legends. Free account limits, the Town Cryer newspaper and the Khaldun story aren't here"
+    };
 
     // Not part of a build: per-shard data that a new shard must not inherit.
     internal static readonly string[] NotBuild =
@@ -71,7 +87,7 @@ public static class Wizard
         var list = new JsonArray();
         for (var i = 0; i < _eras.Length; i++)
         {
-            list.Add(new JsonObject { ["id"] = _eras[i], ["name"] = expansions[i]!["Name"]!.GetValue<string>() });
+            list.Add(new JsonObject { ["id"] = _eras[i], ["name"] = expansions[i]!["Name"]!.GetValue<string>(), ["pack"] = PeriodPacks.GetValueOrDefault(i) });
         }
 
         return list;
@@ -96,10 +112,46 @@ public static class Wizard
         throw new HostException("no free port between 2795 and 2899");
     }
 
+    /// <summary>
+    /// The settings that go with the Authentic packs: no buff icons before Mondain's Legacy, no veteran rewards
+    /// before Third Dawn (they came in July 2001), and for the T2A era no Trammel (T2A had one Britannia). Applied when the pack is switched on; switching it off
+    /// leaves them, as they may have been set by hand.
+    /// </summary>
+    public static void ApplyAuthenticPreset(string config)
+    {
+        var options = new JsonSerializerOptions { WriteIndented = true };
+        var configFile = Path.Join(config, "modernuo.json");
+        var json = JsonNode.Parse(File.ReadAllText(configFile))!.AsObject();
+        var settings = json["settings"] as JsonObject ?? new JsonObject();
+        var eraFile = Path.Join(config, "expansion.json");
+        var era = JsonNode.Parse(File.ReadAllText(eraFile))!.AsObject();
+        if (era["Id"]?.GetValue<int>() < 7)
+        {
+            settings["buffIcons.enable"] = "False"; // they came in May 2006
+        }
+
+        if (era["Id"]?.GetValue<int>() < 3)
+        {
+            settings["vetRewards.enable"] = "False";
+        }
+
+        json["settings"] = settings;
+        File.WriteAllText(configFile, json.ToJsonString(options));
+
+        if (era["Id"]?.GetValue<int>() == 1 && era["MapSelectionFlags"] is JsonObject maps)
+        {
+            maps["Trammel"] = false;
+            File.WriteAllText(eraFile, era.ToJsonString(options));
+        }
+    }
+
     /// <summary>Makes the shard folder. Its accounts come from the login server, made on first entry.</summary>
-    public static void Make(string root, string name, int port, string era)
+    /// <param name="authentic">The Authentic T2A era pack (claudeuo.eraPack.authentic), and on top of it the QOL pack.</param>
+    /// <param name="period">The Authentic era pack (claudeuo.eraPack.period), for the eras in PeriodPacks.</param>
+    public static void Make(string root, string name, int port, string era, bool authentic = false, bool qol = false, bool period = false)
     {
         var eraIndex = Array.FindIndex(_eras, e => e.Equals(era, StringComparison.OrdinalIgnoreCase));
+        period &= PeriodPacks.ContainsKey(eraIndex);
         if (eraIndex < 0)
         {
             throw new HostException($"unknown era {era}; use one of: {string.Join(", ", _eras)}");
@@ -157,7 +209,10 @@ public static class Wizard
                 // several shards on one PC set each other off
                 ["server.lateWakeThreshold"] = "1000000",
                 // Looks up this machine's public address online, for a server list only the login server sends
-                ["serverListing.autoDetect"] = "False"
+                ["serverListing.autoDetect"] = "False",
+                ["claudeuo.eraPack.authentic"] = authentic ? "true" : "false",
+                ["claudeuo.eraPack.qol"] = authentic && qol ? "true" : "false",
+                ["claudeuo.eraPack.period"] = period && !authentic ? "true" : "false"
             }
         }.ToJsonString(options));
 
@@ -171,6 +226,11 @@ public static class Wizard
         }
 
         File.WriteAllText(Path.Join(config, "expansion.json"), expansion.ToJsonString(options));
+        if (authentic || period)
+        {
+            ApplyAuthenticPreset(config);
+        }
+
         WritePlaceholderAccount(config);
 
         HostSettings.Load(new Shard(root, name));

@@ -5,7 +5,10 @@ namespace Server.Items;
 
 public class ForceOfNature : WeaponAbility
 {
-    public override int BaseMana => Core.SA ? 35 : 40;
+    // April 2013
+    private static bool Reworked => Core.SA && !EraPacks.Before(Expansion.HS);
+
+    public override int BaseMana => Reworked ? 35 : 40;
 
     public override void OnHit(Mobile attacker, Mobile defender, int damage, WorldLocation worldLocation)
     {
@@ -25,9 +28,9 @@ public class ForceOfNature : WeaponAbility
         defender.FixedParticles(0x36CB, 1, 9, 9911, 67, 5, EffectLayer.Head);
         defender.FixedParticles(0x374A, 1, 17, 9502, 1108, 4, (EffectLayer)255);
 
-        if (Core.SA)
+        if (Reworked)
         {
-            AOS.Damage(defender, attacker, Utility.Random(15, 20), false, 0, 0, 0, 0, 0, 0, 100);
+            AOS.Damage(EraPacks.From(Expansion.HS) ? attacker : defender, attacker, Utility.Random(15, 20), false, 0, 0, 0, 0, 0, 0, 100);
         }
 
         var t = new ForceOfNatureTimer(attacker, defender);
@@ -53,7 +56,7 @@ public class ForceOfNature : WeaponAbility
             return;
         }
 
-        if (Core.SA)
+        if (Reworked)
         {
             OnHitSA(t);
         }
@@ -101,7 +104,7 @@ public class ForceOfNature : WeaponAbility
             return 1.0;
         }
 
-        if (Core.SA)
+        if (Reworked)
         {
             var bonus = Math.Min(100, Math.Max(50, from.Str - 50));
             return (100.0 + bonus) / 100.0;
@@ -118,7 +121,7 @@ public class ForceOfNature : WeaponAbility
         public DateTime LastHit { get; set; }
 
         public ForceOfNatureTimer(Mobile from, Mobile target)
-            : base(TimeSpan.FromSeconds(Core.SA ? 10 : 360))
+            : base(TimeSpan.FromSeconds(Reworked ? 10 : 360))
         {
             Target = target;
             From = from;
@@ -128,7 +131,7 @@ public class ForceOfNature : WeaponAbility
 
         protected override void OnTick()
         {
-            if (!Core.SA || !From.Alive || !Target.Alive || Target.Map != From.Map ||
+            if (!Reworked || !From.Alive || !Target.Alive || Target.Map != From.Map ||
                 Target.GetDistanceToSqrt(From.Location) > 10 || LastHit + TimeSpan.FromSeconds(20) < Core.Now)
             {
                 Remove(From);

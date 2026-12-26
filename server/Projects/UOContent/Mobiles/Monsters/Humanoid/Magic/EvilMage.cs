@@ -59,7 +59,7 @@ namespace Server.Mobiles
         public override bool CanRummageCorpses => true;
         public override bool AlwaysMurderer => true;
         public override int Meat => 1;
-        public override int TreasureMapLevel => Core.AOS ? 1 : 0;
+        public override int TreasureMapLevel => Core.AOS && !EraPacks.Before(Expansion.SE) ? 1 : 0;
 
         public override void GenerateLoot()
         {

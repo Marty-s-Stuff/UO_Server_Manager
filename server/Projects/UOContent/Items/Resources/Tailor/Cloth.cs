@@ -37,7 +37,23 @@ public partial class Cloth : Item, IScissorable, IDyable, ICommodity
             return false;
         }
 
-        ScissorHelper(from, new Bandage(), 1);
+        if (!EraPacks.BeforeThirdDawn)
+        {
+            ScissorHelper(from, new Bandage(), 1);
+            return true;
+        }
+
+        // In 1999 each snip made one bandage; cutting whole stacks came in Publish 11 (March 2001)
+        var bandage = new Bandage { Hue = Hue };
+        var pack = Parent as Container;
+        var loc = GetWorldLocation();
+        var map = Map;
+        Consume(1);
+
+        if (pack?.TryDropItem(from, bandage, false) != true)
+        {
+            bandage.MoveToWorld(loc, map);
+        }
 
         return true;
     }

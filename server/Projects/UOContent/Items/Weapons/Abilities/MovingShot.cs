@@ -6,7 +6,7 @@ namespace Server.Items
     /// </summary>
     public class MovingShot : WeaponAbility
     {
-        public override int BaseMana => 15;
+        public override int BaseMana => EraPacks.From(Expansion.HS) ? 20 : 15;
         public override int AccuracyBonus => -25;
 
         public override bool ValidatesDuringHit => false;

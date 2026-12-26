@@ -145,6 +145,14 @@ public static partial class CharacterCreation
                 return [..NewHavenStartingCities, ..TrammelStartingCities, ..StartingCitiesSA];
             }
 
+            if (EraPacks.Before(Expansion.ML))
+            {
+                CityInfo[] cities = [NewHavenStartingCities[1], ..TrammelStartingCities]; // New Haven came in 2007: only its Britain
+                return availableMaps.Includes(MapSelectionFlags.Malas)
+                    ? [..cities, new("Umbra", "Mardoth's Tower", 2114, 1301, -50, Map.Malas)]
+                    : cities;
+            }
+
             return [..NewHavenStartingCities, ..TrammelStartingCities];
         }
 
@@ -173,7 +181,7 @@ public static partial class CharacterCreation
         }
 
         m.PackItem(new RedBook("a book", m.Name, 20, true));
-        m.PackItem(new Gold(1000)); // Starting gold can be customized here
+        m.PackItem(new Gold(EraPacks.Authentic ? 100 : 1000)); // 1999 amount; OSI raised it to 1000 in Publish 7 (Sept 2000)
         m.PackItem(new Dagger());
         m.PackItem(new Candle());
     }
@@ -254,7 +262,10 @@ public static partial class CharacterCreation
                 }
             }
 
-            SetStats(newChar, state, profession?.Stats ?? args.Stats);
+            // Presets use the era's stats, not the newer ones the client's data holds (2 is Mage)
+            byte[] stats = !EraPacks.BeforeThirdDawn ? profession?.Stats ?? args.Stats :
+                profession == null ? args.Stats : profession.ID == 2 ? [35, 10, 20] : [45, 10, 10];
+            SetStats(newChar, state, stats);
             var skills = GetStartingSkills(args, profession, out var isEraTemplate);
             SetSkills(newChar, skills, isEraTemplate, !HasProfessionKit(profession));
             GiveProfessionItems(newChar, profession, args.ShirtHue, args.PantsHue);
@@ -332,11 +343,18 @@ public static partial class CharacterCreation
 
     private static void SetStats(Mobile m, NetState state, byte[] stats)
     {
-        var maxStats = state.NewCharacterCreation ? 90 : 80;
+        var maxStats = EraPacks.BeforeThirdDawn ? 65 : state.NewCharacterCreation && !EraPacks.Before(Expansion.HS) ? 90 : 80; // 65 is The Second Age starting total
 
-        var str = stats[0];
-        var dex = stats[1];
-        var intel = stats[2];
+        int str = stats[0], dex = stats[1], intel = stats[2];
+
+        // Newer clients always hand out 90 points: keep the player's proportions within the era's total
+        var extra = str + dex + intel - 30;
+        if (EraPacks.Before(Expansion.HS) && extra > maxStats - 30 && str >= 10 && dex >= 10 && intel >= 10)
+        {
+            dex = 10 + (dex - 10) * (maxStats - 30) / extra;
+            intel = 10 + (intel - 10) * (maxStats - 30) / extra;
+            str = maxStats - dex - intel;
+        }
 
         if (str is < 10 or > 60 || dex is < 10 or > 60 || intel is < 10 or > 60 || str + dex + intel != maxStats)
         {

@@ -4142,12 +4142,30 @@ namespace Server.Gumps
             {
                 InvokeCommand($"GenerateSpawners Data/Spawns/{folder}/trammel/**.json");
                 InvokeCommand("GenerateSpawners Data/Spawns/shared/trammel/**.json");
+                if (!Core.LBR)
+                {
+                    InvokeCommand("GenerateSpawners Data/Spawns/t2a/trammel/**.json");
+                }
+
+                if (Core.ML && !Core.SA && !TileMatrix.Pre6000ClientSupport) // Haven after April 2007
+                {
+                    InvokeCommand("GenerateSpawners Data/Spawns/ml/trammel/**.json");
+                }
             }
 
             if (availableMaps.Includes(MapSelectionFlags.Felucca))
             {
                 InvokeCommand($"GenerateSpawners Data/Spawns/{folder}/felucca/**.json");
-                InvokeCommand("GenerateSpawners Data/Spawns/shared/felucca/**.json");
+
+                foreach (var path in EraPacks.SharedFeluccaSpawnPaths())
+                {
+                    InvokeCommand($"GenerateSpawners {path}");
+                }
+            }
+
+            if (EraPacks.Any)
+            {
+                InvokeCommand("EraCleanup");
             }
         }
 

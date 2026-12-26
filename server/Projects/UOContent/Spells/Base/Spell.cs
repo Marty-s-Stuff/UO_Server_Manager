@@ -87,6 +87,13 @@ namespace Server.Spells
             // Confirm: Monsters and pets cannot be disturbed.
             if (Caster.Player && IsCasting)
             {
+                // 1999: only a chance, from damage taken and Magery (no formula was published). Curses deal no damage and still break.
+                if (EraPacks.Authentic && Caster is PlayerMobile { HurtAmount: > 0 } pm &&
+                    Utility.Random(pm.HurtAmount + (int)(pm.Skills.Magery.Value / 5)) >= pm.HurtAmount)
+                {
+                    return;
+                }
+
                 var hasProtection = ProtectionSpell.Registry.TryGetValue(Caster, out var d);
                 if (!hasProtection || d < 1000 && d < Utility.Random(1000))
                 {
@@ -230,9 +237,10 @@ namespace Server.Spells
             {
                 var sdiBonus = AosAttributes.GetValue(Caster, AosAttribute.SpellDamage);
                 // PvP spell damage increase cap of 15% from an item's magic property
-                if (playerVsPlayer && sdiBonus > 15)
+                var sdiCap = EraPacks.From(Expansion.TOL) ? 20 : 15;
+                if (playerVsPlayer && sdiBonus > sdiCap)
                 {
-                    sdiBonus = 15;
+                    sdiBonus = sdiCap;
                 }
 
                 damageBonus += sdiBonus;
@@ -524,6 +532,17 @@ namespace Server.Spells
                     if (Caster.Spell == null && Caster.CheckSpellCast(this) && CheckCast() &&
                         Caster.Region.OnBeginSpellCast(Caster, this))
                     {
+                        // Publish 5 to 13: the book goes into the hand, the weapon away
+                        if (EraPacks.Renaissance && Caster.Player && Scroll == null && ClearHandsOnCast)
+                        {
+                            Caster.ClearHands();
+
+                            if (Spellbook.FindRegular(Caster) is { } book && book.Parent != Caster)
+                            {
+                                Caster.EquipItem(book);
+                            }
+                        }
+
                         State = SpellState.Casting;
                         Caster.Spell = this;
 

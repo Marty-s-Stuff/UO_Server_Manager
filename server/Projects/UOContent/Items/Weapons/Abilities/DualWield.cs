@@ -10,7 +10,7 @@ namespace Server.Items
     {
         public static Dictionary<Mobile, DualWieldTimer> Registry { get; } = new();
 
-        public override int BaseMana => 30;
+        public override int BaseMana => EraPacks.From(Expansion.HS) ? 20 : 30;
 
         public override bool RequiresSecondarySkill(Mobile from) => true;
         public override SkillName GetSecondarySkillName(Mobile from) => SkillName.Ninjitsu;

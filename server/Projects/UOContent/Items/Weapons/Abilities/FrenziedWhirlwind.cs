@@ -9,7 +9,7 @@ namespace Server.Items
     /// </summary>
     public class FrenziedWhirlwind : WeaponAbility
     {
-        public override int BaseMana => 30;
+        public override int BaseMana => EraPacks.From(Expansion.HS) ? 20 : 30;
 
         public static Dictionary<Mobile, FrenziedWirlwindTimer> Registry { get; } = new();
         public override bool RequiresTactics(Mobile from) => false;

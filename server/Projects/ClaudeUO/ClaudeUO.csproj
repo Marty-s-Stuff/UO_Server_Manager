@@ -8,8 +8,8 @@
         <OutDir>..\..\Distribution\Assemblies</OutDir>
         <PublishDir>..\..\Distribution\Assemblies</PublishDir>
         <Configurations>Debug;Release;Analyze</Configurations>
-        <!-- A ModernUO without UOSM's Mobile.NoClientMessage hook (-p:NoClientMessageHook=false) -->
-        <DefineConstants Condition="'$(NoClientMessageHook)' == 'false'">$(DefineConstants);NO_CLIENT_MESSAGE_HOOK</DefineConstants>
+        <!-- A plain ModernUO, without UOSM's Mobile.NoClientMessage hook or EraPacks (-p:NoClientMessageHook=false) -->
+        <DefineConstants Condition="'$(NoClientMessageHook)' == 'false'">$(DefineConstants);NO_CLIENT_MESSAGE_HOOK;PLAIN_MODERNUO</DefineConstants>
         <!-- Its build files go elsewhere (Wizard.Add), so keep the normal build's obj and bin out of the sources -->
         <DefaultItemExcludes Condition="'$(ModernUOFolder)' != ''">$(DefaultItemExcludes);obj/**;bin/**</DefaultItemExcludes>
     </PropertyGroup>

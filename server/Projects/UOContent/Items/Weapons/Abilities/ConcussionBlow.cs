@@ -8,7 +8,7 @@ namespace Server.Items
     /// </summary>
     public class ConcussionBlow : WeaponAbility
     {
-        public override int BaseMana => 25;
+        public override int BaseMana => EraPacks.From(Expansion.HS) ? 20 : 25;
 
         public override bool OnBeforeDamage(Mobile attacker, Mobile defender)
         {

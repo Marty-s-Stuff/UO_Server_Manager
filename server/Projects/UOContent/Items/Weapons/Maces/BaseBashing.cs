@@ -30,7 +30,7 @@ namespace Server.Items
 
             if (!Core.AOS && Core.UOR && (attacker.Player || attacker.Body.IsHuman) && Layer == Layer.TwoHanded &&
                 attacker.Skills.Anatomy.Value >= 80 &&
-                attacker.Skills.Anatomy.Value / 400.0 >= Utility.RandomDouble() &&
+                RollSpecialBlow(attacker, attacker.Combatant) &&
                 DuelContext.AllowSpecialAbility(attacker, "Crushing Blow", false))
             {
                 damage *= 1.5;

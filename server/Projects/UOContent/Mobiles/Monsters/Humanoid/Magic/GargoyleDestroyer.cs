@@ -51,7 +51,7 @@ namespace Server.Mobiles
         public override string CorpseName => "a gargoyle corpse";
         public override string DefaultName => "a gargoyle destroyer";
 
-        public override bool BardImmune => !Core.AOS;
+        public override bool BardImmune => !Core.AOS || EraPacks.Before(Expansion.SE);
         public override int Meat => 1;
         public override bool CanFly => true;
 

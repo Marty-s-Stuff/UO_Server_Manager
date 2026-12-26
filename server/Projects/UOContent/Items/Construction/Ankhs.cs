@@ -1,3 +1,4 @@
+using System;
 using ModernUO.Serialization;
 using Server.Collections;
 using Server.ContextMenus;
@@ -45,6 +46,20 @@ namespace Server.Items
             else
             {
                 m.SendLocalizedMessage(502391); // Thou can not be resurrected there!
+            }
+        }
+
+        private static readonly string[] _mantras = ["ahm", "mu", "ra", "beh", "cah", "summ", "om", "lum"];
+
+        // "A mantra spoken at a shrine will unlock it again"
+        public static void HearMantra(SpeechEventArgs e, Item item)
+        {
+            if (!e.Handled && e.Mobile is PlayerMobile { KarmaLocked: true } pm && pm.InRange(item.GetWorldLocation(), 3) &&
+                Array.Exists(e.Speech.ToLowerInvariant().Split(' ', '.', '!'), word => Array.IndexOf(_mantras, word) >= 0))
+            {
+                e.Handled = true;
+                pm.KarmaLocked = false;
+                pm.SendLocalizedMessage(1060191); // Your karma has been unlocked. Your karma can be raised again.
             }
         }
 
@@ -121,6 +136,10 @@ namespace Server.Items
         }
 
         public override bool HandlesOnMovement => true; // Tell the core that we implement OnMovement
+
+        public override bool HandlesOnSpeech => EraPacks.Renaissance;
+
+        public override void OnSpeech(SpeechEventArgs e) => Ankhs.HearMantra(e, this);
 
         [Hue]
         [CommandProperty(AccessLevel.GameMaster)]
@@ -268,6 +287,10 @@ namespace Server.Items
         }
 
         public override bool HandlesOnMovement => true; // Tell the core that we implement OnMovement
+
+        public override bool HandlesOnSpeech => EraPacks.Renaissance;
+
+        public override void OnSpeech(SpeechEventArgs e) => Ankhs.HearMantra(e, this);
 
         [Hue]
         [CommandProperty(AccessLevel.GameMaster)]

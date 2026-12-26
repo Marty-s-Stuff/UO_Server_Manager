@@ -10,7 +10,7 @@ namespace Server.Items
     {
         private static readonly Dictionary<Mobile, InternalTimer> _table = new();
 
-        public override int BaseMana => 30;
+        public override int BaseMana => EraPacks.From(Expansion.HS) ? 20 : 30;
         public override bool RequiresSecondarySkill(Mobile from) => true;
 
         public override void OnHit(Mobile attacker, Mobile defender, int damage, WorldLocation worldLocation)

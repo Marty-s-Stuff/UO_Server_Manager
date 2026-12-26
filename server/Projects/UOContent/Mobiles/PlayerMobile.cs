@@ -1126,7 +1126,7 @@ namespace Server.Mobiles
 
             var max = base.GetMaxResistance(type);
 
-            if (type != ResistanceType.Physical && CurseSpell.UnderEffect(this))
+            if (type != ResistanceType.Physical && !EraPacks.Before(Expansion.SE) && CurseSpell.UnderEffect(this))
             {
                 max -= 10;
             }
@@ -1200,7 +1200,11 @@ namespace Server.Mobiles
             var magicResist = (int)(Skills.MagicResist.Value * 10);
             int min;
 
-            if (magicResist >= 1000)
+            if (EraPacks.Before(Expansion.SE))
+            {
+                min = int.MinValue; // the skill raised resistances from May 2003
+            }
+            else if (magicResist >= 1000)
             {
                 min = 40 + (magicResist - 1000) / 50;
             }
@@ -2373,6 +2377,9 @@ namespace Server.Mobiles
             base.OnBeneficialAction(target, isCriminal);
         }
 
+        // The spell's hurt check runs inside Damage() and is not given the amount
+        public int HurtAmount { get; private set; }
+
         public override void OnDamage(int amount, Mobile from, bool willKill)
         {
             int disruptThreshold;
@@ -2652,7 +2659,9 @@ namespace Server.Mobiles
 
         public override void DoSpeech(string text, int[] keywords, MessageType type, int hue)
         {
-            if (Guilds.Guild.NewGuildSystem && type is MessageType.Guild or MessageType.Alliance)
+            // Guild talk ("\" in the client) reaches every guildmate online, even before the 2004 guild system;
+            // alliance talk still needs that system
+            if (EraPacks.Qol && type == MessageType.Guild || Guilds.Guild.NewGuildSystem && type is MessageType.Guild or MessageType.Alliance)
             {
                 if (Guild is not Guild g)
                 {
@@ -2747,7 +2756,9 @@ namespace Server.Mobiles
                 }
             }
 
+            HurtAmount = (int)(amount * damageBonus);
             base.Damage((int)(amount * damageBonus), from, informMount);
+            HurtAmount = 0;
 
             // If the blood oath caster will die then damage is not reflected back to the attacker
             if (hasBloodOath && Alive && !Deleted && !IsDeadBondedPet)

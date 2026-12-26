@@ -166,7 +166,7 @@ public static class Paragon
 
     public static bool CheckConvert(BaseCreature bc, Point3D location, Map m)
     {
-        if (!Core.AOS)
+        if (!Core.AOS || EraPacks.Before(Expansion.SE)) // September 2004
         {
             return false;
         }
@@ -195,7 +195,7 @@ public static class Paragon
 
     public static bool CheckArtifactChance(Mobile m, BaseCreature bc)
     {
-        if (!Core.AOS)
+        if (!Core.AOS || EraPacks.Before(Expansion.SE)) // September 2004
         {
             return false;
         }

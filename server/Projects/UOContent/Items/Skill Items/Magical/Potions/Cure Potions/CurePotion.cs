@@ -22,10 +22,21 @@ public partial class CurePotion : BaseCurePotion
         new(Poison.Lethal, 0.25)
     };
 
+    // March 2012
+    private static readonly CureLevelInfo[] _hsLevelInfo =
+    {
+        new(Poison.Lesser, 1.00),
+        new(Poison.Regular, 0.95),
+        new(Poison.Greater, 0.45),
+        new(Poison.Deadly, 0.25),
+        new(Poison.Lethal, 0.15)
+    };
+
     [Constructible]
     public CurePotion() : base(PotionEffect.Cure)
     {
     }
 
-    public override CureLevelInfo[] LevelInfo => Core.AOS ? _aosLevelInfo : _oldLevelInfo;
+    public override CureLevelInfo[] LevelInfo =>
+        EraPacks.From(Expansion.HS) ? _hsLevelInfo : Core.AOS ? _aosLevelInfo : _oldLevelInfo;
 }

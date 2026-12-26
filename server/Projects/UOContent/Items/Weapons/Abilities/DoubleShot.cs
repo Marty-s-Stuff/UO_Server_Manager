@@ -5,7 +5,7 @@ namespace Server.Items
     /// </summary>
     public class DoubleShot : WeaponAbility
     {
-        public override int BaseMana => 30;
+        public override int BaseMana => EraPacks.From(Expansion.HS) ? 35 : 30;
 
         public override bool RequiresTactics(Mobile from) => false;
         public override bool RequiresSecondarySkill(Mobile from) => true;

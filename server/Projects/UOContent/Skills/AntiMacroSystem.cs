@@ -95,7 +95,7 @@ public static class AntiMacroSystem
             {
                 Enabled = false,
                 Allowance = 3,
-                LocationSize = 5,
+                LocationSize = EraPacks.Authentic ? 8 : 5, // players of the era describe 8x8 areas
                 Expire = TimeSpan.FromMinutes(5.0),
                 SkillsThatUseAntiMacro = new BitArray(_antiMacroSkillDefaults)
             };

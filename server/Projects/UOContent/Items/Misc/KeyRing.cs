@@ -16,9 +16,16 @@ public partial class KeyRing : Item
     public KeyRing() : base(0x1011)
     {
         _keys = new List<Key>();
+        if (EraPacks.Qol)
+        {
+            LootType = LootType.Blessed; // Shows "blessed" on new rings
+        }
     }
 
     public override double DefaultWeight => 1.0;
+
+    // A keyring and its keys always stay with you on death, including rings made before this rule
+    public override bool CheckBlessed(Mobile m) => EraPacks.Qol || base.CheckBlessed(m);
 
     public override bool OnDragDrop(Mobile from, Item dropped)
     {

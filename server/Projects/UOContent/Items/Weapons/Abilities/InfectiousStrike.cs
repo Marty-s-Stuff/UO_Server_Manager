@@ -17,7 +17,7 @@ namespace Server.Items
     /// </summary>
     public class InfectiousStrike : WeaponAbility
     {
-        public override int BaseMana => 15;
+        public override int BaseMana => EraPacks.From(Expansion.HS) ? 20 : 15;
 
         public override bool RequiresTactics(Mobile from) => false;
 

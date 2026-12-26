@@ -54,7 +54,7 @@ namespace Server.Mobiles
         public override string DefaultName => "an exodus overseer";
 
         public override bool AutoDispel => true;
-        public override bool BardImmune => !Core.AOS;
+        public override bool BardImmune => !Core.AOS || EraPacks.Before(Expansion.SE);
         public override Poison PoisonImmune => Poison.Lethal;
 
         public override void GenerateLoot()

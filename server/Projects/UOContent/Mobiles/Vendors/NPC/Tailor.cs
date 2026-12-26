@@ -54,7 +54,8 @@ namespace Server.Mobiles
 
         public override bool IsValidBulkOrder(Item item) => item is SmallTailorBOD or LargeTailorBOD;
 
-        public override bool SupportsBulkOrders(Mobile from) => from is PlayerMobile && from.Skills.Tailoring.Base > 0;
+        public override bool SupportsBulkOrders(Mobile from) =>
+            !EraPacks.Before(Expansion.LBR) && from is PlayerMobile && from.Skills.Tailoring.Base > 0; // July 2002
 
         public override TimeSpan GetNextBulkOrder(Mobile from)
         {

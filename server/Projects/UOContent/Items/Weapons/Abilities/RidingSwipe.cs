@@ -10,7 +10,7 @@ namespace Server.Items
     /// </summary>
     public class RidingSwipe : WeaponAbility
     {
-        public override int BaseMana => 30;
+        public override int BaseMana => EraPacks.From(Expansion.HS) ? 25 : 30;
 
         public override bool RequiresSE => true;
         public override bool RequiresSecondarySkill(Mobile from) => true;

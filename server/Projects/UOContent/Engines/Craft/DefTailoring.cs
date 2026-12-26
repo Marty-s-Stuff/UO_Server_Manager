@@ -126,7 +126,7 @@ public class DefTailoring : CraftSystem
         AddCraft(typeof(TricorneHat), 1011375, 1025915, 6.2, 31.2, typeof(Cloth), 1044286, 12, 1044287);
         AddCraft(typeof(JesterHat), 1011375, 1025916, 7.2, 32.2, typeof(Cloth), 1044286, 15, 1044287);
 
-        if (Core.AOS)
+        if (Core.AOS && !EraPacks.Before(Expansion.SE)) // May 2003
         {
             AddCraft(typeof(FlowerGarland), 1011375, 1028965, 10.0, 35.0, typeof(Cloth), 1044286, 5, 1044287);
         }
@@ -151,7 +151,7 @@ public class DefTailoring : CraftSystem
         AddCraft(typeof(Robe), 1015269, 1027939, 53.9, 78.9, typeof(Cloth), 1044286, 16, 1044287);
         AddCraft(typeof(JesterSuit), 1015269, 1028095, 8.2, 33.2, typeof(Cloth), 1044286, 24, 1044287);
 
-        if (Core.AOS)
+        if (Core.AOS && !EraPacks.Before(Expansion.SE)) // May 2003
         {
             AddCraft(typeof(FurCape), 1015269, 1028969, 35.0, 60.0, typeof(Cloth), 1044286, 13, 1044287);
             AddCraft(typeof(GildedDress), 1015269, 1028973, 37.5, 62.5, typeof(Cloth), 1044286, 16, 1044287);
@@ -189,7 +189,7 @@ public class DefTailoring : CraftSystem
         AddCraft(typeof(Kilt), 1015279, 1025431, 20.7, 45.7, typeof(Cloth), 1044286, 8, 1044287);
         AddCraft(typeof(Skirt), 1015279, 1025398, 29.0, 54.0, typeof(Cloth), 1044286, 10, 1044287);
 
-        if (Core.AOS)
+        if (Core.AOS && !EraPacks.Before(Expansion.SE)) // May 2003
         {
             AddCraft(typeof(FurSarong), 1015279, 1028971, 35.0, 60.0, typeof(Cloth), 1044286, 12, 1044287);
         }
@@ -351,7 +351,7 @@ public class DefTailoring : CraftSystem
             SetNeededExpansion(index, Expansion.SE);
         }
 
-        if (Core.AOS)
+        if (Core.AOS && !EraPacks.Before(Expansion.SE)) // May 2003
         {
             AddCraft(typeof(FurBoots), 1015288, 1028967, 50.0, 75.0, typeof(Cloth), 1044286, 12, 1044287);
         }

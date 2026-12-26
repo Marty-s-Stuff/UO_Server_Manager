@@ -100,7 +100,7 @@ namespace Server.Mobiles
         public override bool AutoDispel => !Controlled;
         public override bool BleedImmune => true;
 
-        public override bool BardImmune => !Core.AOS || Controlled;
+        public override bool BardImmune => !Core.AOS || EraPacks.Before(Expansion.SE) || Controlled;
         public override Poison PoisonImmune => Poison.Lethal;
 
         private static MonsterAbility[] _abilities = { MonsterAbilities.ColossalBlow };

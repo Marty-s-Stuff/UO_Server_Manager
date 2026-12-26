@@ -55,7 +55,7 @@ namespace Server.Mobiles
         public override string DefaultName => "a blackthorn juggernaut";
 
         public override bool AlwaysMurderer => true;
-        public override bool BardImmune => !Core.AOS;
+        public override bool BardImmune => !Core.AOS || EraPacks.Before(Expansion.SE);
         public override bool BleedImmune => true;
         public override Poison PoisonImmune => Poison.Lethal;
         public override int Meat => 1;

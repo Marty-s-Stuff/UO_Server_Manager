@@ -113,6 +113,7 @@ public static class SkillCheck
         }
 
         var success = chance >= Utility.RandomDouble();
+        var before = skill.BaseFixedPoint;
 
         var region = from.Region;
         if (from.Alive && region.AllowGain(from, skill, amObj))
@@ -142,6 +143,11 @@ public static class SkillCheck
                     gc *= 2;
                 }
 
+                if ((EraPacks.Renaissance || EraPacks.ThirdDawn) && from is PlayerMobile player && InPowerHour(player))
+                {
+                    gc *= 2;
+                }
+
                 if (gc >= Utility.RandomDouble())
                 {
                     Gain(from, skill);
@@ -149,13 +155,39 @@ public static class SkillCheck
             }
 
             // Gain one stat per 10 minutes, regardless of whether you gain in the skill
-            if (!_usePub45StatGain && success)
+            // (Renaissance pack, Publish 4 to 13: only together with a gain in the skill)
+            if (!_usePub45StatGain && (EraPacks.Renaissance ? skill.BaseFixedPoint > before : success))
             {
                 LegacyGain(from, skill.Info);
             }
         }
 
         return success;
+    }
+
+    // Publish 4: skills rise faster in the first hour played each day. By how much was not told, twice is our choice.
+    // Kept on the account as "day end". Publish 13, August 2001: again 24 hours after it last began, not each new day.
+    private static bool InPowerHour(PlayerMobile pm)
+    {
+        if (pm.Account is not Accounting.Account account)
+        {
+            return false;
+        }
+
+        var tag = $"PowerHour {pm.Serial}";
+        var today = Core.Now.ToLocalTime().ToString("yyyyMMdd");
+        var kept = account.GetTag(tag)?.Split(' ');
+
+        if (EraPacks.ThirdDawn && kept != null
+                ? Core.Now.Ticks >= long.Parse(kept[1]) + TimeSpan.FromHours(23).Ticks
+                : kept?[0] != today)
+        {
+            account.SetTag(tag, $"{today} {(Core.Now + TimeSpan.FromHours(1)).Ticks}");
+            pm.SendMessage("Power hour: for the next hour your skills rise faster.");
+            return true;
+        }
+
+        return Core.Now.Ticks < long.Parse(kept[1]);
     }
 
     public static bool Mobile_SkillCheckTarget(
@@ -235,6 +267,12 @@ public static class SkillCheck
 
     public static void Gain(Mobile from, Skill skill)
     {
+        // Players cannot train skills added after the original 46
+        if (EraPacks.Before(Expansion.AOS) && from.Player && (int)skill.SkillName > (int)SkillName.RemoveTrap)
+        {
+            return;
+        }
+
         if (from is BaseCreature { IsDeadPet: true })
         {
             return;

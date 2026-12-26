@@ -288,7 +288,7 @@ namespace Server
             typeof(SamuraiTabi), typeof(TattsukeHakama), typeof(Waraji)
         };
 
-        public static Type[] AosClothingTypes { get; } =
+        public static Type[] AosClothingTypes { get; } = EraPacks.Before(Expansion.SE) ? [] : new[]
         {
             typeof(FurSarong), typeof(FurCape), typeof(FlowerGarland),
             typeof(GildedDress), typeof(FurBoots), typeof(FormalShirt)
@@ -315,7 +315,7 @@ namespace Server
             typeof(ClothNinjaHood), typeof(Kasa)
         };
 
-        public static Type[] AosHatTypes { get; } =
+        public static Type[] AosHatTypes { get; } = EraPacks.Before(Expansion.SE) ? [typeof(BearMask), typeof(DeerMask)] : new[]
         {
             typeof(FlowerGarland), typeof(BearMask),
             typeof(DeerMask) // Are Bear& Deer mask inside the Pre-AoS loottables too?

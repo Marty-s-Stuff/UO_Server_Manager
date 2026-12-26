@@ -19,7 +19,7 @@ public static class Insurance
         ServerFeatureFlags.InsuranceEnabled = ServerConfiguration.GetSetting("insurance.enable", Core.AOS);
     }
 
-    public static int GetInsuranceCost(Mobile from, Item item) => 600;
+    public static int GetInsuranceCost(Mobile from, Item item) => EraPacks.Before(Expansion.SE) ? 750 : 600; // May 2003
 
     public static void CheckInsuranceBeforeDeath(Mobile from)
     {
@@ -86,7 +86,7 @@ public static class Insurance
         {
             var cost = Insurance.GetInsuranceCost(from, item);
 
-            if (context.InsuranceReward != null)
+            if (context.InsuranceReward != null && !EraPacks.Before(Expansion.SE))
             {
                 cost /= 2;
             }
@@ -112,7 +112,7 @@ public static class Insurance
             item.Insured = false;
         }
 
-        context.InsuranceBonus += 300;
+        context.InsuranceBonus += EraPacks.Before(Expansion.SE) ? 0 : 300;
         return true;
     }
 

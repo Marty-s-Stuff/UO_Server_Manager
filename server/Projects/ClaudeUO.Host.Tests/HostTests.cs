@@ -398,6 +398,55 @@ public class DeleteShardTests
     }
 }
 
+public class AuthenticPresetTests
+{
+    [Theory]
+    [InlineData(1, false)] // T2A: one Britannia, no Trammel
+    [InlineData(2, true)] // another era keeps its Trammel
+    public void PresetTurnsOffBuffsRewardsAndT2ATrammel(int eraId, bool trammelAfter)
+    {
+        using var root = new TempRoot();
+        var config = Path.Join(root.Path, "Configuration");
+        Directory.CreateDirectory(config);
+        File.WriteAllText(Path.Join(config, "modernuo.json"), """{ "settings": { "serverListing.serverName": "x", "buffIcons.enable": "True" } }""");
+        File.WriteAllText(Path.Join(config, "expansion.json"), $$"""{ "Id": {{eraId}}, "MapSelectionFlags": { "Felucca": true, "Trammel": true } }""");
+
+        Wizard.ApplyAuthenticPreset(config);
+
+        var settings = JsonDocument.Parse(File.ReadAllText(Path.Join(config, "modernuo.json"))).RootElement.GetProperty("settings");
+        Assert.Equal("False", settings.GetProperty("buffIcons.enable").GetString());
+        Assert.Equal("False", settings.GetProperty("vetRewards.enable").GetString());
+        Assert.Equal("x", settings.GetProperty("serverListing.serverName").GetString());
+        var maps = JsonDocument.Parse(File.ReadAllText(Path.Join(config, "expansion.json"))).RootElement.GetProperty("MapSelectionFlags");
+        Assert.Equal(trammelAfter, maps.GetProperty("Trammel").GetBoolean());
+        Assert.True(maps.GetProperty("Felucca").GetBoolean());
+    }
+
+    [Theory]
+    [InlineData(2, false, true, "true")]
+    [InlineData(2, true, true, "false")] // not together with the T2A pack
+    [InlineData(1, false, true, null)] // the T2A era has its own pack
+    [InlineData(4, false, true, "true")]
+    public void EraPackIsSavedForErasThatHaveOne(int eraId, bool authentic, bool period, string? saved)
+    {
+        using var root = new TempRoot();
+        root.AddShard("s", 2795);
+        var shard = new Shard(root.Path, "s");
+        File.WriteAllText(Path.Join(shard.Folder, "Configuration", "expansion.json"), $$"""{ "Id": {{eraId}} }""");
+        var body = System.Text.Json.Nodes.JsonNode.Parse(new HostSettings().ToJson())!.AsObject();
+        body["saveMinutes"] = 5;
+        body["eraAuthentic"] = authentic;
+        body["eraQol"] = false;
+        body["eraPeriod"] = period;
+
+        Panel.WriteSettings(root.Path, shard, body);
+
+        Assert.Equal(saved, shard.ServerSetting("claudeuo.eraPack.period"));
+        // Veteran rewards came with Third Dawn, so only the eras before it switch them off
+        Assert.Equal(saved == "true" && eraId == 2 ? "False" : null, authentic ? null : shard.ServerSetting("vetRewards.enable"));
+    }
+}
+
 public class AlertsTests
 {
     [Fact]

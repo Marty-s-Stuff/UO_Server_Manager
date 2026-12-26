@@ -670,7 +670,7 @@ public abstract partial class BaseWeapon
 
             if (Quality == WeaponQuality.Exceptional)
             {
-                Attributes.WeaponDamage = 35;
+                Attributes.WeaponDamage = EraPacks.Before(Expansion.SE) ? 20 : 35; // July 2003
 
                 if (Core.ML)
                 {
@@ -2590,6 +2590,16 @@ public abstract partial class BaseWeapon
     public virtual int ComputeDamageAOS(Mobile attacker, Mobile defender) =>
         (int)ScaleDamageAOS(attacker, GetBaseDamage(attacker), true);
 
+    // Two-handed weapons. In February 2001 only against players, 20 to 30% (Publish 5); how that hung on Anatomy was not
+    // told, ours is 20% at 80 and 30% at 100.
+    protected static bool RollSpecialBlow(Mobile attacker, Mobile defender)
+    {
+        var anatomy = attacker.Skills.Anatomy.Value;
+        return EraPacks.Renaissance
+            ? defender?.Player == true && anatomy >= 80 && anatomy / 200.0 - 0.2 >= Utility.RandomDouble()
+            : anatomy / 400.0 >= Utility.RandomDouble();
+    }
+
     public virtual double ScaleDamageOld(Mobile attacker, double damage, bool checkSkills)
     {
         if (checkSkills)
@@ -2634,14 +2644,15 @@ public abstract partial class BaseWeapon
         /* Compute lumberjacking bonus (UOR+)
          * : 1% bonus for every 5 points of lumberjacking
          * : +10% bonus at Grandmaster or higher (UOTD+)
+         * : Renaissance pack: 1% for every 4 points, and the +10% (Publish 5)
          */
         if (Core.UOR && Type == WeaponType.Axe)
         {
             var lumberValue = attacker.Skills.Lumberjacking.Value;
 
-            modifiers += lumberValue / 5.0 / 100.0;
+            modifiers += lumberValue / (EraPacks.Renaissance ? 4.0 : 5.0) / 100.0;
 
-            if (Core.UOTD && lumberValue >= 100.0)
+            if ((Core.UOTD || EraPacks.Renaissance) && lumberValue >= 100.0)
             {
                 modifiers += 0.1;
             }

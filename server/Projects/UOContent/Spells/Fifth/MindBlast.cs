@@ -91,7 +91,7 @@ namespace Server.Spells.Fifth
                     lowestStat = 150;
                 }
 
-                var damage = Math.Min(GetDamageScalar(m) * (highestStat - lowestStat) / 2, 45); // Many users prefer 3 or 4
+                var damage = Math.Min(GetDamageScalar(m) * (highestStat - lowestStat) / 2, EraPacks.Renaissance ? 40 : 45); // Many users prefer 3 or 4
 
                 if (CheckResisted(target))
                 {

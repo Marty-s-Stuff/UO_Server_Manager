@@ -108,17 +108,17 @@ document.getElementById("commandForm").onsubmit = e => {
 // Same buttons and commands as ModernUO's admin window (World Building page); EraSpawners is its Spawners button.
 // The last field is why a button doesn't fit a shard: these generators place fixed content whatever the era.
 // Felucca is in every era; Teleporters, Moongates, Spawners and Decorations follow the era themselves.
-const T2A = 1, ML = 7, SA = 8; // in ModernUO's Expansion order
+const T2A = 1, LBR = 4, ML = 7, SA = 8; // in ModernUO's Expansion order
 const world = [
   ["Teleporters", ["[TelGen"]], ["Moongates", ["[MoonGen"]], ["Doors", ["[DoorGen"]], ["Spawners", ["[EraSpawners"]],
-  ["Signs", ["[SignGen"]], ["Decorations", ["[Decorate"]], ["Champions", ["[GenChamps"]],
+  ["Signs", ["[SignGen"]], ["Decorations", ["[Decorate"]], ["Champions", ["[GenChamps"], s => s.eraId < LBR && "champions came in 2002"],
   ["Magincia ruins", ["[DecorateMag"], s => s.eraId < SA && "the ruined Magincia comes with Stygian Abyss"],
   ["Stealable artifacts", ["[GenStealArties"], s => !s.maps?.Malas && "they are in Malas, which this era doesn't have"],
-  ["Solen hive teleporters", ["[SHTelGen"], s => !s.maps?.Trammel && "they are also in Trammel, which this era doesn't have"],
+  ["Solen hive teleporters", ["[SHTelGen"], s => s.eraId < LBR && "solens came in 2002" || !s.maps?.Trammel && "they are also in Trammel, which this era doesn't have"],
   ["Secret locations", ["[SecretLocGen"], s => !s.maps?.Malas && "they are in Malas, which this era doesn't have"],
   ["Doom", ["[GenLeverPuzzle", "[GenGauntlet"], s => !s.maps?.Malas && "Doom is in Malas, which this era doesn't have"],
-  // Kept off T2A shards: Khaldun came after The Second Age.
-  ["Khaldun", ["[GenKhaldun"], s => s.eraId === T2A && "Khaldun isn't part of The Second Age"],
+  // Kept off T2A shards; the Authentic pack's spawners skip its spawn file too.
+  ["Khaldun", ["[GenKhaldun"], s => (s.eraId === T2A || s.eraAuthentic) && "Khaldun isn't part of The Second Age or the Authentic T2A pack"],
   // For worlds built before Teleporters and Decorations followed the era themselves.
   ["Remove later-era portals", ["[EraPortals"], s => s.eraId >= ML && "its era has them all"]
 ];

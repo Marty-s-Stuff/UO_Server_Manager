@@ -53,8 +53,27 @@ public static class ChampionGenerator
         new(typeof(DungeonChampionSpawn), ChampionSpawnType.Arachnid, new Point3D(5190, 1607, 20), Map.Felucca, new Point3D(5482, 3161, -54), Map.Felucca)
     ];
 
+    // September 2002; no dated list gives the exact spots, these are the commonly used ones
+    private static readonly ChampionEntry[] IlshenarLocations =
+    [
+        new(typeof(FacetChampionSpawn), new Point3D(382, 328, -30), Map.Ilshenar, new Point3D(528, 216, -45), Map.Ilshenar),    // Valor
+        new(typeof(FacetChampionSpawn), new Point3D(462, 926, -67), Map.Ilshenar, new Point3D(281, 1016, 0), Map.Ilshenar),     // Humility
+        new(typeof(FacetChampionSpawn), new Point3D(1645, 1107, 8), Map.Ilshenar, new Point3D(1532, 1340, -3), Map.Ilshenar)    // Spirituality
+    ];
+
+    private static readonly ChampionEntry[] TokunoLocations =
+    [
+        new(typeof(FacetChampionSpawn), ChampionSpawnType.SleepingDragon, new Point3D(948, 434, 29), Map.Tokuno, new Point3D(1169, 998, 41), Map.Tokuno)
+    ];
+
+    private static readonly ChampionEntry[] MondainLocations =
+    [
+        new(typeof(FacetChampionSpawn), ChampionSpawnType.Glade, new Point3D(2212, 1260, 25), Map.Ilshenar, new Point3D(1532, 1340, -3), Map.Ilshenar),
+        new(typeof(FacetChampionSpawn), ChampionSpawnType.Corrupt, new Point3D(174, 1629, 8), Map.Malas, new Point3D(1997, 1386, -85), Map.Malas)
+    ];
+
     [Usage("GenChamps")]
-    [Description("Generates champions for Felucca Dungeons & Lost Lands.")]
+    [Description("Generates the champions of this shard's era.")]
     private static void ChampGen_OnCommand(CommandEventArgs e)
     {
         /*
@@ -83,8 +102,21 @@ public static class ChampionGenerator
 
         Process(DungeonLocations);
         Process(LLLocations);
-        //ProcessIlshenar();
-        //ProcessTokuno();
+
+        if (Core.LBR)
+        {
+            Process(IlshenarLocations);
+        }
+
+        if (Core.SE)
+        {
+            Process(TokunoLocations);
+        }
+
+        if (Core.ML)
+        {
+            Process(MondainLocations);
+        }
     }
 
     private static void Process(ChampionEntry[] entries)

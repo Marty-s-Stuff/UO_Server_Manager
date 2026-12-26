@@ -68,6 +68,25 @@ namespace Server.SkillHandlers
             return ar;
         }
 
+        // 28 Mar 1999: starting (not walking) is harder near other players within 10 tiles. No numbers were published.
+        private static double CrowdPenalty(Mobile m)
+        {
+            var penalty = 0.0;
+
+            if (EraPacks.Authentic)
+            {
+                foreach (var other in m.GetMobilesInRange(10))
+                {
+                    if (other != m && other.Player && other.Alive && other.AccessLevel == AccessLevel.Player)
+                    {
+                        penalty += 20.0;
+                    }
+                }
+            }
+
+            return penalty;
+        }
+
         public static TimeSpan OnUse(Mobile m)
         {
             if (!m.Hidden)
@@ -95,11 +114,11 @@ namespace Server.SkillHandlers
                 }
                 else if (m.CheckSkill(
                     SkillName.Stealth,
-                    -20.0 + armorRating * 2,
-                    (Core.AOS ? 60.0 : 80.0) + armorRating * 2
+                    -20.0 + armorRating * 2 + CrowdPenalty(m),
+                    (Core.AOS ? 60.0 : 80.0) + armorRating * 2 + CrowdPenalty(m)
                 ))
                 {
-                    m.AllowedStealthSteps = Math.Max((int)(m.Skills.Stealth.Value / (Core.AOS ? 5.0 : 10.0)), 1);
+                    m.AllowedStealthSteps = Math.Max((int)(m.Skills.Stealth.Value / (Core.AOS && !EraPacks.Before(Expansion.SE) ? 5.0 : 10.0)), 1);
 
                     if (m is PlayerMobile pm)
                     {

@@ -149,7 +149,7 @@ namespace Server.Commands
                 // Lands this shard has switched off get no teleporters, to or from; nor do places its era didn't have yet
                 var maps = ExpansionInfo.CoreExpansion.MapSelectionFlags;
                 if (!maps.Includes(telDef.Source.Map.ToSelectionFlag()) || !maps.Includes(telDef.Destination.Map.ToSelectionFlag()) ||
-                    EraPortals.IsLater(telDef.Source, telDef.Destination))
+                    EraPortals.IsLater(telDef.Source.Map, telDef.Source, telDef.Destination))
                 {
                     return;
                 }

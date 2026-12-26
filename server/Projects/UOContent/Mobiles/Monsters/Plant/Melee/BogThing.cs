@@ -57,7 +57,7 @@ namespace Server.Mobiles
         public override string CorpseName => "a plant corpse";
         public override string DefaultName => "a bog thing";
 
-        public override bool BardImmune => !Core.AOS;
+        public override bool BardImmune => !Core.AOS || EraPacks.Before(Expansion.SE);
         public override Poison PoisonImmune => Poison.Lethal;
 
         public override void GenerateLoot()

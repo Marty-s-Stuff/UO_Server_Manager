@@ -44,7 +44,7 @@ namespace Server.Mobiles
         public override string CorpseName => "an efreet corpse";
         public override string DefaultName => "an efreet";
 
-        public override int TreasureMapLevel => Core.AOS ? 4 : 5;
+        public override int TreasureMapLevel => Core.AOS && !EraPacks.Before(Expansion.SE) ? 4 : 5;
 
         public override void GenerateLoot()
         {

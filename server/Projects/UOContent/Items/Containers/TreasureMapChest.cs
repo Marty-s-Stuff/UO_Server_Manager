@@ -207,10 +207,7 @@ public partial class TreasureMapChest : LockableContainer
             cont.MaxLockLevel = cont.RequiredSkill + 40;
 
             // Publish 67 gold change
-            // if (Core.SA)
-            // cont.DropItem( new Gold( level * 5000 ) );
-            // else
-            cont.DropItem(new Gold(level * 1000));
+            cont.DropItem(new Gold(level * (EraPacks.From(Expansion.SA) ? 5000 : 1000)));
 
             for (var i = 0; i < level * 5; ++i)
             {
@@ -302,7 +299,7 @@ public partial class TreasureMapChest : LockableContainer
             cont.DropItem(item);
         }
 
-        if (level == 6 && Core.AOS)
+        if (level == 6 && Core.AOS && !EraPacks.Before(Expansion.SE))
         {
             cont.DropItem(Artifacts.RandomElement().CreateInstance<Item>());
         }

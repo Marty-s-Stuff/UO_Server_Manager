@@ -79,7 +79,7 @@ namespace Server.Mobiles
         public override bool IsValidBulkOrder(Item item) => item is SmallSmithBOD or LargeSmithBOD;
 
         public override bool SupportsBulkOrders(Mobile from) =>
-            from is PlayerMobile && Core.AOS && from.Skills.Blacksmith.Base > 0;
+            from is PlayerMobile && Core.AOS && !EraPacks.Before(Expansion.SE) && from.Skills.Blacksmith.Base > 0;
 
         public override TimeSpan GetNextBulkOrder(Mobile from)
         {

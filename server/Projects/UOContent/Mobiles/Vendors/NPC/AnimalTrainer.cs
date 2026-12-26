@@ -81,6 +81,11 @@ namespace Server.Mobiles
                 max = 2;
             }
 
+            if (EraPacks.NoPetSlots)
+            {
+                return max; // the places for each skill at 100 came later
+            }
+
             if (taming >= 100.0)
             {
                 max += (int)((taming - 90.0) / 10);
@@ -94,6 +99,11 @@ namespace Server.Mobiles
             if (vetern >= 100.0)
             {
                 max += (int)((vetern - 90.0) / 10);
+            }
+
+            if (EraPacks.From(Expansion.SA))
+            {
+                max += EraPacks.From(Expansion.TOL) ? 4 : 2;
             }
 
             return max;

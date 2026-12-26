@@ -58,7 +58,7 @@ namespace Server.Mobiles
         public override string CorpseName => "an orcish corpse";
         public override string DefaultName => "an orc brute";
 
-        public override bool BardImmune => !Core.AOS;
+        public override bool BardImmune => !Core.AOS || EraPacks.Before(Expansion.SE);
         public override Poison PoisonImmune => Poison.Lethal;
         public override int Meat => 2;
 

@@ -32,7 +32,7 @@ namespace Server.Items
             return false;
         }
 
-        public override int BaseMana => 30;
+        public override int BaseMana => EraPacks.From(Expansion.HS) ? 15 : 30;
 
         public override bool OnBeforeSwing(Mobile attacker, Mobile defender)
         {

@@ -163,12 +163,12 @@ public abstract class WeaponAbility
         {
             if (weapon.PrimaryAbility == this || weapon.PrimaryAbility == Bladeweave)
             {
-                return 70.0;
+                return EraPacks.From(Expansion.TOL) ? 30.0 : 70.0; // February 2017
             }
 
             if (weapon.SecondaryAbility == this || weapon.SecondaryAbility == Bladeweave)
             {
-                return 90.0;
+                return EraPacks.From(Expansion.TOL) ? 60.0 : 90.0;
             }
         }
 
@@ -180,16 +180,16 @@ public abstract class WeaponAbility
         var mana = BaseMana;
 
         var skillTotal =
-            GetSkill(from, SkillName.Swords) +
-            GetSkill(from, SkillName.Macing) +
-            GetSkill(from, SkillName.Fencing) +
-            GetSkill(from, SkillName.Archery) +
-            GetSkill(from, SkillName.Parry) +
-            GetSkill(from, SkillName.Lumberjacking) +
-            GetSkill(from, SkillName.Stealth) +
-            GetSkill(from, SkillName.Poisoning) +
-            GetSkill(from, SkillName.Bushido) +
-            GetSkill(from, SkillName.Ninjitsu);
+            ManaSkill(from, SkillName.Swords) +
+            ManaSkill(from, SkillName.Macing) +
+            ManaSkill(from, SkillName.Fencing) +
+            ManaSkill(from, SkillName.Archery) +
+            ManaSkill(from, SkillName.Parry) +
+            ManaSkill(from, SkillName.Lumberjacking) +
+            ManaSkill(from, SkillName.Stealth) +
+            ManaSkill(from, SkillName.Poisoning) +
+            ManaSkill(from, SkillName.Bushido) +
+            ManaSkill(from, SkillName.Ninjitsu);
 
         if (skillTotal >= 300.0)
         {
@@ -294,6 +294,10 @@ public abstract class WeaponAbility
     public virtual bool CheckSkills(Mobile from) => CheckWeaponSkill(from);
 
     public virtual double GetSkill(Mobile from, SkillName skillName) => from.Skills[skillName]?.Value ?? 0.0;
+
+    // From February 2010 Jack of All Trades no longer counts towards cheaper moves
+    private double ManaSkill(Mobile from, SkillName skillName) =>
+        EraPacks.From(Expansion.SA) ? from.Skills[skillName]?.NonRacialValue ?? 0.0 : GetSkill(from, skillName);
 
     public virtual bool CheckMana(Mobile from, bool consume)
     {

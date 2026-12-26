@@ -10,9 +10,10 @@ namespace Server.Items
         {
         }
 
+        // In 1999 footwear could not be unraveled at all
         public override bool Scissor(Mobile from, Scissors scissors)
         {
-            if (DefaultResource == CraftResource.None)
+            if (!EraPacks.Authentic && DefaultResource == CraftResource.None)
             {
                 return base.Scissor(from, scissors);
             }

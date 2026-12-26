@@ -1,0 +1,3020 @@
+[
+  {
+    "$type": "Spawner",
+    "guid": "ed918ae7-13cc-45da-a9ee-166d198bb83f",
+    "name": "Spawner (113)",
+    "location": [
+      3650,
+      2509,
+      0
+    ],
+    "map": "Trammel",
+    "count": 90,
+    "minDelay": "00:05:00",
+    "maxDelay": "00:10:00",
+    "team": 0,
+    "homeRange": 60,
+    "walkingRange": 60,
+    "entries": [
+      {
+        "name": "Zombie",
+        "maxCount": 70,
+        "probability": 100
+      },
+      {
+        "name": "Skeleton",
+        "maxCount": 70,
+        "probability": 100
+      },
+      {
+        "name": "spellbinder",
+        "maxCount": 20,
+        "probability": 100
+      }
+    ]
+  },
+  {
+    "$type": "Spawner",
+    "guid": "e022aca5-1733-4cbc-b444-2bc16d30cf13",
+    "name": "Spawner (113)",
+    "location": [
+      3598,
+      2450,
+      16
+    ],
+    "map": "Trammel",
+    "count": 4,
+    "minDelay": "00:05:00",
+    "maxDelay": "00:10:00",
+    "team": 0,
+    "homeRange": 10,
+    "walkingRange": 10,
+    "entries": [
+      {
+        "name": "spellbinder",
+        "maxCount": 4,
+        "probability": 100
+      },
+      {
+        "name": "Zombie",
+        "maxCount": 4,
+        "probability": 100
+      },
+      {
+        "name": "Skeleton",
+        "maxCount": 4,
+        "probability": 100
+      }
+    ]
+  },
+  {
+    "$type": "Spawner",
+    "guid": "dfa29c8c-8888-4752-a063-f8161f01f569",
+    "name": "Spawner (113)",
+    "location": [
+      3635,
+      2625,
+      0
+    ],
+    "map": "Trammel",
+    "count": 7,
+    "minDelay": "00:05:00",
+    "maxDelay": "00:10:00",
+    "team": 0,
+    "homeRange": 6,
+    "walkingRange": 15,
+    "entries": [
+      {
+        "name": "Skeleton",
+        "maxCount": 7,
+        "probability": 100
+      }
+    ]
+  },
+  {
+    "$type": "Spawner",
+    "guid": "d952003f-99e5-4cf4-bea7-06265ffd2dfb",
+    "name": "Spawner (113)",
+    "location": [
+      3651,
+      2627,
+      0
+    ],
+    "map": "Trammel",
+    "count": 10,
+    "minDelay": "00:05:00",
+    "maxDelay": "00:10:00",
+    "team": 0,
+    "homeRange": 8,
+    "walkingRange": 15,
+    "entries": [
+      {
+        "name": "Skeleton",
+        "maxCount": 10,
+        "probability": 100
+      }
+    ]
+  },
+  {
+    "$type": "Spawner",
+    "guid": "d753713d-6bf9-47fe-b4f1-58b6f304ad5b",
+    "name": "Spawner (113)",
+    "location": [
+      3625,
+      2594,
+      0
+    ],
+    "map": "Trammel",
+    "count": 10,
+    "minDelay": "00:05:00",
+    "maxDelay": "00:10:00",
+    "team": 0,
+    "homeRange": 8,
+    "walkingRange": 15,
+    "entries": [
+      {
+        "name": "Zombie",
+        "maxCount": 10,
+        "probability": 100
+      }
+    ]
+  },
+  {
+    "$type": "Spawner",
+    "guid": "d6745c4f-710a-4fc4-b39a-bc54123feac8",
+    "name": "Spawner (113)",
+    "location": [
+      3649,
+      2591,
+      0
+    ],
+    "map": "Trammel",
+    "count": 10,
+    "minDelay": "00:05:00",
+    "maxDelay": "00:10:00",
+    "team": 0,
+    "homeRange": 8,
+    "walkingRange": 15,
+    "entries": [
+      {
+        "name": "Zombie",
+        "maxCount": 10,
+        "probability": 100
+      }
+    ]
+  },
+  {
+    "$type": "Spawner",
+    "guid": "ca72a646-61b9-41a7-988f-8bcf55f63745",
+    "name": "Spawner (113)",
+    "location": [
+      3618,
+      2614,
+      0
+    ],
+    "map": "Trammel",
+    "count": 1,
+    "minDelay": "00:05:00",
+    "maxDelay": "00:10:00",
+    "team": 0,
+    "homeRange": 4,
+    "walkingRange": 4,
+    "entries": [
+      {
+        "name": "Healer",
+        "maxCount": 1,
+        "probability": 100
+      }
+    ]
+  },
+  {
+    "$type": "Spawner",
+    "guid": "c08f91a3-eb9d-464c-96ce-d70f6c5a8fc4",
+    "name": "Spawner (113)",
+    "location": [
+      3725,
+      2670,
+      35
+    ],
+    "map": "Trammel",
+    "count": 10,
+    "minDelay": "00:05:00",
+    "maxDelay": "00:10:00",
+    "team": 0,
+    "homeRange": 40,
+    "walkingRange": 40,
+    "entries": [
+      {
+        "name": "Sheep",
+        "maxCount": 10,
+        "probability": 100
+      }
+    ]
+  },
+  {
+    "$type": "Spawner",
+    "guid": "bf2cf539-4f86-4a2c-81a2-6d09d6a36dee",
+    "name": "Spawner (113)",
+    "location": [
+      3727,
+      2603,
+      40
+    ],
+    "map": "Trammel",
+    "count": 10,
+    "minDelay": "00:05:00",
+    "maxDelay": "00:10:00",
+    "team": 0,
+    "homeRange": 40,
+    "walkingRange": 40,
+    "entries": [
+      {
+        "name": "Sheep",
+        "maxCount": 10,
+        "probability": 100
+      }
+    ]
+  },
+  {
+    "$type": "Spawner",
+    "guid": "bd1d8c55-7a8a-465a-a8ff-f47adad641c6",
+    "name": "Spawner (113)",
+    "location": [
+      3772,
+      2771,
+      56
+    ],
+    "map": "Trammel",
+    "count": 4,
+    "minDelay": "00:05:00",
+    "maxDelay": "00:10:00",
+    "team": 0,
+    "homeRange": 20,
+    "walkingRange": 30,
+    "entries": [
+      {
+        "name": "Corpser",
+        "maxCount": 2,
+        "probability": 100
+      },
+      {
+        "name": "Lizardman",
+        "maxCount": 2,
+        "probability": 100
+      }
+    ]
+  },
+  {
+    "$type": "Spawner",
+    "guid": "b52ecefe-4f07-4bcd-9870-d01a0a1a41be",
+    "name": "Spawner (113)",
+    "location": [
+      3396,
+      2645,
+      48
+    ],
+    "map": "Trammel",
+    "count": 74,
+    "minDelay": "00:05:00",
+    "maxDelay": "00:10:00",
+    "team": 0,
+    "homeRange": 50,
+    "walkingRange": 50,
+    "entries": [
+      {
+        "name": "Mongbat",
+        "maxCount": 14,
+        "probability": 100
+      },
+      {
+        "name": "Bogling",
+        "maxCount": 14,
+        "probability": 100
+      },
+      {
+        "name": "TimberWolf",
+        "maxCount": 5,
+        "probability": 100
+      },
+      {
+        "name": "GreyWolf",
+        "maxCount": 5,
+        "probability": 100
+      },
+      {
+        "name": "Bull",
+        "maxCount": 40,
+        "probability": 100
+      },
+      {
+        "name": "Eagle",
+        "maxCount": 40,
+        "probability": 100
+      },
+      {
+        "name": "Hind",
+        "maxCount": 40,
+        "probability": 100
+      },
+      {
+        "name": "Bird",
+        "maxCount": 40,
+        "probability": 100
+      },
+      {
+        "name": "Llama",
+        "maxCount": 40,
+        "probability": 100
+      },
+      {
+        "name": "Goat",
+        "maxCount": 40,
+        "probability": 100
+      },
+      {
+        "name": "Gaman",
+        "maxCount": 40,
+        "probability": 100
+      },
+      {
+        "name": "GreatHart",
+        "maxCount": 40,
+        "probability": 100
+      },
+      {
+        "name": "Cougar",
+        "maxCount": 5,
+        "probability": 100
+      },
+      {
+        "name": "Panther",
+        "maxCount": 5,
+        "probability": 100
+      },
+      {
+        "name": "BlackBear",
+        "maxCount": 5,
+        "probability": 100
+      },
+      {
+        "name": "BrownBear",
+        "maxCount": 5,
+        "probability": 100
+      },
+      {
+        "name": "Rabbit",
+        "maxCount": 5,
+        "probability": 100
+      },
+      {
+        "name": "JackRabbit",
+        "maxCount": 5,
+        "probability": 100
+      }
+    ]
+  },
+  {
+    "$type": "Spawner",
+    "guid": "98ef6eb6-72ea-43a5-b2ea-8c153f6135d3",
+    "name": "Spawner (113)",
+    "location": [
+      3742,
+      2520,
+      47
+    ],
+    "map": "Trammel",
+    "count": 56,
+    "minDelay": "00:05:00",
+    "maxDelay": "00:10:00",
+    "team": 0,
+    "homeRange": 40,
+    "walkingRange": 40,
+    "entries": [
+      {
+        "name": "Mongbat",
+        "maxCount": 12,
+        "probability": 100
+      },
+      {
+        "name": "Bogling",
+        "maxCount": 12,
+        "probability": 100
+      },
+      {
+        "name": "TimberWolf",
+        "maxCount": 4,
+        "probability": 100
+      },
+      {
+        "name": "GreyWolf",
+        "maxCount": 4,
+        "probability": 100
+      },
+      {
+        "name": "Bull",
+        "maxCount": 28,
+        "probability": 100
+      },
+      {
+        "name": "Eagle",
+        "maxCount": 28,
+        "probability": 100
+      },
+      {
+        "name": "Hind",
+        "maxCount": 28,
+        "probability": 100
+      },
+      {
+        "name": "Bird",
+        "maxCount": 28,
+        "probability": 100
+      },
+      {
+        "name": "Llama",
+        "maxCount": 28,
+        "probability": 100
+      },
+      {
+        "name": "Goat",
+        "maxCount": 28,
+        "probability": 100
+      },
+      {
+        "name": "GreatHart",
+        "maxCount": 28,
+        "probability": 100
+      },
+      {
+        "name": "Cougar",
+        "maxCount": 4,
+        "probability": 100
+      },
+      {
+        "name": "Panther",
+        "maxCount": 4,
+        "probability": 100
+      },
+      {
+        "name": "BlackBear",
+        "maxCount": 4,
+        "probability": 100
+      },
+      {
+        "name": "BrownBear",
+        "maxCount": 4,
+        "probability": 100
+      },
+      {
+        "name": "Rabbit",
+        "maxCount": 4,
+        "probability": 100
+      },
+      {
+        "name": "JackRabbit",
+        "maxCount": 4,
+        "probability": 100
+      }
+    ]
+  },
+  {
+    "$type": "Spawner",
+    "guid": "988e7381-2448-4d37-b763-714f1078540b",
+    "name": "Spawner (113)",
+    "location": [
+      3403,
+      2572,
+      21
+    ],
+    "map": "Trammel",
+    "count": 28,
+    "minDelay": "00:05:00",
+    "maxDelay": "00:10:00",
+    "team": 0,
+    "homeRange": 30,
+    "walkingRange": 30,
+    "entries": [
+      {
+        "name": "Mongbat",
+        "maxCount": 6,
+        "probability": 100
+      },
+      {
+        "name": "Bogling",
+        "maxCount": 6,
+        "probability": 100
+      },
+      {
+        "name": "TimberWolf",
+        "maxCount": 2,
+        "probability": 100
+      },
+      {
+        "name": "GreyWolf",
+        "maxCount": 2,
+        "probability": 100
+      },
+      {
+        "name": "Bull",
+        "maxCount": 14,
+        "probability": 100
+      },
+      {
+        "name": "Eagle",
+        "maxCount": 14,
+        "probability": 100
+      },
+      {
+        "name": "Hind",
+        "maxCount": 14,
+        "probability": 100
+      },
+      {
+        "name": "Bird",
+        "maxCount": 14,
+        "probability": 100
+      },
+      {
+        "name": "Llama",
+        "maxCount": 14,
+        "probability": 100
+      },
+      {
+        "name": "Goat",
+        "maxCount": 14,
+        "probability": 100
+      },
+      {
+        "name": "GreatHart",
+        "maxCount": 14,
+        "probability": 100
+      },
+      {
+        "name": "Cougar",
+        "maxCount": 2,
+        "probability": 100
+      },
+      {
+        "name": "Panther",
+        "maxCount": 2,
+        "probability": 100
+      },
+      {
+        "name": "BlackBear",
+        "maxCount": 2,
+        "probability": 100
+      },
+      {
+        "name": "BrownBear",
+        "maxCount": 2,
+        "probability": 100
+      },
+      {
+        "name": "Rabbit",
+        "maxCount": 2,
+        "probability": 100
+      },
+      {
+        "name": "JackRabbit",
+        "maxCount": 2,
+        "probability": 100
+      }
+    ]
+  },
+  {
+    "$type": "Spawner",
+    "guid": "8dc26593-aecf-4d5c-97c6-d4d11e8411dc",
+    "name": "Spawner (113)",
+    "location": [
+      3690,
+      2422,
+      40
+    ],
+    "map": "Trammel",
+    "count": 56,
+    "minDelay": "00:05:00",
+    "maxDelay": "00:10:00",
+    "team": 0,
+    "homeRange": 47,
+    "walkingRange": 50,
+    "entries": [
+      {
+        "name": "Mongbat",
+        "maxCount": 12,
+        "probability": 100
+      },
+      {
+        "name": "Bogling",
+        "maxCount": 12,
+        "probability": 100
+      },
+      {
+        "name": "TimberWolf",
+        "maxCount": 4,
+        "probability": 100
+      },
+      {
+        "name": "GreyWolf",
+        "maxCount": 4,
+        "probability": 100
+      },
+      {
+        "name": "Bull",
+        "maxCount": 28,
+        "probability": 100
+      },
+      {
+        "name": "Eagle",
+        "maxCount": 28,
+        "probability": 100
+      },
+      {
+        "name": "Hind",
+        "maxCount": 28,
+        "probability": 100
+      },
+      {
+        "name": "Bird",
+        "maxCount": 28,
+        "probability": 100
+      },
+      {
+        "name": "Llama",
+        "maxCount": 28,
+        "probability": 100
+      },
+      {
+        "name": "Goat",
+        "maxCount": 28,
+        "probability": 100
+      },
+      {
+        "name": "GreatHart",
+        "maxCount": 28,
+        "probability": 100
+      },
+      {
+        "name": "Cougar",
+        "maxCount": 4,
+        "probability": 100
+      },
+      {
+        "name": "Panther",
+        "maxCount": 4,
+        "probability": 100
+      },
+      {
+        "name": "BlackBear",
+        "maxCount": 4,
+        "probability": 100
+      },
+      {
+        "name": "BrownBear",
+        "maxCount": 4,
+        "probability": 100
+      },
+      {
+        "name": "Rabbit",
+        "maxCount": 4,
+        "probability": 100
+      },
+      {
+        "name": "JackRabbit",
+        "maxCount": 4,
+        "probability": 100
+      }
+    ]
+  },
+  {
+    "$type": "Spawner",
+    "guid": "8cd18e64-2c1c-4853-b82e-8842b4b71dcd",
+    "name": "Spawner (113)",
+    "location": [
+      3615,
+      2410,
+      47
+    ],
+    "map": "Trammel",
+    "count": 17,
+    "minDelay": "00:05:00",
+    "maxDelay": "00:10:00",
+    "team": 0,
+    "homeRange": 25,
+    "walkingRange": 30,
+    "entries": [
+      {
+        "name": "Mongbat",
+        "maxCount": 6,
+        "probability": 100
+      },
+      {
+        "name": "Bogling",
+        "maxCount": 6,
+        "probability": 100
+      },
+      {
+        "name": "TimberWolf",
+        "maxCount": 1,
+        "probability": 100
+      },
+      {
+        "name": "GreyWolf",
+        "maxCount": 1,
+        "probability": 100
+      },
+      {
+        "name": "Bull",
+        "maxCount": 7,
+        "probability": 100
+      },
+      {
+        "name": "Eagle",
+        "maxCount": 7,
+        "probability": 100
+      },
+      {
+        "name": "Hind",
+        "maxCount": 7,
+        "probability": 100
+      },
+      {
+        "name": "Bird",
+        "maxCount": 7,
+        "probability": 100
+      },
+      {
+        "name": "Llama",
+        "maxCount": 7,
+        "probability": 100
+      },
+      {
+        "name": "Goat",
+        "maxCount": 7,
+        "probability": 100
+      },
+      {
+        "name": "GreatHart",
+        "maxCount": 7,
+        "probability": 100
+      },
+      {
+        "name": "Cougar",
+        "maxCount": 1,
+        "probability": 100
+      },
+      {
+        "name": "Panther",
+        "maxCount": 1,
+        "probability": 100
+      },
+      {
+        "name": "BlackBear",
+        "maxCount": 1,
+        "probability": 100
+      },
+      {
+        "name": "BrownBear",
+        "maxCount": 1,
+        "probability": 100
+      },
+      {
+        "name": "Rabbit",
+        "maxCount": 1,
+        "probability": 100
+      },
+      {
+        "name": "JackRabbit",
+        "maxCount": 1,
+        "probability": 100
+      }
+    ]
+  },
+  {
+    "$type": "Spawner",
+    "guid": "85d1ae4d-d1dd-431f-a749-7ba9e19b7adc",
+    "name": "Spawner (113)",
+    "location": [
+      3549,
+      2409,
+      16
+    ],
+    "map": "Trammel",
+    "count": 54,
+    "minDelay": "00:05:00",
+    "maxDelay": "00:10:00",
+    "team": 0,
+    "homeRange": 40,
+    "walkingRange": 40,
+    "entries": [
+      {
+        "name": "Mongbat",
+        "maxCount": 10,
+        "probability": 100
+      },
+      {
+        "name": "Bogling",
+        "maxCount": 10,
+        "probability": 100
+      },
+      {
+        "name": "TimberWolf",
+        "maxCount": 4,
+        "probability": 100
+      },
+      {
+        "name": "GreyWolf",
+        "maxCount": 4,
+        "probability": 100
+      },
+      {
+        "name": "Bull",
+        "maxCount": 28,
+        "probability": 100
+      },
+      {
+        "name": "Eagle",
+        "maxCount": 28,
+        "probability": 100
+      },
+      {
+        "name": "Hind",
+        "maxCount": 28,
+        "probability": 100
+      },
+      {
+        "name": "Bird",
+        "maxCount": 28,
+        "probability": 100
+      },
+      {
+        "name": "Llama",
+        "maxCount": 28,
+        "probability": 100
+      },
+      {
+        "name": "Goat",
+        "maxCount": 28,
+        "probability": 100
+      },
+      {
+        "name": "GreatHart",
+        "maxCount": 28,
+        "probability": 100
+      },
+      {
+        "name": "Cougar",
+        "maxCount": 4,
+        "probability": 100
+      },
+      {
+        "name": "Panther",
+        "maxCount": 4,
+        "probability": 100
+      },
+      {
+        "name": "BlackBear",
+        "maxCount": 4,
+        "probability": 100
+      },
+      {
+        "name": "BrownBear",
+        "maxCount": 4,
+        "probability": 100
+      },
+      {
+        "name": "Rabbit",
+        "maxCount": 4,
+        "probability": 100
+      },
+      {
+        "name": "JackRabbit",
+        "maxCount": 4,
+        "probability": 100
+      }
+    ]
+  },
+  {
+    "$type": "Spawner",
+    "guid": "85bca9f2-2bf4-4400-ac33-e72e379d2bb0",
+    "name": "Spawner (113)",
+    "location": [
+      3575,
+      2523,
+      0
+    ],
+    "map": "Trammel",
+    "count": 28,
+    "minDelay": "00:05:00",
+    "maxDelay": "00:10:00",
+    "team": 0,
+    "homeRange": 30,
+    "walkingRange": 40,
+    "entries": [
+      {
+        "name": "Mongbat",
+        "maxCount": 6,
+        "probability": 100
+      },
+      {
+        "name": "Bogling",
+        "maxCount": 6,
+        "probability": 100
+      },
+      {
+        "name": "TimberWolf",
+        "maxCount": 2,
+        "probability": 100
+      },
+      {
+        "name": "GreyWolf",
+        "maxCount": 2,
+        "probability": 100
+      },
+      {
+        "name": "Bull",
+        "maxCount": 14,
+        "probability": 100
+      },
+      {
+        "name": "Eagle",
+        "maxCount": 14,
+        "probability": 100
+      },
+      {
+        "name": "Hind",
+        "maxCount": 14,
+        "probability": 100
+      },
+      {
+        "name": "Bird",
+        "maxCount": 14,
+        "probability": 100
+      },
+      {
+        "name": "Llama",
+        "maxCount": 14,
+        "probability": 100
+      },
+      {
+        "name": "Goat",
+        "maxCount": 14,
+        "probability": 100
+      },
+      {
+        "name": "GreatHart",
+        "maxCount": 14,
+        "probability": 100
+      },
+      {
+        "name": "Cougar",
+        "maxCount": 2,
+        "probability": 100
+      },
+      {
+        "name": "Panther",
+        "maxCount": 2,
+        "probability": 100
+      },
+      {
+        "name": "BlackBear",
+        "maxCount": 2,
+        "probability": 100
+      },
+      {
+        "name": "BrownBear",
+        "maxCount": 2,
+        "probability": 100
+      },
+      {
+        "name": "Rabbit",
+        "maxCount": 2,
+        "probability": 100
+      },
+      {
+        "name": "JackRabbit",
+        "maxCount": 2,
+        "probability": 100
+      }
+    ]
+  },
+  {
+    "$type": "Spawner",
+    "guid": "85b91e45-a5ec-46df-9286-89b0f4a602a4",
+    "name": "Spawner (113)",
+    "location": [
+      3524,
+      2459,
+      28
+    ],
+    "map": "Trammel",
+    "count": 17,
+    "minDelay": "00:05:00",
+    "maxDelay": "00:10:00",
+    "team": 0,
+    "homeRange": 25,
+    "walkingRange": 25,
+    "entries": [
+      {
+        "name": "Mongbat",
+        "maxCount": 6,
+        "probability": 100
+      },
+      {
+        "name": "Bogling",
+        "maxCount": 6,
+        "probability": 100
+      },
+      {
+        "name": "TimberWolf",
+        "maxCount": 1,
+        "probability": 100
+      },
+      {
+        "name": "GreyWolf",
+        "maxCount": 1,
+        "probability": 100
+      },
+      {
+        "name": "Bull",
+        "maxCount": 7,
+        "probability": 100
+      },
+      {
+        "name": "Eagle",
+        "maxCount": 7,
+        "probability": 100
+      },
+      {
+        "name": "Hind",
+        "maxCount": 7,
+        "probability": 100
+      },
+      {
+        "name": "Bird",
+        "maxCount": 7,
+        "probability": 100
+      },
+      {
+        "name": "Llama",
+        "maxCount": 7,
+        "probability": 100
+      },
+      {
+        "name": "Goat",
+        "maxCount": 7,
+        "probability": 100
+      },
+      {
+        "name": "GreatHart",
+        "maxCount": 7,
+        "probability": 100
+      },
+      {
+        "name": "Cougar",
+        "maxCount": 1,
+        "probability": 100
+      },
+      {
+        "name": "Panther",
+        "maxCount": 1,
+        "probability": 100
+      },
+      {
+        "name": "BlackBear",
+        "maxCount": 1,
+        "probability": 100
+      },
+      {
+        "name": "BrownBear",
+        "maxCount": 1,
+        "probability": 100
+      },
+      {
+        "name": "Rabbit",
+        "maxCount": 1,
+        "probability": 100
+      },
+      {
+        "name": "JackRabbit",
+        "maxCount": 1,
+        "probability": 100
+      }
+    ]
+  },
+  {
+    "$type": "Spawner",
+    "guid": "6ed9b012-4871-4674-a39c-c71f94ca6bc0",
+    "name": "Spawner (113)",
+    "location": [
+      3482,
+      2459,
+      35
+    ],
+    "map": "Trammel",
+    "count": 17,
+    "minDelay": "00:05:00",
+    "maxDelay": "00:10:00",
+    "team": 0,
+    "homeRange": 25,
+    "walkingRange": 25,
+    "entries": [
+      {
+        "name": "Mongbat",
+        "maxCount": 6,
+        "probability": 100
+      },
+      {
+        "name": "Bogling",
+        "maxCount": 6,
+        "probability": 100
+      },
+      {
+        "name": "TimberWolf",
+        "maxCount": 1,
+        "probability": 100
+      },
+      {
+        "name": "GreyWolf",
+        "maxCount": 1,
+        "probability": 100
+      },
+      {
+        "name": "Bull",
+        "maxCount": 7,
+        "probability": 100
+      },
+      {
+        "name": "Eagle",
+        "maxCount": 7,
+        "probability": 100
+      },
+      {
+        "name": "Hind",
+        "maxCount": 7,
+        "probability": 100
+      },
+      {
+        "name": "Bird",
+        "maxCount": 7,
+        "probability": 100
+      },
+      {
+        "name": "Llama",
+        "maxCount": 7,
+        "probability": 100
+      },
+      {
+        "name": "Goat",
+        "maxCount": 7,
+        "probability": 100
+      },
+      {
+        "name": "GreatHart",
+        "maxCount": 7,
+        "probability": 100
+      },
+      {
+        "name": "Cougar",
+        "maxCount": 1,
+        "probability": 100
+      },
+      {
+        "name": "Panther",
+        "maxCount": 1,
+        "probability": 100
+      },
+      {
+        "name": "BlackBear",
+        "maxCount": 1,
+        "probability": 100
+      },
+      {
+        "name": "BrownBear",
+        "maxCount": 1,
+        "probability": 100
+      },
+      {
+        "name": "Rabbit",
+        "maxCount": 1,
+        "probability": 100
+      },
+      {
+        "name": "JackRabbit",
+        "maxCount": 1,
+        "probability": 100
+      }
+    ]
+  },
+  {
+    "$type": "Spawner",
+    "guid": "64838953-eca4-4076-9c4a-6b8d53dc6da4",
+    "name": "Spawner (113)",
+    "location": [
+      3436,
+      2486,
+      27
+    ],
+    "map": "Trammel",
+    "count": 17,
+    "minDelay": "00:05:00",
+    "maxDelay": "00:10:00",
+    "team": 0,
+    "homeRange": 25,
+    "walkingRange": 25,
+    "entries": [
+      {
+        "name": "Mongbat",
+        "maxCount": 6,
+        "probability": 100
+      },
+      {
+        "name": "Bogling",
+        "maxCount": 6,
+        "probability": 100
+      },
+      {
+        "name": "TimberWolf",
+        "maxCount": 1,
+        "probability": 100
+      },
+      {
+        "name": "GreyWolf",
+        "maxCount": 1,
+        "probability": 100
+      },
+      {
+        "name": "Bull",
+        "maxCount": 7,
+        "probability": 100
+      },
+      {
+        "name": "Eagle",
+        "maxCount": 7,
+        "probability": 100
+      },
+      {
+        "name": "Hind",
+        "maxCount": 7,
+        "probability": 100
+      },
+      {
+        "name": "Bird",
+        "maxCount": 7,
+        "probability": 100
+      },
+      {
+        "name": "Llama",
+        "maxCount": 7,
+        "probability": 100
+      },
+      {
+        "name": "Goat",
+        "maxCount": 7,
+        "probability": 100
+      },
+      {
+        "name": "GreatHart",
+        "maxCount": 7,
+        "probability": 100
+      },
+      {
+        "name": "Cougar",
+        "maxCount": 1,
+        "probability": 100
+      },
+      {
+        "name": "Panther",
+        "maxCount": 1,
+        "probability": 100
+      },
+      {
+        "name": "BlackBear",
+        "maxCount": 1,
+        "probability": 100
+      },
+      {
+        "name": "BrownBear",
+        "maxCount": 1,
+        "probability": 100
+      },
+      {
+        "name": "Rabbit",
+        "maxCount": 1,
+        "probability": 100
+      },
+      {
+        "name": "JackRabbit",
+        "maxCount": 1,
+        "probability": 100
+      }
+    ]
+  },
+  {
+    "$type": "Spawner",
+    "guid": "63c48500-e80c-4662-a58d-b32b2591f94d",
+    "name": "Spawner (113)",
+    "location": [
+      3450,
+      2734,
+      49
+    ],
+    "map": "Trammel",
+    "count": 156,
+    "minDelay": "00:05:00",
+    "maxDelay": "00:10:00",
+    "team": 0,
+    "homeRange": 50,
+    "walkingRange": 70,
+    "entries": [
+      {
+        "name": "Mongbat",
+        "maxCount": 36,
+        "probability": 100
+      },
+      {
+        "name": "Bogling",
+        "maxCount": 36,
+        "probability": 100
+      },
+      {
+        "name": "Ettin",
+        "maxCount": 36,
+        "probability": 100
+      },
+      {
+        "name": "TimberWolf",
+        "maxCount": 10,
+        "probability": 100
+      },
+      {
+        "name": "GreyWolf",
+        "maxCount": 10,
+        "probability": 100
+      },
+      {
+        "name": "Bull",
+        "maxCount": 80,
+        "probability": 100
+      },
+      {
+        "name": "Eagle",
+        "maxCount": 80,
+        "probability": 100
+      },
+      {
+        "name": "Hind",
+        "maxCount": 80,
+        "probability": 100
+      },
+      {
+        "name": "Bird",
+        "maxCount": 80,
+        "probability": 100
+      },
+      {
+        "name": "Llama",
+        "maxCount": 80,
+        "probability": 100
+      },
+      {
+        "name": "Goat",
+        "maxCount": 80,
+        "probability": 100
+      },
+      {
+        "name": "Gaman",
+        "maxCount": 80,
+        "probability": 100
+      },
+      {
+        "name": "GreatHart",
+        "maxCount": 80,
+        "probability": 100
+      },
+      {
+        "name": "Cougar",
+        "maxCount": 10,
+        "probability": 100
+      },
+      {
+        "name": "Panther",
+        "maxCount": 10,
+        "probability": 100
+      },
+      {
+        "name": "BlackBear",
+        "maxCount": 10,
+        "probability": 100
+      },
+      {
+        "name": "BrownBear",
+        "maxCount": 10,
+        "probability": 100
+      },
+      {
+        "name": "Rabbit",
+        "maxCount": 10,
+        "probability": 100
+      },
+      {
+        "name": "JackRabbit",
+        "maxCount": 10,
+        "probability": 100
+      }
+    ]
+  },
+  {
+    "$type": "Spawner",
+    "guid": "625f9122-d16c-4e4e-9d33-bfd367428140",
+    "name": "Spawner (113)",
+    "location": [
+      3700,
+      2699,
+      20
+    ],
+    "map": "Trammel",
+    "count": 1,
+    "minDelay": "00:05:00",
+    "maxDelay": "00:10:00",
+    "team": 0,
+    "homeRange": 4,
+    "walkingRange": 4,
+    "entries": [
+      {
+        "name": "BrigandCamp",
+        "maxCount": 1,
+        "probability": 100
+      }
+    ]
+  },
+  {
+    "$type": "Spawner",
+    "guid": "56140e6f-fc52-49b6-bf74-fe782454a95a",
+    "name": "Spawner (113)",
+    "location": [
+      3753,
+      2705,
+      40
+    ],
+    "map": "Trammel",
+    "count": 1,
+    "minDelay": "00:05:00",
+    "maxDelay": "00:10:00",
+    "team": 0,
+    "homeRange": 4,
+    "walkingRange": 4,
+    "entries": [
+      {
+        "name": "BrigandCamp",
+        "maxCount": 1,
+        "probability": 100
+      }
+    ]
+  },
+  {
+    "$type": "Spawner",
+    "guid": "5294b511-5759-452f-8009-94157b248961",
+    "name": "Spawner (113)",
+    "location": [
+      3764,
+      2662,
+      62
+    ],
+    "map": "Trammel",
+    "count": 1,
+    "minDelay": "00:05:00",
+    "maxDelay": "00:10:00",
+    "team": 0,
+    "homeRange": 0,
+    "walkingRange": 0,
+    "entries": [
+      {
+        "name": "BrigandCamp",
+        "maxCount": 1,
+        "probability": 100
+      }
+    ]
+  },
+  {
+    "$type": "Spawner",
+    "guid": "5156ee52-c3e4-42b0-ac5e-8d84b49cacb8",
+    "name": "Spawner (122)",
+    "location": [
+      3444,
+      2556,
+      30
+    ],
+    "map": "Trammel",
+    "count": 3,
+    "minDelay": "00:05:00",
+    "maxDelay": "00:10:00",
+    "team": 0,
+    "homeRange": 3,
+    "walkingRange": 3,
+    "entries": [
+      {
+        "name": "Cat",
+        "maxCount": 3,
+        "probability": 100
+      }
+    ]
+  },
+  {
+    "$type": "Spawner",
+    "guid": "4391a5e3-0060-49e3-bb90-6bdcbf56f863",
+    "name": "Spawner (122)",
+    "location": [
+      3487,
+      2549,
+      16
+    ],
+    "map": "Trammel",
+    "count": 30,
+    "minDelay": "00:05:00",
+    "maxDelay": "00:10:00",
+    "team": 0,
+    "homeRange": 100,
+    "walkingRange": 100,
+    "entries": [
+      {
+        "name": "Dog",
+        "maxCount": 5,
+        "probability": 100
+      },
+      {
+        "name": "Cat",
+        "maxCount": 5,
+        "probability": 100
+      },
+      {
+        "name": "Bird",
+        "maxCount": 20,
+        "probability": 100
+      }
+    ]
+  },
+  {
+    "$type": "Spawner",
+    "guid": "43797a84-5e69-45b3-87b6-122e033083e1",
+    "name": "Spawner (125)",
+    "location": [
+      3484,
+      2570,
+      20
+    ],
+    "map": "Trammel",
+    "count": 1,
+    "minDelay": "00:05:00",
+    "maxDelay": "00:10:00",
+    "team": 0,
+    "homeRange": 0,
+    "walkingRange": 2,
+    "entries": [
+      {
+        "name": "Banker",
+        "maxCount": 1,
+        "probability": 100
+      }
+    ]
+  },
+  {
+    "$type": "Spawner",
+    "guid": "37fab5a5-6dcf-4ea0-9bcf-cee7546a8788",
+    "name": "Spawner (125)",
+    "location": [
+      3470,
+      2519,
+      49
+    ],
+    "map": "Trammel",
+    "count": 1,
+    "minDelay": "00:05:00",
+    "maxDelay": "00:10:00",
+    "team": 0,
+    "homeRange": 0,
+    "walkingRange": 3,
+    "entries": [
+      {
+        "name": "HairStylist",
+        "maxCount": 1,
+        "probability": 100
+      }
+    ]
+  },
+  {
+    "$type": "Spawner",
+    "guid": "335130b1-2341-4f80-88b6-1a2b1261d158",
+    "name": "Spawner (125)",
+    "location": [
+      3504,
+      2612,
+      0
+    ],
+    "map": "Trammel",
+    "count": 1,
+    "minDelay": "00:05:00",
+    "maxDelay": "00:10:00",
+    "team": 0,
+    "homeRange": 0,
+    "walkingRange": 4,
+    "entries": [
+      {
+        "name": "Fisherman",
+        "maxCount": 1,
+        "probability": 100
+      }
+    ]
+  },
+  {
+    "$type": "Spawner",
+    "guid": "2828aaaa-15bc-48ca-8200-b30244c9e88f",
+    "name": "Spawner (125)",
+    "location": [
+      3495,
+      2590,
+      35
+    ],
+    "map": "Trammel",
+    "count": 1,
+    "minDelay": "00:05:00",
+    "maxDelay": "00:10:00",
+    "team": 0,
+    "homeRange": 0,
+    "walkingRange": 4,
+    "entries": [
+      {
+        "name": "Shipwright",
+        "maxCount": 1,
+        "probability": 100
+      }
+    ]
+  },
+  {
+    "$type": "Spawner",
+    "guid": "21e1d3a4-1447-4e38-9b17-70a49c7b9093",
+    "name": "Spawner (125)",
+    "location": [
+      3496,
+      2547,
+      20
+    ],
+    "map": "Trammel",
+    "count": 1,
+    "minDelay": "00:05:00",
+    "maxDelay": "00:10:00",
+    "team": 0,
+    "homeRange": 0,
+    "walkingRange": 4,
+    "entries": [
+      {
+        "name": "Weaver",
+        "maxCount": 1,
+        "probability": 100
+      }
+    ]
+  },
+  {
+    "$type": "Spawner",
+    "guid": "20e39658-8433-437e-b7fc-d2ea491189f6",
+    "name": "Spawner (125)",
+    "location": [
+      3497,
+      2552,
+      20
+    ],
+    "map": "Trammel",
+    "count": 2,
+    "minDelay": "00:05:00",
+    "maxDelay": "00:10:00",
+    "team": 0,
+    "homeRange": 0,
+    "walkingRange": 4,
+    "entries": [
+      {
+        "name": "Tailor",
+        "maxCount": 2,
+        "probability": 100
+      }
+    ]
+  },
+  {
+    "$type": "Spawner",
+    "guid": "1ddbb313-bf13-4c9e-9116-3e67c835fbb9",
+    "name": "Spawner (125)",
+    "location": [
+      3494,
+      2551,
+      20
+    ],
+    "map": "Trammel",
+    "count": 1,
+    "minDelay": "00:05:00",
+    "maxDelay": "00:10:00",
+    "team": 0,
+    "homeRange": 0,
+    "walkingRange": 4,
+    "entries": [
+      {
+        "name": "TailorGuildmaster",
+        "maxCount": 1,
+        "probability": 100
+      }
+    ]
+  },
+  {
+    "$type": "Spawner",
+    "guid": "19ecf802-ce51-4125-b13a-efb0afd02cbf",
+    "name": "Spawner (125)",
+    "location": [
+      3481,
+      2569,
+      20
+    ],
+    "map": "Trammel",
+    "count": 1,
+    "minDelay": "00:05:00",
+    "maxDelay": "00:10:00",
+    "team": 0,
+    "homeRange": 0,
+    "walkingRange": 2,
+    "entries": [
+      {
+        "name": "Minter",
+        "maxCount": 1,
+        "probability": 100
+      }
+    ]
+  },
+  {
+    "$type": "Spawner",
+    "guid": "0ef8d67e-4e4c-4a53-ab5e-2474e573f096",
+    "name": "Spawner (125)",
+    "location": [
+      3481,
+      2575,
+      20
+    ],
+    "map": "Trammel",
+    "count": 1,
+    "minDelay": "00:05:00",
+    "maxDelay": "00:10:00",
+    "team": 0,
+    "homeRange": 0,
+    "walkingRange": 2,
+    "entries": [
+      {
+        "name": "Minter",
+        "maxCount": 1,
+        "probability": 100
+      }
+    ]
+  },
+  {
+    "$type": "Spawner",
+    "guid": "03dcb299-f89d-4554-8700-c389b70b560e",
+    "name": "Spawner (125)",
+    "location": [
+      3463,
+      2558,
+      35
+    ],
+    "map": "Trammel",
+    "count": 2,
+    "minDelay": "00:05:00",
+    "maxDelay": "00:10:00",
+    "team": 0,
+    "homeRange": 0,
+    "walkingRange": 4,
+    "entries": [
+      {
+        "name": "Healer",
+        "maxCount": 2,
+        "probability": 100
+      }
+    ]
+  },
+  {
+    "$type": "Spawner",
+    "guid": "011fc0f3-9e98-44ed-ab77-e0669247aacf",
+    "name": "Spawner (125)",
+    "location": [
+      3463,
+      2558,
+      36
+    ],
+    "map": "Trammel",
+    "count": 1,
+    "minDelay": "00:05:00",
+    "maxDelay": "00:10:00",
+    "team": 0,
+    "homeRange": 0,
+    "walkingRange": 4,
+    "entries": [
+      {
+        "name": "HealerGuildmaster",
+        "maxCount": 1,
+        "probability": 100
+      }
+    ]
+  },
+  {
+    "$type": "Spawner",
+    "guid": "0111020b-4ccf-45e7-bfbe-8a4f4fbeedad",
+    "name": "Spawner (125)",
+    "location": [
+      3502,
+      2414,
+      55
+    ],
+    "map": "Trammel",
+    "count": 2,
+    "minDelay": "00:05:00",
+    "maxDelay": "00:10:00",
+    "team": 0,
+    "homeRange": 0,
+    "walkingRange": 6,
+    "entries": [
+      {
+        "name": "HolyMage",
+        "maxCount": 2,
+        "probability": 100
+      }
+    ]
+  },
+  {
+    "$type": "Spawner",
+    "guid": "5199f10b-7a24-4aab-89d8-4df0dcf757a7",
+    "name": "Spawner (125)",
+    "location": [
+      3554,
+      2457,
+      15
+    ],
+    "map": "Trammel",
+    "count": 2,
+    "minDelay": "00:05:00",
+    "maxDelay": "00:10:00",
+    "team": 0,
+    "homeRange": 0,
+    "walkingRange": 6,
+    "entries": [
+      {
+        "name": "EvilWanderingHealer",
+        "maxCount": 2,
+        "probability": 100
+      }
+    ]
+  },
+  {
+    "$type": "Spawner",
+    "guid": "256f5e74-a005-417b-a6f4-373aa8eb9a90",
+    "name": "Spawner (125)",
+    "location": [
+      3480,
+      2533,
+      38
+    ],
+    "map": "Trammel",
+    "count": 1,
+    "minDelay": "00:05:00",
+    "maxDelay": "00:10:00",
+    "team": 0,
+    "homeRange": 0,
+    "walkingRange": 2,
+    "entries": [
+      {
+        "name": "Merchant",
+        "maxCount": 1,
+        "probability": 100
+      }
+    ]
+  },
+  {
+    "$type": "Spawner",
+    "guid": "569bab9d-7523-4d66-98db-676d0d82e87d",
+    "name": "Spawner (125)",
+    "location": [
+      3412,
+      2602,
+      60
+    ],
+    "map": "Trammel",
+    "count": 1,
+    "minDelay": "00:05:00",
+    "maxDelay": "00:10:00",
+    "team": 0,
+    "homeRange": 0,
+    "walkingRange": 4,
+    "entries": [
+      {
+        "name": "Actor",
+        "maxCount": 1,
+        "probability": 100
+      }
+    ]
+  },
+  {
+    "$type": "Spawner",
+    "guid": "ee62671b-f06d-4aa3-b839-067d11051144",
+    "name": "Spawner (125)",
+    "location": [
+      3527,
+      2516,
+      45
+    ],
+    "map": "Trammel",
+    "count": 2,
+    "minDelay": "00:05:00",
+    "maxDelay": "00:10:00",
+    "team": 0,
+    "homeRange": 0,
+    "walkingRange": 6,
+    "entries": [
+      {
+        "name": "Noble",
+        "maxCount": 2,
+        "probability": 100
+      }
+    ]
+  },
+  {
+    "$type": "Spawner",
+    "guid": "270bc1dd-a0e1-4b40-86ff-22b3e81d61c7",
+    "name": "Spawner (125)",
+    "location": [
+      3473,
+      2493,
+      72
+    ],
+    "map": "Trammel",
+    "count": 1,
+    "minDelay": "00:05:00",
+    "maxDelay": "00:10:00",
+    "team": 0,
+    "homeRange": 0,
+    "walkingRange": 6,
+    "entries": [
+      {
+        "name": "Noble",
+        "maxCount": 1,
+        "probability": 100
+      }
+    ]
+  },
+  {
+    "$type": "Spawner",
+    "guid": "89b5e674-6760-48e7-9ad2-e7a2540238f3",
+    "name": "Spawner (125)",
+    "location": [
+      3485,
+      2493,
+      52
+    ],
+    "map": "Trammel",
+    "count": 1,
+    "minDelay": "00:05:00",
+    "maxDelay": "00:10:00",
+    "team": 0,
+    "homeRange": 0,
+    "walkingRange": 6,
+    "entries": [
+      {
+        "name": "Noble",
+        "maxCount": 1,
+        "probability": 100
+      }
+    ]
+  },
+  {
+    "$type": "Spawner",
+    "guid": "13eb1b0e-1058-441f-ac30-640842ba4aa2",
+    "name": "Spawner (125)",
+    "location": [
+      3526,
+      2519,
+      25
+    ],
+    "map": "Trammel",
+    "count": 1,
+    "minDelay": "00:05:00",
+    "maxDelay": "00:10:00",
+    "team": 0,
+    "homeRange": 0,
+    "walkingRange": 6,
+    "entries": [
+      {
+        "name": "Noble",
+        "maxCount": 1,
+        "probability": 100
+      }
+    ]
+  },
+  {
+    "$type": "Spawner",
+    "guid": "cbdb06cc-55f7-4313-920d-4c2552280956",
+    "name": "Spawner (125)",
+    "location": [
+      3470,
+      2539,
+      36
+    ],
+    "map": "Trammel",
+    "count": 1,
+    "minDelay": "00:05:00",
+    "maxDelay": "00:10:00",
+    "team": 0,
+    "homeRange": 0,
+    "walkingRange": 2,
+    "entries": [
+      {
+        "name": "Blacksmith",
+        "maxCount": 1,
+        "probability": 100
+      }
+    ]
+  },
+  {
+    "$type": "Spawner",
+    "guid": "051c3bf5-86d1-4f51-925d-13ccab2021d4",
+    "name": "Spawner (125)",
+    "location": [
+      3469,
+      2536,
+      41
+    ],
+    "map": "Trammel",
+    "count": 1,
+    "minDelay": "00:05:00",
+    "maxDelay": "00:10:00",
+    "team": 0,
+    "homeRange": 0,
+    "walkingRange": 2,
+    "entries": [
+      {
+        "name": "BlacksmithGuildmaster",
+        "maxCount": 1,
+        "probability": 100
+      }
+    ]
+  },
+  {
+    "$type": "Spawner",
+    "guid": "c10e754e-66c4-432f-98a1-55619df323f4",
+    "name": "Spawner (125)",
+    "location": [
+      3526,
+      2536,
+      20
+    ],
+    "map": "Trammel",
+    "count": 1,
+    "minDelay": "00:05:00",
+    "maxDelay": "00:10:00",
+    "team": 0,
+    "homeRange": 0,
+    "walkingRange": 2,
+    "entries": [
+      {
+        "name": "BlacksmithGuildmaster",
+        "maxCount": 1,
+        "probability": 100
+      }
+    ]
+  },
+  {
+    "$type": "Spawner",
+    "guid": "d67f1961-a220-4ac7-a977-ed9093b91d98",
+    "name": "Spawner (125)",
+    "location": [
+      3471,
+      2539,
+      36
+    ],
+    "map": "Trammel",
+    "count": 1,
+    "minDelay": "00:05:00",
+    "maxDelay": "00:10:00",
+    "team": 0,
+    "homeRange": 0,
+    "walkingRange": 2,
+    "entries": [
+      {
+        "name": "Weaponsmith",
+        "maxCount": 1,
+        "probability": 100
+      }
+    ]
+  },
+  {
+    "$type": "Spawner",
+    "guid": "f9642917-84a6-48d3-97ae-f31cdcabb985",
+    "name": "Spawner (125)",
+    "location": [
+      3474,
+      2539,
+      31
+    ],
+    "map": "Trammel",
+    "count": 1,
+    "minDelay": "00:05:00",
+    "maxDelay": "00:10:00",
+    "team": 0,
+    "homeRange": 0,
+    "walkingRange": 2,
+    "entries": [
+      {
+        "name": "Armorer",
+        "maxCount": 1,
+        "probability": 100
+      }
+    ]
+  },
+  {
+    "$type": "Spawner",
+    "guid": "2bb40f0a-7b32-4553-8891-30384ec56ca1",
+    "name": "Spawner (125)",
+    "location": [
+      3471,
+      2528,
+      48
+    ],
+    "map": "Trammel",
+    "count": 2,
+    "minDelay": "00:05:00",
+    "maxDelay": "00:10:00",
+    "team": 0,
+    "homeRange": 0,
+    "walkingRange": 3,
+    "entries": [
+      {
+        "name": "Scribe",
+        "maxCount": 2,
+        "probability": 100
+      }
+    ]
+  },
+  {
+    "$type": "Spawner",
+    "guid": "edd6b474-4629-4bf8-8d7c-53f560993456",
+    "name": "Spawner (125)",
+    "location": [
+      3461,
+      2566,
+      36
+    ],
+    "map": "Trammel",
+    "count": 2,
+    "minDelay": "00:05:00",
+    "maxDelay": "00:10:00",
+    "team": 0,
+    "homeRange": 0,
+    "walkingRange": 3,
+    "entries": [
+      {
+        "name": "Herbalist",
+        "maxCount": 2,
+        "probability": 100
+      }
+    ]
+  },
+  {
+    "$type": "Spawner",
+    "guid": "95ed3464-8403-4c33-848f-2d419357f665",
+    "name": "Spawner (125)",
+    "location": [
+      3470,
+      2519,
+      48
+    ],
+    "map": "Trammel",
+    "count": 2,
+    "minDelay": "00:05:00",
+    "maxDelay": "00:10:00",
+    "team": 0,
+    "homeRange": 0,
+    "walkingRange": 3,
+    "entries": [
+      {
+        "name": "Herbalist",
+        "maxCount": 2,
+        "probability": 100
+      }
+    ]
+  },
+  {
+    "$type": "Spawner",
+    "guid": "fa5d25d6-dfd2-4a5a-9025-7991f2c1e000",
+    "name": "Spawner (125)",
+    "location": [
+      3527,
+      2576,
+      7
+    ],
+    "map": "Trammel",
+    "count": 1,
+    "minDelay": "00:05:00",
+    "maxDelay": "00:10:00",
+    "team": 0,
+    "homeRange": 0,
+    "walkingRange": 4,
+    "entries": [
+      {
+        "name": "AnimalTrainer",
+        "maxCount": 1,
+        "probability": 100
+      }
+    ]
+  },
+  {
+    "$type": "Spawner",
+    "guid": "11a13313-6107-4c4b-a717-c200576fd994",
+    "name": "Spawner (125)",
+    "location": [
+      3520,
+      2598,
+      0
+    ],
+    "map": "Trammel",
+    "count": 2,
+    "minDelay": "00:05:00",
+    "maxDelay": "00:10:00",
+    "team": 0,
+    "homeRange": 0,
+    "walkingRange": 4,
+    "entries": [
+      {
+        "name": "Fisherman",
+        "maxCount": 2,
+        "probability": 100
+      }
+    ]
+  },
+  {
+    "$type": "Spawner",
+    "guid": "18ac5e1e-c92f-4c96-8d6b-7d41fc01d559",
+    "name": "Spawner (125)",
+    "location": [
+      3484,
+      2576,
+      20
+    ],
+    "map": "Trammel",
+    "count": 1,
+    "minDelay": "00:05:00",
+    "maxDelay": "00:10:00",
+    "team": 0,
+    "homeRange": 0,
+    "walkingRange": 2,
+    "entries": [
+      {
+        "name": "Banker",
+        "maxCount": 1,
+        "probability": 100
+      }
+    ]
+  },
+  {
+    "$type": "Spawner",
+    "guid": "e423e201-c07c-4c73-bb26-b98e4c5715d6",
+    "name": "Spawner (125)",
+    "location": [
+      3458,
+      2524,
+      53
+    ],
+    "map": "Trammel",
+    "count": 1,
+    "minDelay": "00:05:00",
+    "maxDelay": "00:10:00",
+    "team": 0,
+    "homeRange": 0,
+    "walkingRange": 4,
+    "entries": [
+      {
+        "name": "TinkerGuildmaster",
+        "maxCount": 1,
+        "probability": 100
+      }
+    ]
+  },
+  {
+    "$type": "Spawner",
+    "guid": "9add9763-95a0-4a70-876e-fdb16a5e7f25",
+    "name": "Spawner (125)",
+    "location": [
+      3458,
+      2528,
+      53
+    ],
+    "map": "Trammel",
+    "count": 1,
+    "minDelay": "00:05:00",
+    "maxDelay": "00:10:00",
+    "team": 0,
+    "homeRange": 0,
+    "walkingRange": 4,
+    "entries": [
+      {
+        "name": "Tinker",
+        "maxCount": 1,
+        "probability": 100
+      }
+    ]
+  },
+  {
+    "$type": "Spawner",
+    "guid": "65655644-247b-45a8-b14c-5b2e3bc14f6b",
+    "name": "Spawner (125)",
+    "location": [
+      3495,
+      2527,
+      27
+    ],
+    "map": "Trammel",
+    "count": 1,
+    "minDelay": "00:05:00",
+    "maxDelay": "00:10:00",
+    "team": 0,
+    "homeRange": 0,
+    "walkingRange": 3,
+    "entries": [
+      {
+        "name": "MageGuildmaster",
+        "maxCount": 1,
+        "probability": 100
+      }
+    ]
+  },
+  {
+    "$type": "Spawner",
+    "guid": "7023d532-54cc-4dec-b43c-5b3b9722854f",
+    "name": "Spawner (125)",
+    "location": [
+      3450,
+      2569,
+      30
+    ],
+    "map": "Trammel",
+    "count": 1,
+    "minDelay": "00:05:00",
+    "maxDelay": "00:10:00",
+    "team": 0,
+    "homeRange": 0,
+    "walkingRange": 6,
+    "entries": [
+      {
+        "name": "Thief",
+        "maxCount": 1,
+        "probability": 100
+      }
+    ]
+  },
+  {
+    "$type": "Spawner",
+    "guid": "fcc1684f-45d4-4e9d-a8ef-f0a82a4a2dbf",
+    "name": "Spawner (125)",
+    "location": [
+      3463,
+      2576,
+      35
+    ],
+    "map": "Trammel",
+    "count": 2,
+    "minDelay": "00:05:00",
+    "maxDelay": "00:10:00",
+    "team": 0,
+    "homeRange": 0,
+    "walkingRange": 4,
+    "entries": [
+      {
+        "name": "Baker",
+        "maxCount": 2,
+        "probability": 100
+      }
+    ]
+  },
+  {
+    "$type": "Spawner",
+    "guid": "dcd02218-4bb6-4737-a09d-1c1eb19ed14c",
+    "name": "Spawner (125)",
+    "location": [
+      3461,
+      2566,
+      37
+    ],
+    "map": "Trammel",
+    "count": 2,
+    "minDelay": "00:05:00",
+    "maxDelay": "00:10:00",
+    "team": 0,
+    "homeRange": 0,
+    "walkingRange": 4,
+    "entries": [
+      {
+        "name": "Alchemist",
+        "maxCount": 2,
+        "probability": 100
+      }
+    ]
+  },
+  {
+    "$type": "Spawner",
+    "guid": "a3ee96bb-f740-41d8-ae43-d436a5d903fc",
+    "name": "Spawner (125)",
+    "location": [
+      3445,
+      2552,
+      55
+    ],
+    "map": "Trammel",
+    "count": 1,
+    "minDelay": "00:05:00",
+    "maxDelay": "00:10:00",
+    "team": 0,
+    "homeRange": 0,
+    "walkingRange": 6,
+    "entries": [
+      {
+        "name": "Waiter",
+        "maxCount": 1,
+        "probability": 100
+      }
+    ]
+  },
+  {
+    "$type": "Spawner",
+    "guid": "8e30685f-b29d-4f6a-8d31-df3910837e8e",
+    "name": "Spawner (125)",
+    "location": [
+      3461,
+      2566,
+      35
+    ],
+    "map": "Trammel",
+    "count": 1,
+    "minDelay": "00:05:00",
+    "maxDelay": "00:10:00",
+    "team": 0,
+    "homeRange": 0,
+    "walkingRange": 4,
+    "entries": [
+      {
+        "name": "HairStylist",
+        "maxCount": 1,
+        "probability": 100
+      }
+    ]
+  },
+  {
+    "$type": "Spawner",
+    "guid": "37164f75-e494-499c-af9c-adcb4b9a3015",
+    "name": "Spawner (125)",
+    "location": [
+      3443,
+      2552,
+      35
+    ],
+    "map": "Trammel",
+    "count": 1,
+    "minDelay": "00:05:00",
+    "maxDelay": "00:10:00",
+    "team": 0,
+    "homeRange": 0,
+    "walkingRange": 6,
+    "entries": [
+      {
+        "name": "Waiter",
+        "maxCount": 1,
+        "probability": 100
+      }
+    ]
+  },
+  {
+    "$type": "Spawner",
+    "guid": "43989367-6208-484f-ac87-7c0b97942598",
+    "name": "Spawner (125)",
+    "location": [
+      3442,
+      2567,
+      53
+    ],
+    "map": "Trammel",
+    "count": 1,
+    "minDelay": "00:05:00",
+    "maxDelay": "00:10:00",
+    "team": 0,
+    "homeRange": 0,
+    "walkingRange": 6,
+    "entries": [
+      {
+        "name": "Waiter",
+        "maxCount": 1,
+        "probability": 100
+      }
+    ]
+  },
+  {
+    "$type": "Spawner",
+    "guid": "cd8f7bd5-2623-4712-bec2-b4109aeeb9ff",
+    "name": "Spawner (125)",
+    "location": [
+      3505,
+      2518,
+      27
+    ],
+    "map": "Trammel",
+    "count": 2,
+    "minDelay": "00:05:00",
+    "maxDelay": "00:10:00",
+    "team": 0,
+    "homeRange": 0,
+    "walkingRange": 6,
+    "entries": [
+      {
+        "name": "Waiter",
+        "maxCount": 2,
+        "probability": 100
+      }
+    ]
+  },
+  {
+    "$type": "Spawner",
+    "guid": "32b9ee94-88a7-4591-ad3c-898b09d9f053",
+    "name": "Spawner (125)",
+    "location": [
+      3501,
+      2517,
+      27
+    ],
+    "map": "Trammel",
+    "count": 1,
+    "minDelay": "00:05:00",
+    "maxDelay": "00:10:00",
+    "team": 0,
+    "homeRange": 0,
+    "walkingRange": 4,
+    "entries": [
+      {
+        "name": "InnKeeper",
+        "maxCount": 1,
+        "probability": 100
+      }
+    ]
+  },
+  {
+    "$type": "Spawner",
+    "guid": "c18cb625-4b4e-495c-81f3-181e6d33f446",
+    "name": "Spawner (125)",
+    "location": [
+      3497,
+      2518,
+      27
+    ],
+    "map": "Trammel",
+    "count": 1,
+    "minDelay": "00:05:00",
+    "maxDelay": "00:10:00",
+    "team": 0,
+    "homeRange": 0,
+    "walkingRange": 4,
+    "entries": [
+      {
+        "name": "Cook",
+        "maxCount": 1,
+        "probability": 100
+      }
+    ]
+  },
+  {
+    "$type": "Spawner",
+    "guid": "5ab3bb89-312e-441d-82d5-eadbd3c33832",
+    "name": "Spawner (125)",
+    "location": [
+      3495,
+      2532,
+      27
+    ],
+    "map": "Trammel",
+    "count": 1,
+    "minDelay": "00:05:00",
+    "maxDelay": "00:10:00",
+    "team": 0,
+    "homeRange": 0,
+    "walkingRange": 3,
+    "entries": [
+      {
+        "name": "Mage",
+        "maxCount": 1,
+        "probability": 100
+      }
+    ]
+  },
+  {
+    "$type": "Spawner",
+    "guid": "72e055e7-2dce-4946-9ff7-76c0a499f2cd",
+    "name": "Spawner (125)",
+    "location": [
+      3495,
+      2530,
+      27
+    ],
+    "map": "Trammel",
+    "count": 1,
+    "minDelay": "00:05:00",
+    "maxDelay": "00:10:00",
+    "team": 0,
+    "homeRange": 0,
+    "walkingRange": 3,
+    "entries": [
+      {
+        "name": "Mage",
+        "maxCount": 1,
+        "probability": 100
+      }
+    ]
+  },
+  {
+    "$type": "Spawner",
+    "guid": "e316b602-c0f5-4c25-8a61-a5b5e01443c7",
+    "name": "Spawner (125)",
+    "location": [
+      3446,
+      2606,
+      32
+    ],
+    "map": "Trammel",
+    "count": 1,
+    "minDelay": "00:05:00",
+    "maxDelay": "00:10:00",
+    "team": 0,
+    "homeRange": 0,
+    "walkingRange": 4,
+    "entries": [
+      {
+        "name": "LeatherWorker",
+        "maxCount": 1,
+        "probability": 100
+      }
+    ]
+  },
+  {
+    "$type": "Spawner",
+    "guid": "da916a95-fb6c-4605-866d-ebf58f55ec49",
+    "name": "Spawner (125)",
+    "location": [
+      3446,
+      2606,
+      31
+    ],
+    "map": "Trammel",
+    "count": 1,
+    "minDelay": "00:05:00",
+    "maxDelay": "00:10:00",
+    "team": 0,
+    "homeRange": 0,
+    "walkingRange": 4,
+    "entries": [
+      {
+        "name": "Furtrader",
+        "maxCount": 1,
+        "probability": 100
+      }
+    ]
+  },
+  {
+    "$type": "Spawner",
+    "guid": "79e04477-5ab1-4276-a4fe-c37385548e20",
+    "name": "Spawner (125)",
+    "location": [
+      3446,
+      2606,
+      30
+    ],
+    "map": "Trammel",
+    "count": 1,
+    "minDelay": "00:05:00",
+    "maxDelay": "00:10:00",
+    "team": 0,
+    "homeRange": 0,
+    "walkingRange": 4,
+    "entries": [
+      {
+        "name": "Tanner",
+        "maxCount": 1,
+        "probability": 100
+      }
+    ]
+  },
+  {
+    "$type": "Spawner",
+    "guid": "f2e53c30-0994-4dc1-8e83-afa18e1fa5b3",
+    "name": "Spawner (125)",
+    "location": [
+      3508,
+      2553,
+      20
+    ],
+    "map": "Trammel",
+    "count": 2,
+    "minDelay": "00:05:00",
+    "maxDelay": "00:10:00",
+    "team": 0,
+    "homeRange": 0,
+    "walkingRange": 4,
+    "entries": [
+      {
+        "name": "Jeweler",
+        "maxCount": 2,
+        "probability": 100
+      }
+    ]
+  },
+  {
+    "$type": "Spawner",
+    "guid": "506a175a-b815-44fe-9adf-d0091ab5b9c3",
+    "name": "Spawner (125)",
+    "location": [
+      3506,
+      2746,
+      0
+    ],
+    "map": "Trammel",
+    "count": 1,
+    "minDelay": "00:05:00",
+    "maxDelay": "00:10:00",
+    "team": 0,
+    "homeRange": 0,
+    "walkingRange": 4,
+    "entries": [
+      {
+        "name": "Miner",
+        "maxCount": 1,
+        "probability": 100
+      }
+    ]
+  },
+  {
+    "$type": "Spawner",
+    "guid": "398d0d16-59a2-4fa9-aaa1-5b86f083440a",
+    "name": "Spawner (125)",
+    "location": [
+      3526,
+      2536,
+      21
+    ],
+    "map": "Trammel",
+    "count": 1,
+    "minDelay": "00:05:00",
+    "maxDelay": "00:10:00",
+    "team": 0,
+    "homeRange": 0,
+    "walkingRange": 4,
+    "entries": [
+      {
+        "name": "IronWorker",
+        "maxCount": 1,
+        "probability": 100
+      }
+    ]
+  },
+  {
+    "$type": "Spawner",
+    "guid": "fc151c52-294e-421f-a1df-e8d8456dcadf",
+    "name": "Spawner (125)",
+    "location": [
+      3481,
+      2506,
+      45
+    ],
+    "map": "Trammel",
+    "count": 1,
+    "minDelay": "00:05:00",
+    "maxDelay": "00:10:00",
+    "team": 0,
+    "homeRange": 0,
+    "walkingRange": 1,
+    "entries": [
+      {
+        "name": "BaseEscortable",
+        "maxCount": 1,
+        "probability": 100
+      }
+    ]
+  },
+  {
+    "$type": "Spawner",
+    "guid": "94b1a002-db27-4710-b1b8-a959bb6de05e",
+    "name": "Spawner (125)",
+    "location": [
+      3526,
+      2536,
+      22
+    ],
+    "map": "Trammel",
+    "count": 1,
+    "minDelay": "00:05:00",
+    "maxDelay": "00:10:00",
+    "team": 0,
+    "homeRange": 0,
+    "walkingRange": 4,
+    "entries": [
+      {
+        "name": "Miner",
+        "maxCount": 1,
+        "probability": 100
+      }
+    ]
+  },
+  {
+    "$type": "Spawner",
+    "guid": "42ac8da7-4ce3-45fd-9cb7-70bbc9309487",
+    "name": "Spawner (125)",
+    "location": [
+      3434,
+      2568,
+      53
+    ],
+    "map": "Trammel",
+    "count": 1,
+    "minDelay": "00:05:00",
+    "maxDelay": "00:10:00",
+    "team": 0,
+    "homeRange": 0,
+    "walkingRange": 1,
+    "entries": [
+      {
+        "name": "Barkeeper",
+        "maxCount": 1,
+        "probability": 100
+      }
+    ]
+  },
+  {
+    "$type": "Spawner",
+    "guid": "edf355a6-d296-4a99-b632-cd13dd932b08",
+    "name": "Spawner (125)",
+    "location": [
+      3432,
+      2554,
+      44
+    ],
+    "map": "Trammel",
+    "count": 1,
+    "minDelay": "00:05:00",
+    "maxDelay": "00:10:00",
+    "team": 0,
+    "homeRange": 0,
+    "walkingRange": 5,
+    "entries": [
+      {
+        "name": "Vagabond",
+        "maxCount": 1,
+        "probability": 100
+      }
+    ]
+  },
+  {
+    "$type": "Spawner",
+    "guid": "30b62d0b-446f-4577-bc8f-1614e1e579c9",
+    "name": "Spawner (125)",
+    "location": [
+      3437,
+      2566,
+      53
+    ],
+    "map": "Trammel",
+    "count": 1,
+    "minDelay": "00:05:00",
+    "maxDelay": "00:10:00",
+    "team": 0,
+    "homeRange": 0,
+    "walkingRange": 2,
+    "entries": [
+      {
+        "name": "TavernKeeper",
+        "maxCount": 1,
+        "probability": 100
+      }
+    ]
+  },
+  {
+    "$type": "Spawner",
+    "guid": "044b2029-6882-4e73-90ff-e23baf6f6067",
+    "name": "Spawner (125)",
+    "location": [
+      3555,
+      2698,
+      5
+    ],
+    "map": "Trammel",
+    "count": 1,
+    "minDelay": "00:05:00",
+    "maxDelay": "00:10:00",
+    "team": 0,
+    "homeRange": 0,
+    "walkingRange": 2,
+    "entries": [
+      {
+        "name": "Dryad",
+        "maxCount": 1,
+        "probability": 100
+      }
+    ]
+  },
+  {
+    "$type": "Spawner",
+    "guid": "70c30dc7-1d69-4bac-9767-3e4a869f3f0f",
+    "name": "Spawner (125)",
+    "location": [
+      3545,
+      2563,
+      5
+    ],
+    "map": "Trammel",
+    "count": 1,
+    "minDelay": "00:05:00",
+    "maxDelay": "00:10:00",
+    "team": 0,
+    "homeRange": 0,
+    "walkingRange": 1,
+    "entries": [
+      {
+        "name": "BaseEscortable",
+        "maxCount": 1,
+        "probability": 100
+      }
+    ]
+  },
+  {
+    "$type": "Spawner",
+    "guid": "b64ef097-7cb2-49fc-bcc3-8053602b0c5e",
+    "name": "Spawner (125)",
+    "location": [
+      3471,
+      2589,
+      10
+    ],
+    "map": "Trammel",
+    "count": 1,
+    "minDelay": "00:05:00",
+    "maxDelay": "00:10:00",
+    "team": 0,
+    "homeRange": 0,
+    "walkingRange": 1,
+    "entries": [
+      {
+        "name": "BaseEscortable",
+        "maxCount": 1,
+        "probability": 100
+      }
+    ]
+  },
+  {
+    "$type": "Spawner",
+    "guid": "6ac60b58-3ca7-48eb-b0ac-7d802fbce90a",
+    "name": "Spawner (125)",
+    "location": [
+      3452,
+      2586,
+      30
+    ],
+    "map": "Trammel",
+    "count": 1,
+    "minDelay": "00:05:00",
+    "maxDelay": "00:10:00",
+    "team": 0,
+    "homeRange": 0,
+    "walkingRange": 4,
+    "entries": [
+      {
+        "name": "Peasant",
+        "maxCount": 1,
+        "probability": 100
+      }
+    ]
+  },
+  {
+    "$type": "Spawner",
+    "guid": "7985d6cc-5f78-4866-8d28-bb7d8c581bbb",
+    "name": "Spawner (125)",
+    "location": [
+      3443,
+      2535,
+      36
+    ],
+    "map": "Trammel",
+    "count": 1,
+    "minDelay": "00:05:00",
+    "maxDelay": "00:10:00",
+    "team": 0,
+    "homeRange": 0,
+    "walkingRange": 2,
+    "entries": [
+      {
+        "name": "SeekerOfAdventure",
+        "maxCount": 1,
+        "probability": 100
+      }
+    ]
+  }
+]

@@ -10,7 +10,7 @@ namespace Server.Items
     {
         private static readonly HashSet<Mobile> _defenders = new();
 
-        public override int BaseMana => 30;
+        public override int BaseMana => EraPacks.From(Expansion.HS) ? 20 : 30;
         public override double DamageScalar => 1.2;
 
         public override bool RequiresSecondarySkill(Mobile from) => true;

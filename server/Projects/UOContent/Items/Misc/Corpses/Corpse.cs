@@ -846,7 +846,7 @@ public partial class Corpse : Container, ICarvable
     {
         base.GetContextMenuEntries(from, ref list);
 
-        if (Core.AOS && _owner == from && from.Alive)
+        if (Core.AOS && !EraPacks.Before(Expansion.SE) && _owner == from && from.Alive)
         {
             list.Add(new OpenCorpseEntry());
         }
@@ -1082,7 +1082,7 @@ public partial class Corpse : Container, ICarvable
 
     public override void OnDoubleClick(Mobile from)
     {
-        Open(from, Core.AOS);
+        Open(from, Core.AOS && !EraPacks.Before(Expansion.SE)); // July 2003
     }
 
     public override bool CheckContentDisplay(Mobile from) => false;

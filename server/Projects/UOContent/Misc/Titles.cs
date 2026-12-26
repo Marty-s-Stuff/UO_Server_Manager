@@ -219,7 +219,7 @@ namespace Server.Misc
 
             if (offset > 0)
             {
-                if (Core.UOTD && !Core.AOS && pm?.KarmaLocked == true)
+                if ((Core.UOTD || EraPacks.Renaissance) && !Core.AOS && pm?.KarmaLocked == true)
                 {
                     return;
                 }
@@ -284,7 +284,7 @@ namespace Server.Misc
 
         private static void CheckKarmaLock(Mobile m, bool wasPositiveKarma)
         {
-            if (Core.UOTD && !Core.AOS && wasPositiveKarma && m.Karma < 0 && m is PlayerMobile { KarmaLocked: false } pm)
+            if ((Core.UOTD || EraPacks.Renaissance) && !Core.AOS && wasPositiveKarma && m.Karma < 0 && m is PlayerMobile { KarmaLocked: false } pm)
             {
                 pm.KarmaLocked = true;
                 // Karma is locked.  A mantra spoken at a shrine will unlock it again.

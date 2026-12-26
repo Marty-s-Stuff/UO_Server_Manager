@@ -75,6 +75,11 @@ namespace Server.Commands
 
             for (var i = 0; i < files.Length; ++i)
             {
+                if (EraPortals.IsLaterDecoration(Path.GetFileNameWithoutExtension(files[i])))
+                {
+                    continue;
+                }
+
                 var list = DecorationList.ReadAll(files[i]);
 
                 for (var j = 0; j < list.Count; ++j)

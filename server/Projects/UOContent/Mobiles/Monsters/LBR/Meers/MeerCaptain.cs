@@ -90,7 +90,7 @@ namespace Server.Mobiles
         public override string CorpseName => "a meer corpse";
         public override string DefaultName => "a meer captain";
 
-        public override bool BardImmune => !Core.AOS;
+        public override bool BardImmune => !Core.AOS || EraPacks.Before(Expansion.SE);
         public override bool CanRummageCorpses => true;
 
         public override bool InitialInnocent => true;

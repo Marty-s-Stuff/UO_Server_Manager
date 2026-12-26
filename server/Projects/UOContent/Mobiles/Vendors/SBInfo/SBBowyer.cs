@@ -13,7 +13,10 @@ namespace Server.Mobiles
         {
             public InternalBuyInfo()
             {
-                Add(new GenericBuyInfo(typeof(FletcherTools), 2, 20, 0x1022, 0));
+                if (!EraPacks.Authentic)
+                {
+                    Add(new GenericBuyInfo(typeof(FletcherTools), 2, 20, 0x1022, 0));
+                }
             }
         }
 
@@ -21,7 +24,10 @@ namespace Server.Mobiles
         {
             public InternalSellInfo()
             {
-                Add(typeof(FletcherTools), 1);
+                if (!EraPacks.Authentic)
+                {
+                    Add(typeof(FletcherTools), 1);
+                }
             }
         }
     }

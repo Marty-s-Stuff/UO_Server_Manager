@@ -241,7 +241,8 @@ namespace Server.Items
                 return false;
             }
 
-            if (Ethic.IsImbued(this))
+            // 1999 unraveling (Sept 22 1999 publish): newbie items and death robes cannot be unraveled
+            if (Ethic.IsImbued(this) || EraPacks.Authentic && LootType == LootType.Newbied)
             {
                 from.SendLocalizedMessage(502440); // Scissors can not be used on that to produce anything.
                 return false;
@@ -268,7 +269,14 @@ namespace Server.Items
 
                         var res = (resourceType ?? resource.ItemType).CreateInstance<Item>();
 
-                        ScissorHelper(from, res, PlayerConstructed ? resource.Amount / 2 : 1);
+                        // 1999 yield is tied to Tailoring: 1 cloth at no skill, up to half the recipe at GM
+                        ScissorHelper(
+                            from,
+                            res,
+                            EraPacks.Authentic
+                                ? Math.Max(1, (int)(resource.Amount * from.Skills.Tailoring.Value / 200))
+                                : PlayerConstructed ? resource.Amount / 2 : 1
+                        );
 
                         res.LootType = LootType.Regular;
 

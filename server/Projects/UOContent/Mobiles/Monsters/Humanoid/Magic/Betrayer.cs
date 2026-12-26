@@ -54,7 +54,7 @@ namespace Server.Mobiles
         public override string DefaultName => "a betrayer";
 
         public override bool AlwaysMurderer => true;
-        public override bool BardImmune => !Core.AOS;
+        public override bool BardImmune => !Core.AOS || EraPacks.Before(Expansion.SE);
         public override Poison PoisonImmune => Poison.Lethal;
         public override int Meat => 1;
         public override int TreasureMapLevel => 5;

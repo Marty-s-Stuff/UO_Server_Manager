@@ -54,6 +54,15 @@ public static partial class CharacterCreation
         [(SkillName.Ninjitsu, 50), (SkillName.Hiding, 50), (SkillName.Fencing, 30), (SkillName.Stealth, 30)]
     ];
 
+    // Authentic pack (The Second Age): three-skill templates for Warrior, Mage and Blacksmith, indexed by profession ID
+    private static readonly (SkillName, byte)[][] _authenticTemplates =
+    [
+        null,
+        [(SkillName.Swords, 50), (SkillName.Parry, 25), (SkillName.Anatomy, 25)],
+        [(SkillName.Magery, 50), (SkillName.EvalInt, 25), (SkillName.MagicResist, 25)],
+        [(SkillName.Blacksmith, 50), (SkillName.Mining, 50)]
+    ];
+
     // Publish 44: "All starting profession templates will have 4 skills that start at 30 skill points."
     private static readonly (SkillName, byte)[][] _publish44Templates =
     [
@@ -87,9 +96,10 @@ public static partial class CharacterCreation
         }
 
         // A 3-skill create packet (0x00) means a client older than 7.0.16.0.
-        if (EraProfessionSkills && args.Skills.Length == 3)
+        if (EraProfessionSkills && (EraPacks.BeforeThirdDawn || args.Skills.Length == 3))
         {
-            var templates = TileMatrix.Pre6000ClientSupport ? _pre44Templates : _publish44Templates;
+            var templates = EraPacks.BeforeThirdDawn && !TileMatrix.Pre6000ClientSupport && profession.ID is > 0 and < 4 ? _authenticTemplates :
+                TileMatrix.Pre6000ClientSupport ? _pre44Templates : _publish44Templates;
             var id = profession.ID;
 
             if (id > 0 && id < templates.Length)
@@ -124,7 +134,7 @@ public static partial class CharacterCreation
         }
 
         // Publish 44: "All new players, regardless of what they select, will now start in New Haven"
-        if (!TileMatrix.Pre6000ClientSupport)
+        if (!TileMatrix.Pre6000ClientSupport && !(Core.AOS && EraPacks.Before(Expansion.ML)))
         {
             return chosen ?? cities[0];
         }
@@ -175,7 +185,8 @@ public static partial class CharacterCreation
                     Timer.StartTimer(BadStartMessageDelay, () => m.SendLocalizedMessage(1062205));
                     return GetStartingCities()[0];
                 }
-            case "paladin":
+            // Uzeraan's Mansion is a ruin in the maps of client 6.0 and later
+            case "paladin" when TileMatrix.Pre6000ClientSupport:
                 {
                     return new CityInfo("Haven", "Uzeraan's Mansion", 3578, 2589, 0, Map.Trammel);
                 }

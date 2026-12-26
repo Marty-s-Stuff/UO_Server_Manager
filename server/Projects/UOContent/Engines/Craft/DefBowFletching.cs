@@ -1,4 +1,5 @@
 using System;
+using Server.Engines.Craft.T2A;
 using Server.Items;
 
 namespace Server.Engines.Craft;
@@ -24,8 +25,16 @@ public class DefBowFletching : CraftSystem
 
     public override double GetChanceAtMin(CraftItem item) => 0.5;
 
+    // Old-style menus are opened by a blade, which is not a crafting tool
+    public override bool RequiresTool => !(EraPacks.Authentic && T2ACraftSystem.Enabled);
+
     public override int CanCraft(Mobile from, BaseTool tool, Type itemType)
     {
+        if (!RequiresTool)
+        {
+            return 0;
+        }
+
         if (tool?.Deleted != false || tool.UsesRemaining < 0)
         {
             return 1044038; // You have worn out your tool!

@@ -582,6 +582,12 @@ public partial class Spellbook : Item, ICraftable, ISlayer, IAosItem
 
     public override void OnRemoved(IEntity parent)
     {
+        // Publish 5: taken out of the hand it breaks the spell, also one that is held ready
+        if (EraPacks.Renaissance && parent is Mobile { Player: true, Spell: MagerySpell { Scroll: null } spell })
+        {
+            spell.Disturb(DisturbType.EquipRequest);
+        }
+
         if (Core.AOS && parent is Mobile from)
         {
             SkillBonuses.Remove();

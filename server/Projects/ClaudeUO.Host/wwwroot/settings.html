@@ -30,6 +30,10 @@
   <div class="field"><div>Count a crash as quick if it ran less than</div><div class="num" id="fastFail" data-unit="sec" data-min="5" data-max="3600"></div></div>
   <div class="field"><div>Restart every day at<small>players get a warning first; empty = never</small></div><div class="time">🕓 <input id="restartTimes" style="width:150px" placeholder="none"></div></div>
   <div class="field"><div>Warn players before a restart<small>then again at 5 and 1 minutes</small></div><div class="num" id="warn" data-unit="min" data-min="1" data-max="120"></div></div>
+ </div><div class="box" id="eraBox"><h2>Era packs <small>apply at the shard's next start or restart</small></h2>
+  <div class="field"><div>Authentic T2A pack<small>plays like The Second Age in 1999: its skills, spawns, crafting menus and rules. Switching it on also turns off buff icons, veteran rewards and (in the T2A era) Trammel</small></div><div class="toggle" id="eraAuthentic"></div></div>
+  <div class="field" id="qolRow"><div>T2A QOL pack<small>small conveniences on top; needs the Authentic pack</small></div><div class="toggle" id="eraQol"></div></div>
+  <div class="field" id="periodRow" style="display:none"><div>Authentic era pack<small><span id="periodPack"></span>. Switching it on also turns off buff icons before Mondain's Legacy and veteran rewards before Third Dawn; it can't be on together with the T2A pack</small></div><div class="toggle" id="eraPeriod"></div></div>
  </div><div class="box"><h2>Copy the world <small>for a test shard that follows a main one</small></h2>
   <div class="field"><div>Copy the world from<small>each time that shard makes a scheduled backup that passes its check, this shard warns its players, restarts and takes a copy of that world. Its own world is replaced; the one before is kept as an undo copy. Starts at this shard's next start</small></div><select id="copyWorldFrom"></select></div>
  </div></div>
@@ -66,8 +70,13 @@ function toggle(id) {
 
 const fields = {
   saveMinutes: numberBox("saveMinutes"), keep: numberBox("keep"), warn: numberBox("warn"), maxFails: numberBox("maxFails"), fastFail: numberBox("fastFail"),
-  backupsEnabled: toggle("backupsEnabled"), check: toggle("check"), crashEnabled: toggle("crashEnabled")
+  backupsEnabled: toggle("backupsEnabled"), check: toggle("check"), crashEnabled: toggle("crashEnabled"),
+  eraAuthentic: toggle("eraAuthentic"), eraQol: toggle("eraQol"), eraPeriod: toggle("eraPeriod")
 };
+// QOL only counts with Authentic on, so it's greyed out without it.
+const qolShown = () => document.getElementById("qolRow").style.cssText = fields.eraAuthentic.get() ? "" : "opacity:.4;pointer-events:none";
+document.getElementById("eraAuthentic").addEventListener("click", () => { if (fields.eraAuthentic.get()) fields.eraPeriod.set(false); qolShown(); });
+document.getElementById("eraPeriod").addEventListener("click", () => { if (fields.eraPeriod.get()) fields.eraAuthentic.set(false); qolShown(); });
 const times = document.getElementById("times"), restartTimes = document.getElementById("restartTimes");
 // Scheduled broadcasts: one row each (text, daily times, every N minutes).
 function messageRow(m) {
@@ -111,6 +120,11 @@ function fill(s, saveMinutes) {
   document.getElementById("motd").value = s.motd ?? "";
   showMessages(s.messages ?? []);
   fields.warn.set(s.restarts.warnMinutes);
+  if (s.eraAuthentic !== undefined) { fields.eraAuthentic.set(s.eraAuthentic); fields.eraQol.set(s.eraQol); qolShown(); }
+  // Sent only for an era that has a pack; the defaults have none, so they leave it as it is
+  if (s.saveMinutes !== undefined) document.getElementById("eraBox").style.display = s.eraAuthentic === undefined ? "none" : "";
+  if (s.saveMinutes !== undefined) document.getElementById("periodRow").style.display = s.eraPeriod === undefined ? "none" : "";
+  if (s.eraPeriod !== undefined) { fields.eraPeriod.set(s.eraPeriod); document.getElementById("periodPack").textContent = s.eraPeriodPack; }
 }
 
 async function load() {
@@ -137,6 +151,11 @@ document.getElementById("save").onclick = async () => {
   s.crashRestart.enabled = fields.crashEnabled.get();
   s.crashRestart.maxFastFailures = fields.maxFails.get();
   s.crashRestart.fastFailSeconds = fields.fastFail.get();
+  if (loaded.eraAuthentic !== undefined) {
+    s.eraAuthentic = fields.eraAuthentic.get();
+    s.eraQol = s.eraAuthentic && fields.eraQol.get();
+  }
+  if (loaded.eraPeriod !== undefined) s.eraPeriod = fields.eraPeriod.get();
   const r = await fetch(shardUrl(picker.value, "settings"), { method: "POST", headers: { "X-ClaudeUO": "1", "Content-Type": "application/json" }, body: JSON.stringify(s) });
   document.getElementById("status").textContent = r.ok ? `Saved for ${picker.value}. Changes apply the next time it starts (or restarts).` : `Not saved: ${await r.text()}`;
   if (r.ok) load();

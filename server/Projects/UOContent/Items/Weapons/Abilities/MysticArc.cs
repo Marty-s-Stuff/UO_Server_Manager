@@ -8,7 +8,7 @@ public class MysticArc : WeaponAbility
 {
     private const int Damage = 15;
 
-    public override int BaseMana => 20;
+    public override int BaseMana => EraPacks.Before(Expansion.HS) ? 25 : 20;
 
     public override void OnHit(Mobile attacker, Mobile defender, int damage, WorldLocation worldLocation)
     {

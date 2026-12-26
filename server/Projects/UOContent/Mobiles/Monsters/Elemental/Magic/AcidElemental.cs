@@ -50,7 +50,7 @@ namespace Server.Mobiles
         public override Poison HitPoison => Poison.Lethal;
         public override double HitPoisonChance => 0.6;
 
-        public override int TreasureMapLevel => Core.AOS ? 2 : 3;
+        public override int TreasureMapLevel => Core.AOS && !EraPacks.Before(Expansion.SE) ? 2 : 3;
 
         public override void GenerateLoot()
         {

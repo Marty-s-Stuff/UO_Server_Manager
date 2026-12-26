@@ -576,7 +576,11 @@ namespace Server.Engines.VeteranRewards
             {
                 level = Math.Clamp(level, 0, 4);
 
-                if (SkillCapRewards)
+                if (EraPacks.From(Expansion.HS))
+                {
+                    pm.SkillsCap = 7200; // for everyone since June 2013
+                }
+                else if (SkillCapRewards)
                 {
                     pm.SkillsCap = 7000 + level * 50;
                 }

@@ -5,7 +5,7 @@ namespace Server.Items
     /// </summary>
     public class CrushingBlow : WeaponAbility
     {
-        public override int BaseMana => 25;
+        public override int BaseMana => EraPacks.From(Expansion.HS) ? 20 : 25;
         public override double DamageScalar => 1.5;
 
         public override double GetRequiredTactics(Mobile from)

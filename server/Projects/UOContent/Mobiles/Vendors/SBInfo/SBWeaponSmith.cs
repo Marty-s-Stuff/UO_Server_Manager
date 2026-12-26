@@ -36,7 +36,8 @@ namespace Server.Mobiles
                 Add(new GenericBuyInfo(typeof(Hatchet), 27, 20, 0xF43, 0));
                 Add(new GenericBuyInfo(typeof(WarFork), 32, 20, 0x1405, 0));
 
-                switch (Utility.Random(3))
+                // T2A Authentic: the 1-in-3 roll can leave a whole town with no blades for sale
+                switch (EraPacks.Authentic ? 0 : Utility.Random(3))
                 {
                     case 0:
                         {

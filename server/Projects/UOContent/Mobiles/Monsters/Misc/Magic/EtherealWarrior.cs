@@ -50,7 +50,7 @@ namespace Server.Mobiles
         public override string CorpseName => "an ethereal warrior corpse";
         public override bool InitialInnocent => true;
 
-        public override int TreasureMapLevel => Core.AOS ? 5 : 0;
+        public override int TreasureMapLevel => Core.AOS && !EraPacks.Before(Expansion.SE) ? 5 : 0;
 
         public override OppositionGroup OppositionGroup => OppositionGroup.FeyAndUndead;
 

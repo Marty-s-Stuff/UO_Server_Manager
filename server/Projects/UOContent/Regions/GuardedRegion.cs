@@ -32,7 +32,8 @@ public class GuardedRegion : BaseRegion
 
     public bool GuardsDisabled { get; set; }
 
-    public virtual bool AllowReds => Core.AOS;
+    public virtual bool AllowReds =>
+        Core.AOS && !EraPacks.Before(Expansion.SE) && (Map == Map.Felucca || !EraPacks.From(Expansion.SE)); // April 2004, Felucca only
 
     public virtual Type DefaultGuardType
     {
