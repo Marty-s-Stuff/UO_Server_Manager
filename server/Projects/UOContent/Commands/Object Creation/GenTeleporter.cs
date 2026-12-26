@@ -7,6 +7,7 @@ using Server.Items;
 using Server.Json;
 using Server.Logging;
 using Server.Maps;
+using Server.Misc;
 using Server.Network;
 
 namespace Server.Commands
@@ -145,9 +146,10 @@ namespace Server.Commands
 
             public void CreateTeleporter(TeleporterDefinition telDef)
             {
-                // Lands this shard has switched off get no teleporters, to or from
+                // Lands this shard has switched off get no teleporters, to or from; nor do places its era didn't have yet
                 var maps = ExpansionInfo.CoreExpansion.MapSelectionFlags;
-                if (!maps.Includes(telDef.Source.Map.ToSelectionFlag()) || !maps.Includes(telDef.Destination.Map.ToSelectionFlag()))
+                if (!maps.Includes(telDef.Source.Map.ToSelectionFlag()) || !maps.Includes(telDef.Destination.Map.ToSelectionFlag()) ||
+                    EraPortals.IsLater(telDef.Source, telDef.Destination))
                 {
                     return;
                 }

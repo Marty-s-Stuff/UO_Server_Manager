@@ -153,6 +153,9 @@ public static class Wizard
                 ["serverListing.serverName"] = name,
                 // Players and their pings only reach the login server; a second shard would also clash over the ping port
                 ["pingServer.enabled"] = "False",
+                // Keeps an idle shard asleep on a busy PC. ModernUO otherwise spins a whole core once it wakes late, and
+                // several shards on one PC set each other off
+                ["server.lateWakeThreshold"] = "1000000",
                 // Looks up this machine's public address online, for a server list only the login server sends
                 ["serverListing.autoDetect"] = "False"
             }

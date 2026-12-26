@@ -24,6 +24,8 @@
    <div class="field"><div>Also copy account backups to<small>a second drive or network share on the server itself, not on the computer you're using now (for that, see the Backups page); empty = off</small></div><input id="backupCopyTo" style="width:200px" placeholder="folder on the server"></div>
    <div class="acts" style="margin-top:10px"><span id="saveSettings"></span></div>
   </div>
+  <div class="box"><h2>Your addresses <small id="addressNote"></small></h2><div id="addresses"></div>
+   <div class="acts" style="margin-top:10px"><span id="copyAll"></span></div></div>
   <div class="box"><h2>Shards behind it</h2><table id="shards"></table></div>
  </div>
  <div class="col">
@@ -45,6 +47,41 @@ async function send(action, body) {
   return r.ok;
 }
 
+// The saved settings as ready-to-share addresses: the web address when one is filled in, else the address and port
+// (the same rule as the links in emails).
+function showAddresses(info) {
+  const host = info.publicAddress || (info.address === "0.0.0.0" ? "127.0.0.1" : info.address); // 0.0.0.0 = every network, not an address to type
+  const site = info.signupUrl ? info.signupUrl.replace(/\/+$/, "") : `http://${host}:${info.signupPort}`;
+  const lines = [];
+  const copyButton = (name, cls, text) => {
+    const b = el("button", cls, name);
+    b.onclick = async () => { await navigator.clipboard.writeText(text); b.textContent = "Copied"; setTimeout(() => { b.textContent = name; }, 1500); };
+    return b;
+  };
+  const row = (label, text, hint) => {
+    const r = el("div", "field"), what = el("div", null, label), web = text.startsWith("http"), value = el(web ? "a" : "div", null, text);
+    value.style.cssText = "display:block;color:var(--amber);overflow-wrap:anywhere";
+    if (web) { value.href = text; value.target = "_blank"; value.rel = "noopener"; }
+    what.append(value);
+    if (hint) what.append(el("small", null, hint));
+    const copy = copyButton("Copy", "btn", text);
+    copy.setAttribute("aria-label", `Copy: ${label}`);
+    r.append(what, copy);
+    lines.push(`${label}: ${text}`);
+    return r;
+  };
+  document.getElementById("addressNote").textContent = host === "127.0.0.1" ? "127.0.0.1 only works on this computer" : "";
+  document.getElementById("addresses").replaceChildren(
+    row("Login server address", host, "the server address in ClassicUO"),
+    row("Login server port", String(info.port), "the port in ClassicUO"),
+    row("Sign-up page", site + "/"),
+    row("Lost password page", site + "/lost", info.mail.hasPassword ? "" : "needs a mailbox to send from: set it on the Players page"),
+    row("My UO", site + "/myuo"));
+  const all = copyButton("Copy all", "btn main", lines.join("\n"));
+  all.id = "copyAll";
+  document.getElementById("copyAll").replaceWith(all);
+}
+
 let shownRunning = null, filled = false;
 async function load() {
   const info = await getJson("/api/login"); const isOwner = (await getJson("/api/staff")).me.owner;
@@ -64,6 +101,7 @@ async function load() {
     const set = (id, v) => { document.getElementById(id).value = v; };
     set("address", info.address); set("port", info.port); set("signupPort", info.signupPort); set("publicAddress", info.publicAddress); set("signupUrl", info.signupUrl);
     set("backupCopyTo", info.backups.copyTo);
+    showAddresses(info);
   }
 
   const sh = el("tr"); for (const t of ["Shard", "Port", ""]) sh.append(el("th", null, t));

@@ -10,6 +10,7 @@ using Server.Engines.Spawners;
 using Server.Items;
 using Server.Logging;
 using Server.Maps;
+using Server.Misc;
 using Server.Network;
 using MemoryExtensions = System.MemoryExtensions;
 
@@ -54,6 +55,8 @@ namespace Server.Commands
             {
                 Generate("Data/Decoration/BountyBoards", Map.Felucca);
             }
+
+            EraPortals.RemoveLater(); // the decoration files hold every era's portals
 
             m_Mobile.SendMessage($"World generating complete. {m_Count} items were generated.");
         }
