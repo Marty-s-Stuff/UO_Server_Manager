@@ -196,6 +196,33 @@ public class InviteTests
     }
 
     [Fact]
+    public void Invite_only_needs_a_code()
+    {
+        using var root = new TempRoot();
+        LoginServer.SaveSettings(root.Path, new LoginServer.Settings { InviteOnly = true });
+
+        Assert.NotNull(Invites.SignUp(root.Path, " ", "Friend", "secret1", "friend@example.com"));
+        Assert.Empty(LoginServer.LoadAccounts(root.Path));
+    }
+
+    [Theory]
+    [InlineData(true, false, false, false, "Use your invite", true)]
+    [InlineData(false, true, false, false, "Ask for an account", false)]
+    [InlineData(false, true, false, true, "Use your invite", true)]
+    [InlineData(false, false, true, false, "Make your account", false)]
+    [InlineData(false, false, false, false, "Make your account", false)]
+    [InlineData(false, false, false, true, "Use your invite", true)]
+    public void The_sign_up_page_follows_how_accounts_are_made(bool invite, bool ask, bool login, bool inviteLink, string title, bool codeBox)
+    {
+        using var root = new TempRoot();
+        LoginServer.SaveSettings(root.Path, new LoginServer.Settings { InviteOnly = invite, RequestAccounts = ask, AutoCreateAccounts = login });
+
+        var page = Signup.Form(root.Path, "{{title}}|{{code}}", inviteLink);
+        Assert.StartsWith(title + "|", page);
+        Assert.Equal(codeBox, page.Contains("name=\"code\""));
+    }
+
+    [Fact]
     public void A_request_that_cant_be_mailed_leaves_no_account()
     {
         using var root = new TempRoot();

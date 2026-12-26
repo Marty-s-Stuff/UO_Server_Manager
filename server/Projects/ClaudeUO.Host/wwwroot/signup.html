@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html><head><meta charset="utf-8"><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 30'%3E%3Cpath d='M15 1.5 L27 6.5 V15 C27 22.5 21.5 27 15 28.5 C8.5 27 3 22.5 3 15 V6.5 Z' fill='none' stroke='%23e0a44a' stroke-width='2.4'/%3E%3Cpath d='M15 6.5 L20.5 11 L18.5 20.5 L15 23.5 L11.5 20.5 L9.5 11 Z' fill='%23e0a44a'/%3E%3Cpath d='M15 6.5 L9.5 11 L11.5 20.5 L15 23.5 Z' fill='%23b07a2c'/%3E%3C/svg%3E"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Sign up</title>
 <!-- The public sign-up page, served by the login server (not the panel). Self-contained: the sign-up server serves
-     nothing but this page and the files in login\downloads, so its look is inlined from panel.css. {{message}} and {{email}} are filled in by Signup.cs. -->
+     nothing but this page and the files in login\downloads, so its look is inlined from panel.css. The {{...}} parts are filled in by Signup.cs; most follow the panel's "Who can make an account". -->
 <style>
 :root{--bg:#1b1d22;--card:#24272e;--line:#353a44;--ink:#e9e4d8;--dim:#9a968c;--amber:#e0a44a;--green:#6cbf7a;--red:#e06a5a}
 *{box-sizing:border-box}body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;background:var(--bg);color:var(--ink);font:15px/1.4 "Segoe UI",system-ui,sans-serif;padding:20px}
@@ -12,16 +12,17 @@ button{margin-top:6px;background:var(--amber);color:#1b1d22;border:1px solid var
 button:hover{filter:brightness(1.15)}button:active{transform:scale(.97)}
 p{margin:0;padding:10px 12px;border-radius:8px;font-size:14px}.ok{background:#6cbf7a22;color:var(--green)}.bad{background:#e06a5a22;color:#f0b3a9}
 </style></head><body>
-<form method="post" action="/">
- <h1>Make your account</h1>
- <div class="sub">Pick the name and password you'll log in with. Got an invite code? Type it too.</div>
+<!-- No action: a refused form comes back to the same address, so an invite link keeps its code. -->
+<form method="post">
+ <h1>{{title}}</h1>
+ <div class="sub">{{note}}</div>
  {{message}}
- <label>Invite code <small>(if you have one)</small><input name="code" id="code" maxlength="20" autocomplete="off"></label>
+ {{code}}
  <label>Account name <small>(1-30 letters or digits)</small><input name="name" maxlength="30" required pattern="[A-Za-z0-9]{1,30}" autocomplete="username"></label>
  <label>Email <small>(only for a lost password)</small><input name="email" type="email" value="{{email}}" maxlength="254" required autocomplete="email"></label>
  <label>Password <small>(6-30 characters, no spaces)</small><input name="password" type="password" maxlength="30" minlength="6" required autocomplete="new-password"></label>
  <label>Password again<input name="password2" type="password" maxlength="30" minlength="6" required autocomplete="new-password"></label>
- <button type="submit">Make my account</button>
+ <button type="submit">{{button}}</button>
 </form>
 <script>
 // The invite link carries the code (?code=...), so it's filled in for them.

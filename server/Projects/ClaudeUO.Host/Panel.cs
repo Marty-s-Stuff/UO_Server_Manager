@@ -358,6 +358,12 @@ public static class Panel
                     {
                         // "with" keeps the backup times and count, which this form doesn't show; only their copy folder.
                         var current = LoginServer.LoadSettings(root);
+                        // Without a mailbox every request would fail on the visitor.
+                        if (form["requestAccounts"]?.GetValue<bool>() == true && Invites.LoadMail(root).Password.Length == 0)
+                        {
+                            throw new HostException("approving sign-ups needs a mailbox: fill in Send from and its app password under Invites first");
+                        }
+
                         current.Backups.CopyTo = Text("backupCopyTo")?.Trim() ?? "";
                         Backups.CheckCopyTo(root, current.Backups.CopyTo);
                         LoginServer.SaveSettings(root, current with
@@ -365,6 +371,8 @@ public static class Panel
                             Address = Text("address") ?? "", Port = form["port"]!.GetValue<int>(),
                             SignupPort = form["signupPort"]!.GetValue<int>(), PublicAddress = Text("publicAddress") ?? "",
                             SignupUrl = Text("signupUrl") ?? "",
+                            InviteOnly = form["inviteOnly"]?.GetValue<bool>() ?? current.InviteOnly,
+                            RequestAccounts = form["requestAccounts"]?.GetValue<bool>() ?? current.RequestAccounts,
                             AutoCreateAccounts = form["autoCreate"]?.GetValue<bool>() ?? current.AutoCreateAccounts,
                             AutoCreatePerAddress = form["autoCreatePerAddress"]?.GetValue<int>() ?? current.AutoCreatePerAddress
                         });
@@ -781,6 +789,8 @@ public static class Panel
             ["signupPort"] = settings.SignupPort,
             ["publicAddress"] = settings.PublicAddress,
             ["signupUrl"] = settings.SignupUrl,
+            ["inviteOnly"] = settings.InviteOnly,
+            ["requestAccounts"] = settings.RequestAccounts,
             ["autoCreate"] = settings.AutoCreateAccounts,
             ["autoCreatePerAddress"] = settings.AutoCreatePerAddress,
             ["backups"] = new JsonObject

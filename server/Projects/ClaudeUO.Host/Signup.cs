@@ -11,8 +11,8 @@ using Microsoft.Extensions.Logging;
 namespace ClaudeUO.Host;
 
 /// <summary>
-/// The public sign-up page (open to all; an invite code is optional, and RequestAccounts in login.json makes it ask
-/// the operator first). Run by the login server, on its address and sign-up port,
+/// The public sign-up page (open to all; an invite code is optional, unless InviteOnly needs one; RequestAccounts makes
+/// it ask the operator first). Run by the login server, on its address and sign-up port,
 /// so friends can reach it wherever they can reach the game. It serves the sign-up form, the lost-password pages
 /// (reset.html, opened from the client's login screen) and the files in login\downloads (the client zip the
 /// installer fetches), nothing else.
@@ -52,7 +52,7 @@ public static class Signup
 
     public static Task Start(string root, LoginServer.Settings settings, Action<string> log)
     {
-        var page = File.ReadAllText(Path.Join(AppContext.BaseDirectory, "wwwroot", "signup.html"));
+        var signupPage = File.ReadAllText(Path.Join(AppContext.BaseDirectory, "wwwroot", "signup.html"));
         var resetPage = File.ReadAllText(Path.Join(AppContext.BaseDirectory, "wwwroot", "reset.html"));
         var requestPage = File.ReadAllText(Path.Join(AppContext.BaseDirectory, "wwwroot", "request.html"));
         var builder = WebApplication.CreateSlimBuilder();
@@ -72,6 +72,7 @@ public static class Signup
 
         app.MapGet("/", (HttpContext context, string? code) =>
         {
+            var page = Form(root, signupPage, context.Request.Query.ContainsKey("code"));
             var email = code == null || TooMany(context) ? "" : Invites.InviteEmail(root, code);
             return Results.Content(page.Replace("{{message}}", "").Replace("{{email}}", WebUtility.HtmlEncode(email)), "text/html");
         });
@@ -134,6 +135,7 @@ public static class Signup
         });
         app.MapPost("/", async (HttpContext context) =>
         {
+            var page = Form(root, signupPage, context.Request.Query.ContainsKey("code"));
             var form = await context.Request.ReadFormAsync();
             var email = form["email"].ToString();
             if (TooMany(context))
@@ -149,7 +151,7 @@ public static class Signup
 
             // An invite code skips the request: the operator already chose that person.
             var code = form["code"].ToString();
-            var request = code.Trim().Length == 0 && LoginServer.LoadSettings(root).RequestAccounts;
+            var request = code.Trim().Length == 0 && LoginServer.LoadSettings(root) is { RequestAccounts: true, InviteOnly: false };
             var problem = request
                 ? Invites.RequestAccount(root, name, form["password"].ToString(), email)
                 : Invites.SignUp(root, code, name, form["password"].ToString(), email);
@@ -201,6 +203,25 @@ public static class Signup
     }
 
     private static string Message(string message, bool ok) => $"<p class=\"{(ok ? "ok" : "bad")}\">{WebUtility.HtmlEncode(message)}</p>";
+
+    private const string CodeBox = """<label>Invite code <small>(from your invite email)</small><input name="code" id="code" maxlength="20" required autocomplete="off"></label>""";
+
+    // The sign-up page for the way accounts are made right now, read each time so a change in the panel shows at once.
+    // The invite code box is only there for invites: when they're the only way in, or when an invite link was opened.
+    public static string Form(string root, string page, bool inviteLink)
+    {
+        var settings = LoginServer.LoadSettings(root);
+        var (title, note, button) = settings switch
+        {
+            _ when inviteLink => ("Use your invite", "Pick the name and password you'll log in with.", "Make my account"),
+            { InviteOnly: true } => ("Use your invite", "You need an invite code to make an account here. It's in your invite email.", "Make my account"),
+            { RequestAccounts: true } => ("Ask for an account", "Pick the name and password you'll log in with. You'll get an email when your account is approved.", "Send my request"),
+            { AutoCreateAccounts: true } => ("Make your account", "Pick the name and password you'll log in with. You can also skip this page: type a new name and password in the game and the account is made there.", "Make my account"),
+            _ => ("Make your account", "Pick the name and password you'll log in with.", "Make my account")
+        };
+        return page.Replace("{{title}}", title).Replace("{{note}}", note).Replace("{{button}}", button)
+            .Replace("{{code}}", settings.InviteOnly || inviteLink ? CodeBox : "");
+    }
 
     // The typed email goes back into the form, so a mistake elsewhere doesn't make them retype it.
     private static IResult Page(string page, string message, bool ok, string email) =>

@@ -35,6 +35,9 @@ public static class LoginServer
         // empty = http://FriendsAddress:SignupPort.
         public string SignupUrl { get; init; } = "";
 
+        // true: the sign-up page makes accounts only with an invite code. Read on every sign-up, like RequestAccounts.
+        public bool InviteOnly { get; init; }
+
         // true: the sign-up page asks for an account instead of making one. The account waits, locked, until the
         // operator answers the email sent to ApproverEmail (empty = the sending mailbox). Read on every sign-up, so a
         // change to login.json takes effect without a restart.

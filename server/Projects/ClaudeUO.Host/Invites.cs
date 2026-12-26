@@ -149,7 +149,7 @@ public static class Invites
 
     /// <summary>
     /// The sign-up page: makes a Player account, or with an invite code spends the code on an account at the invite's
-    /// level. Returns null when made, else what to tell them.
+    /// level. InviteOnly refuses sign-ups without a code. Returns null when made, else what to tell them.
     /// </summary>
     public static string? SignUp(string root, string code, string username, string password, string email)
     {
@@ -169,6 +169,10 @@ public static class Invites
                 {
                     return "That invite code isn't valid (it may be used already, or too old).";
                 }
+            }
+            else if (LoginServer.LoadSettings(root).InviteOnly)
+            {
+                return "You need an invite code to make an account here.";
             }
 
             try
@@ -374,7 +378,6 @@ public static class Invites
             You're invited to play on our Ultima Online shard.
 
             1. Make your account: {page}/?code={invite.Code}
-               (or open {page}/ and type the code {invite.Code})
             2. In your UO client, connect to {address}, port {gamePort}, and log in with that account.
 
             The code works once, until {invite.ExpiresUtc.ToLocalTime():MMMM d, h:mm tt}.

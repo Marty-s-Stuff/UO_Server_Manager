@@ -76,10 +76,13 @@ public static class Setup
 
         // Login server and website: everyone on the network may connect once a public address is set.
         var open = c.PublicAddress.Length > 0;
-        LoginServer.SaveSettings(root, LoginServer.LoadSettings(root) with
+        var current = LoginServer.LoadSettings(root);
+        LoginServer.SaveSettings(root, current with
         {
             Address = open ? "0.0.0.0" : "127.0.0.1", Port = c.LoginPort, SignupPort = c.WebsitePort,
-            PublicAddress = c.PublicAddress, SignupUrl = c.WebsiteUrl, RequestAccounts = c.ApproveSignups,
+            PublicAddress = c.PublicAddress, SignupUrl = c.WebsiteUrl,
+            // approveSignups can turn approval on, never off: running setup again must not reopen what the panel closed.
+            RequestAccounts = c.ApproveSignups || current.RequestAccounts,
             ApproverEmail = c.ApproverEmail
         });
 

@@ -122,7 +122,7 @@ Then send your friends:
 - the **website**, `http://<your address>:8080/`, to make their account,
 - the **game address**, `<your address>`, port `2593`, for the `ip` and `port` lines of their ClassicUO `settings.json`.
 
-> **Lost passwords and approving sign-ups** need an email account to send from. Fill in `emailAddress` and `emailPassword` in `uosm.json`. For Gmail, `emailPassword` is an *app password* (Google account → Security → App passwords), not your normal password. Set `"approveSignups": true` if you want to approve each new account by email.
+> **Lost passwords and approving sign-ups** need an email account to send from. Fill in `emailAddress` and `emailPassword` in `uosm.json`. For Gmail, `emailPassword` is an *app password* (Google account → Security → App passwords), not your normal password. To approve each new account by email, pick **Sign-up, you approve each one** on the panel's **Accounts** page (or set `"approveSignups": true`).
 
 ---
 
@@ -153,7 +153,7 @@ Each shard's **⚙ Shard settings** page also has:
 
 - **Shards page**: this computer's free disk, memory and CPU. Each shard's page shows who's online, with **Kick** and **Ban**.
 - **Theme** (at the bottom of the menu): six looks for the panel: Amber, Plain, Stone, 1998, DOS and Tavern. Each person's choice is kept in their own browser.
-- **Players page**: accounts and invites, and **Make accounts at first login** (off by default), which lets a new name and password typed in the game make a Player account.
+- **Accounts page**: accounts and invites, and **Who can make an account**: invite only, sign-up with your approval, open sign-up (the default), or open sign-up plus a new name and password typed in the game. The sign-up page follows your choice.
 - **Staff page**: invite helpers by email. Each one chooses their own username and password, and you pick what they may do (start and stop shards, console commands, players, backups, settings, staff). Without an email account set up, the panel gives you the invite link to send yourself.
 - **Staff log**: what everyone did in the panel, and the staff commands used in the game.
 - **Alerts** (on the Host settings page): a Discord message, an email or both when a shard crashes, a backup fails, the login server goes down, the disk gets low or your PC hasn't copied the backups for 3 days.

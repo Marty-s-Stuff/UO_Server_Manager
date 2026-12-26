@@ -26,6 +26,7 @@
   "ownerAccount": "admin",
 
   // false: anyone can make an account on the sign-up page. true: you approve each one by email first.
+  // The panel's Accounts page has more choices (invite only, for example); once you pick one there, leave this false.
   "approveSignups": false,
   // Where approval requests go (empty = the emailAddress below).
   "approverEmail": "",
